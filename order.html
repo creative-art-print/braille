@@ -1,0 +1,703 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>طلب أوردر وتتبع الحالة - Creative Art</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f4f6f9;
+      font-family: Tahoma, Arial, sans-serif;
+    }
+    .order-page {
+      max-width: 780px;
+      margin: 30px auto;
+      padding: 16px;
+    }
+    .wizard-card, .tracker-card, .receipt-card {
+      background: #ffffff;
+      padding: 26px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+      margin-bottom: 24px;
+    }
+    .wizard-card h2 {
+      margin-top: 0;
+      margin-bottom: 18px;
+      text-align: center;
+    }
+    .steps-header {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 24px;
+      text-align: center;
+    }
+    .step-pill {
+      padding: 10px 6px;
+      border-radius: 10px;
+      background: #f1f5f9;
+      color: #64748b;
+      font-size: 13px;
+      border: 1px solid #e2e8f0;
+    }
+    .step-pill.active {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #1d4ed8;
+      font-weight: bold;
+    }
+    .step-pill.done {
+      background: #ecfdf5;
+      color: #15803d;
+      border-color: #15803d;
+    }
+    .step-panel {
+      display: none;
+    }
+    .step-panel.active {
+      display: block;
+    }
+    .form-group {
+      margin-bottom: 15px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    .optional-badge {
+      font-weight: normal;
+      font-size: 12px;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 2px 8px;
+      border-radius: 999px;
+      margin-right: 6px;
+    }
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    .file-box {
+      background: #f8fafc;
+      border: 1px dashed #94a3b8;
+      padding: 12px;
+      border-radius: 8px;
+    }
+    .file-meta {
+      margin-top: 8px;
+      font-size: 13px;
+      color: #334155;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .clear-file-btn {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .wizard-actions {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 20px;
+    }
+    .btn {
+      padding: 11px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+    }
+    .btn-primary {
+      background: #1d4ed8;
+      color: #fff;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-whatsapp {
+      background: #16a34a;
+      color: #fff;
+    }
+    .summary-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 16px;
+      line-height: 1.9;
+      font-size: 14px;
+    }
+    .step-error {
+      color: #dc2626;
+      font-size: 14px;
+      margin-top: 10px;
+      display: none;
+    }
+    .receipt-card {
+      display: none;
+      border: 2px solid #1d4ed8;
+    }
+    .receipt-card.show {
+      display: block;
+    }
+    .code-badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px dashed #1d4ed8;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 20px;
+      font-weight: bold;
+      display: inline-block;
+      margin: 8px 0 14px;
+    }
+    .wa-buttons {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-top: 14px;
+    }
+    .action-note {
+      margin-top: 12px;
+      font-size: 13px;
+      color: #1e3a8a;
+      background: #eff6ff;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #bfdbfe;
+    }
+  </style>
+</head>
+<body>
+  <div class="order-page">
+    <div class="wizard-card">
+      <h2>إنشاء أوردر جديد - Creative Art</h2>
+
+      <div class="steps-header" id="stepsHeader">
+        <div class="step-pill active">1. بيانات العميل</div>
+        <div class="step-pill">2. نوع الطلب</div>
+        <div class="step-pill">3. التفاصيل</div>
+        <div class="step-pill">4. تأكيد الأوردر</div>
+      </div>
+
+      <form id="orderWizardForm">
+        <!-- الخطوة 1: بيانات العميل -->
+        <div class="step-panel active" data-step="0">
+          <div class="form-group">
+            <label for="ordName">الاسم الكامل</label>
+            <input type="text" id="ordName" placeholder="اكتب اسمك" />
+          </div>
+          <div class="form-group">
+            <label for="ordPhone">رقم التليفون</label>
+            <input type="tel" id="ordPhone" placeholder="مثال: 01012345678" />
+          </div>
+          <div class="form-group">
+            <label for="ordAddress">العنوان</label>
+            <input type="text" id="ordAddress" placeholder="المحافظة / المدينة / العنوان بالتفصيل" />
+          </div>
+        </div>
+
+        <!-- الخطوة 2: نوع الطلب -->
+        <div class="step-panel" data-step="1">
+          <div class="form-group">
+            <label for="ordService">نوع الأوردر / الخدمة</label>
+            <select id="ordService">
+              <option value="تصميم جرافيك">تصميم جرافيك</option>
+              <option value="طباعة ومطبوعات">طباعة ومطبوعات</option>
+              <option value="هوية بصرية / لوجو">هوية بصرية / لوجو</option>
+              <option value="طلب خاص">طلب خاص (أخرى)</option>
+            </select>
+          </div>
+
+          <div class="form-group" id="customServiceGroup" style="display: none;">
+            <label for="ordCustomService">اكتب نوع الطلب الذي تريده</label>
+            <input type="text" id="ordCustomService" placeholder="مثال: تصميم بنر، تغليف منتج، بوستر..." />
+          </div>
+
+          <div class="form-group">
+            <label for="ordQty">الكمية</label>
+            <input type="number" id="ordQty" min="1" value="1" />
+          </div>
+        </div>
+
+        <!-- الخطوة 3: التفاصيل -->
+        <div class="step-panel" data-step="2">
+          <div class="form-group">
+            <label for="ordNotes">تفاصيل وملاحظات الطلب</label>
+            <textarea id="ordNotes" rows="4" placeholder="اكتب المقاسات أو الألوان أو أي تفاصيل محتاجها في الأوردر..."></textarea>
+          </div>
+
+          <div class="form-group">
+            <label for="ordFile">
+              إضافة ملف للتصميم أو الطلب
+              <span class="optional-badge">اختياري</span>
+            </label>
+            <div class="file-box">
+              <input type="file" id="ordFile" accept="image/*,.pdf,.ai,.psd,.cdr,.eps,.svg,.rar,.zip" />
+              <div class="file-meta">
+                <span id="selectedFileName">لم يتم اختيار ملف (اختياري)</span>
+                <button type="button" class="clear-file-btn" id="clearFileBtn" style="display: none;">إزالة الملف</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- الخطوة 4: المراجعة والتأكيد -->
+        <div class="step-panel" data-step="3">
+          <div class="summary-box" id="orderSummary"></div>
+        </div>
+
+        <div class="step-error" id="stepError">من فضلك أكمل البيانات المطلوبة في هذه الخطوة أولاً.</div>
+
+        <div class="wizard-actions">
+          <button type="button" class="btn btn-secondary" id="prevBtn" style="visibility: hidden;">السابق</button>
+          <button type="button" class="btn btn-primary" id="nextBtn">التالي</button>
+          <button type="submit" class="btn btn-primary" id="submitOrderBtn" style="display: none;">تأكيد وإرسال الأوردر</button>
+        </div>
+      </form>
+    </div>
+
+    <!-- كارت تأكيد الأوردر -->
+    <div class="receipt-card" id="orderReceiptCard">
+      <h3 style="margin-top: 0; color: #1d4ed8; line-height: 1.7;">
+        تم تأكيد الأوردر — اضغط على رقم الواتساب لتنزيل الصورة وإرسال الرسالة: 01125674811 / 01127032352
+      </h3>
+      <div>
+        <span>كود الطلب:</span>
+        <div class="code-badge" id="receiptOrderCode"></div>
+      </div>
+      <div id="receiptDetails" style="font-size: 14px; line-height: 1.8; color: #334155;"></div>
+      <div class="wa-buttons" id="receiptWaButtons"></div>
+      <div class="action-note">
+        عند الضغط على الزر: تنزل صورة الإيصال على الجهاز تلقائياً، ويفتح الواتساب وفيه نص الأوردر جاهز للإرسال.
+      </div>
+    </div>
+    <!-- مسار تتبع الأوردر -->
+    <div class="tracker-card" id="orderTrackerBox">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+        <div>
+          <h3 style="margin: 0 0 4px 0;">مسار تتبع الأوردر</h3>
+          <small id="orderMetaText" style="color: #64748b;">لم يتم إنشاء أوردر بعد</small>
+        </div>
+        <select id="orderStatusSelect" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1;">
+          <option value="0">1. تم استلام الطلب</option>
+          <option value="1">2. قيد التجهيز</option>
+          <option value="2">3. خرج للتوصيل</option>
+          <option value="3">4. تم التوصيل</option>
+        </select>
+      </div>
+      <div id="stepperBar" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center;"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const ORDER_STAGES = [
+        "تم استلام الطلب",
+        "قيد التجهيز",
+        "خرج للتوصيل",
+        "تم التوصيل"
+      ];
+
+      let currentStep = 0;
+      let lastConfirmedOrder = null;
+      let selectedFileData = null;
+
+      const panels = Array.from(document.querySelectorAll(".step-panel"));
+      const pills = Array.from(document.querySelectorAll(".step-pill"));
+      const prevBtn = document.getElementById("prevBtn");
+      const nextBtn = document.getElementById("nextBtn");
+      const submitBtn = document.getElementById("submitOrderBtn");
+      const errorEl = document.getElementById("stepError");
+      const serviceSelect = document.getElementById("ordService");
+      const customServiceGroup = document.getElementById("customServiceGroup");
+      const customServiceInput = document.getElementById("ordCustomService");
+      const fileInput = document.getElementById("ordFile");
+      const selectedFileNameEl = document.getElementById("selectedFileName");
+      const clearFileBtn = document.getElementById("clearFileBtn");
+
+      function formatFileSize(bytes) {
+        if (!bytes && bytes !== 0) return "";
+        if (bytes < 1024) return bytes + " بايت";
+        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+      }
+
+      function resetSelectedFile() {
+        selectedFileData = null;
+        if (fileInput) fileInput.value = "";
+        if (selectedFileNameEl) selectedFileNameEl.textContent = "لم يتم اختيار ملف (اختياري)";
+        if (clearFileBtn) clearFileBtn.style.display = "none";
+      }
+
+      if (fileInput) {
+        fileInput.addEventListener("change", function () {
+          const file = fileInput.files && fileInput.files[0];
+          if (!file) {
+            resetSelectedFile();
+            return;
+          }
+          selectedFileData = {
+            name: file.name,
+            sizeText: formatFileSize(file.size)
+          };
+          selectedFileNameEl.textContent = file.name + " (" + selectedFileData.sizeText + ")";
+          if (clearFileBtn) clearFileBtn.style.display = "inline-block";
+        });
+      }
+
+      if (clearFileBtn) {
+        clearFileBtn.addEventListener("click", resetSelectedFile);
+      }
+
+      function toggleCustomServiceField() {
+        const isCustom = serviceSelect && serviceSelect.value === "طلب خاص";
+        if (customServiceGroup) {
+          customServiceGroup.style.display = isCustom ? "block" : "none";
+        }
+        if (!isCustom && customServiceInput) {
+          customServiceInput.value = "";
+        }
+      }
+
+      if (serviceSelect) {
+        serviceSelect.addEventListener("change", toggleCustomServiceField);
+      }
+
+      function getSelectedServiceText() {
+        if (!serviceSelect) return "طلب";
+        if (serviceSelect.value === "طلب خاص") {
+          return (customServiceInput && customServiceInput.value.trim()) || "طلب خاص";
+        }
+        return serviceSelect.value;
+      }
+
+      function generateOrderCode() {
+        return "ORD-" + Date.now().toString().slice(-6);
+      }
+
+      try {
+        const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+        if (currentUser) {
+          const nameInput = document.getElementById("ordName");
+          const phoneInput = document.getElementById("ordPhone");
+          const addressInput = document.getElementById("ordAddress");
+          if (nameInput && currentUser.fullName && currentUser.fullName !== "Admin") {
+            nameInput.value = currentUser.fullName;
+          }
+          if (phoneInput && currentUser.phone) {
+            phoneInput.value = currentUser.phone;
+          }
+          if (addressInput && currentUser.address) {
+            addressInput.value = currentUser.address;
+          }
+        }
+      } catch (e) {}
+
+      function buildSummary() {
+        const summaryEl = document.getElementById("orderSummary");
+        if (!summaryEl) return;
+
+        const nameVal = (document.getElementById("ordName")?.value || "").trim();
+        const phoneVal = (document.getElementById("ordPhone")?.value || "").trim();
+        const addressVal = (document.getElementById("ordAddress")?.value || "").trim();
+        const serviceVal = getSelectedServiceText();
+        const qtyVal = document.getElementById("ordQty")?.value || 1;
+        const notesVal = (document.getElementById("ordNotes")?.value || "").trim() || "لا توجد ملاحظات";
+        const fileText = selectedFileData
+          ? selectedFileData.name + " (" + selectedFileData.sizeText + ")"
+          : "لم يتم إرفاق ملف";
+
+        summaryEl.innerHTML =
+          "<div><strong>الاسم:</strong> " + nameVal + "</div>" +
+          "<div><strong>رقم التليفون:</strong> " + phoneVal + "</div>" +
+          "<div><strong>العنوان:</strong> " + addressVal + "</div>" +
+          "<div><strong>نوع الأوردر:</strong> " + serviceVal + "</div>" +
+          "<div><strong>الكمية:</strong> " + qtyVal + "</div>" +
+          "<div><strong>التفاصيل:</strong> " + notesVal + "</div>" +
+          "<div><strong>الملف المرفق:</strong> " + fileText + "</div>";
+      }
+
+      function updateWizardUI() {
+        if (errorEl) errorEl.style.display = "none";
+
+        panels.forEach(function (panel, idx) {
+          panel.classList.toggle("active", idx === currentStep);
+        });
+
+        pills.forEach(function (pill, idx) {
+          pill.classList.remove("active", "done");
+          if (idx < currentStep) pill.classList.add("done");
+          if (idx === currentStep) pill.classList.add("active");
+        });
+
+        if (prevBtn) prevBtn.style.visibility = currentStep === 0 ? "hidden" : "visible";
+        if (nextBtn) nextBtn.style.display = currentStep === panels.length - 1 ? "none" : "inline-block";
+        if (submitBtn) submitBtn.style.display = currentStep === panels.length - 1 ? "inline-block" : "none";
+
+        if (currentStep === 1) {
+          toggleCustomServiceField();
+        }
+
+        if (currentStep === 3) {
+          buildSummary();
+        }
+      }
+
+      function validateCurrentStep() {
+        if (currentStep === 0) {
+          const nameVal = (document.getElementById("ordName")?.value || "").trim();
+          const phoneVal = (document.getElementById("ordPhone")?.value || "").trim();
+          const addressVal = (document.getElementById("ordAddress")?.value || "").trim();
+          if (!nameVal || !phoneVal || !addressVal) return false;
+        }
+        if (currentStep === 1) {
+          const qtyVal = Number(document.getElementById("ordQty")?.value || 1);
+          if (!qtyVal || qtyVal < 1) return false;
+        }
+        return true;
+      }
+
+      if (nextBtn) {
+        nextBtn.addEventListener("click", function () {
+          if (!validateCurrentStep()) {
+            if (errorEl) errorEl.style.display = "block";
+            return;
+          }
+          if (currentStep < panels.length - 1) {
+            currentStep++;
+            updateWizardUI();
+          }
+        });
+      }
+
+      if (prevBtn) {
+        prevBtn.addEventListener("click", function () {
+          if (currentStep > 0) {
+            currentStep--;
+            updateWizardUI();
+          }
+        });
+      }
+
+      function getOrders() {
+        try {
+          return JSON.parse(localStorage.getItem("creativeArtOrders") || "[]");
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function saveOrders(orders) {
+        try {
+          localStorage.setItem("creativeArtOrders", JSON.stringify(orders));
+        } catch (e) {}
+      }
+
+      function renderOrderTracker(orderId) {
+        const orders = getOrders();
+        const stepperEl = document.getElementById("stepperBar");
+        const metaEl = document.getElementById("orderMetaText");
+        const selectEl = document.getElementById("orderStatusSelect");
+        if (!stepperEl || !metaEl || !selectEl) return;
+
+        if (!orders.length) {
+          metaEl.textContent = "أكمل الخطوات الأربع وأرسل الأوردر ليبدأ مسار التتبع";
+          stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
+            return (
+              '<div style="padding: 12px 8px; border-radius: 10px; background: #f1f5f9; color: #64748b; font-size: 13px;">' +
+              '<div style="font-weight: bold; margin-bottom: 4px;">' + (idx + 1) + "</div>" +
+              "<div>" + stage + "</div>" +
+              "</div>"
+            );
+          }).join("");
+          return;
+        }
+
+        const activeOrder = orderId
+          ? orders.find(function (o) { return o.id === orderId; }) || orders[0]
+          : orders[0];
+
+        metaEl.textContent = "كود الطلب: " + activeOrder.id + " | " + activeOrder.customerName + " (" + activeOrder.service + " × " + activeOrder.qty + ")";
+        selectEl.value = String(activeOrder.stageIndex);
+
+        stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
+          const isDone = idx <= activeOrder.stageIndex;
+          return (
+            '<div style="padding: 12px 8px; border-radius: 10px; background: ' + (isDone ? "#eff6ff" : "#f8fafc") +
+            "; border: 2px solid " + (isDone ? "#1d4ed8" : "#e2e8f0") +
+            "; color: " + (isDone ? "#1e3a8a" : "#64748b") +
+            '; font-size: 13px;">' +
+            '<div style="font-weight: bold; margin-bottom: 4px;">' + (isDone ? "✓" : idx + 1) + "</div>" +
+            '<div style="font-weight: ' + (isDone ? "bold" : "normal") + ';">' + stage + "</div>" +
+            "</div>"
+          );
+        }).join("");
+
+        selectEl.onchange = function () {
+          activeOrder.stageIndex = Number(this.value);
+          saveOrders(orders);
+          renderOrderTracker(activeOrder.id);
+        };
+      }
+
+      function downloadOrderImage(order) {
+        try {
+          const canvas = document.createElement("canvas");
+          canvas.width = 900;
+          canvas.height = 550;
+          const ctx = canvas.getContext("2d");
+
+          ctx.fillStyle = "#ffffff";
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.strokeStyle = "#1d4ed8";
+          ctx.lineWidth = 6;
+          ctx.strokeRect(20, 20, canvas.width - 40, canvas.height - 40);
+
+          ctx.direction = "rtl";
+          ctx.textAlign = "right";
+
+          ctx.fillStyle = "#1d4ed8";
+          ctx.font = "bold 28px Tahoma, Arial, sans-serif";
+          ctx.fillText("Creative Art - تفاصيل أوردر", 840, 80);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "bold 22px Tahoma, Arial, sans-serif";
+          ctx.fillText("كود الطلب: " + order.id, 840, 135);
+
+          ctx.fillStyle = "#334155";
+          ctx.font = "20px Tahoma, Arial, sans-serif";
+          ctx.fillText("الاسم: " + order.customerName, 840, 190);
+          ctx.fillText("رقم التليفون: " + order.phone, 840, 235);
+          ctx.fillText("نوع الأوردر: " + order.service + " (الكمية: " + order.qty + ")", 840, 280);
+          ctx.fillText("العنوان: " + order.address, 840, 325);
+          ctx.fillText("الملاحظات: " + (order.notes || "لا توجد"), 840, 370);
+          ctx.fillText("الملف المرفق: " + (order.fileName || "لا يوجد"), 840, 415);
+
+          ctx.fillStyle = "#16a34a";
+          ctx.font = "bold 19px Tahoma, Arial, sans-serif";
+          ctx.fillText("واتساب: 01125674811 / 01127032352", 840, 475);
+
+          const link = document.createElement("a");
+          link.download = order.id + ".png";
+          link.href = canvas.toDataURL("image/png");
+          link.click();
+        } catch (e) {}
+      }
+
+      function showOrderReceipt(order) {
+        lastConfirmedOrder = order;
+        const receiptCard = document.getElementById("orderReceiptCard");
+        const codeEl = document.getElementById("receiptOrderCode");
+        const detailsEl = document.getElementById("receiptDetails");
+        const waButtonsEl = document.getElementById("receiptWaButtons");
+        if (!receiptCard || !codeEl || !detailsEl || !waButtonsEl) return;
+
+        codeEl.textContent = order.id;
+        detailsEl.innerHTML =
+          "<div><strong>الاسم:</strong> " + order.customerName + "</div>" +
+          '<div><strong>رقم التليفون:</strong> <span dir="ltr">' + order.phone + "</span></div>" +
+          "<div><strong>نوع الأوردر:</strong> " + order.service + " (الكمية: " + order.qty + ")</div>" +
+          "<div><strong>العنوان:</strong> " + order.address + "</div>" +
+          "<div><strong>الملف المرفق:</strong> " + (order.fileName || "لم يتم إرفاق ملف") + "</div>";
+
+        const waMessage = encodeURIComponent(
+          "تم تأكيد الأوردر - Creative Art\n" +
+          "كود الطلب: " + order.id + "\n" +
+          "الاسم: " + order.customerName + "\n" +
+          "التليفون: " + order.phone + "\n" +
+          "نوع الأوردر: " + order.service + "\n" +
+          "الكمية: " + order.qty + "\n" +
+          "العنوان: " + order.address + "\n" +
+          "الملاحظات: " + (order.notes || "لا توجد") + "\n" +
+          "الملف المرفق: " + (order.fileName || "لا يوجد")
+        );
+
+        waButtonsEl.innerHTML =
+          '<a href="https://wa.me/201125674811?text=' + waMessage + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp wa-send-btn">' +
+          "تنزيل الصورة وإرسال رسالة إلى 01125674811" +
+          "</a>" +
+          '<a href="https://wa.me/201127032352?text=' + waMessage + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp wa-send-btn">' +
+          "تنزيل الصورة وإرسال رسالة إلى 01127032352" +
+          "</a>";
+
+        waButtonsEl.querySelectorAll(".wa-send-btn").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            if (lastConfirmedOrder) {
+              downloadOrderImage(lastConfirmedOrder);
+            }
+          });
+        });
+
+        receiptCard.classList.add("show");
+        receiptCard.scrollIntoView({ behavior: "smooth" });
+      }
+
+      const formEl = document.getElementById("orderWizardForm");
+      if (formEl) {
+        formEl.addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const orders = getOrders();
+          const newOrder = {
+            id: generateOrderCode(),
+            customerName: (document.getElementById("ordName")?.value || "").trim(),
+            phone: (document.getElementById("ordPhone")?.value || "").trim(),
+            address: (document.getElementById("ordAddress")?.value || "").trim(),
+            service: getSelectedServiceText(),
+            qty: Number(document.getElementById("ordQty")?.value || 1),
+            notes: (document.getElementById("ordNotes")?.value || "").trim(),
+            fileName: selectedFileData ? (selectedFileData.name + " (" + selectedFileData.sizeText + ")") : "",
+            stageIndex: 0,
+            createdAt: new Date().toLocaleString("ar-EG")
+          };
+
+          orders.unshift(newOrder);
+          saveOrders(orders);
+          renderOrderTracker(newOrder.id);
+          showOrderReceipt(newOrder);
+
+          currentStep = 0;
+          if (customServiceInput) customServiceInput.value = "";
+          if (customServiceGroup) customServiceGroup.style.display = "none";
+          const notesInput = document.getElementById("ordNotes");
+          if (notesInput) notesInput.value = "";
+          resetSelectedFile();
+          updateWizardUI();
+        });
+      }
+
+      updateWizardUI();
+      renderOrderTracker();
+    })();
+  </script>
+</body>
+</html>
+<div class="wizard-card">
+  <div style="text-align: center; margin-bottom: 12px;">
+    <img src="logo.png" alt="Creative Art Logo" style="max-width: 150px; max-height: 90px; object-fit: contain; border-radius: 10px;" onerror="this.style.display='none'" />
+  </div>
+  <h2>إنشاء أوردر جديد - Creative Art</h2>
