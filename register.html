@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>إنشاء حساب عميل جديد - Creative Art</title>
+  <link rel="stylesheet" href="style.css" />
+  <style>
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: #f4f6f9;
+    }
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 12px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+    }
+    .auth-card h2 {
+      margin-bottom: 6px;
+      text-align: center;
+    }
+    .auth-card p {
+      margin-bottom: 20px;
+      text-align: center;
+      color: #555;
+      font-size: 14px;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    .form-group textarea {
+      resize: vertical;
+      min-height: 68px;
+    }
+    .submit-btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+    .submit-btn:hover {
+      background: #1e40af;
+    }
+    .msg {
+      font-size: 14px;
+      margin-top: 10px;
+      text-align: center;
+      display: none;
+    }
+    .msg.error { color: #dc2626; }
+    .msg.success { color: #15803d; }
+    .back-link {
+      display: block;
+      text-align: center;
+      margin-top: 14px;
+      font-size: 14px;
+      text-decoration: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="auth-wrapper">
+    <form class="auth-card" id="registerForm">
+      <h2>Creative Art</h2>
+      <p>حساب عميل جديد</p>
+
+      <div class="form-group">
+        <label for="fullName">الاسم الكامل</label>
+        <input type="text" id="fullName" placeholder="اكتب اسمك الثلاثي أو الكامل" required />
+      </div>
+
+      <div class="form-group">
+        <label for="phone">رقم الموبايل</label>
+        <input type="tel" id="phone" placeholder="مثال: 01012345678" required />
+      </div>
+
+      <div class="form-group">
+        <label for="address">العنوان</label>
+        <textarea id="address" placeholder="المحافظة / المدينة / الشارع / تفاصيل العنوان" required></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="password">كلمة المرور</label>
+        <input type="password" id="password" placeholder="اختر كلمة مرور" required />
+      </div>
+
+      <button type="submit" class="submit-btn">إنشاء الحساب</button>
+      <div class="msg error" id="regError">رقم الموبايل ده مسجل بحساب من قبل</div>
+      <div class="msg success" id="regSuccess">تم إنشاء حسابك بنجاح! جاري التحويل لتسجيل الدخول...</div>
+
+      <a href="login.html" class="back-link">لديك حساب بالفعل؟ تسجيل الدخول</a>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("registerForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const fullName = document.getElementById("fullName").value.trim();
+      const phone = document.getElementById("phone").value.trim();
+      const address = document.getElementById("address").value.trim();
+      const password = document.getElementById("password").value.trim();
+
+      const errEl = document.getElementById("regError");
+      const okEl = document.getElementById("regSuccess");
+
+      errEl.style.display = "none";
+      okEl.style.display = "none";
+
+      const users = JSON.parse(localStorage.getItem("creativeArtUsers") || "[]");
+      const exists = users.some(u => u.phone === phone);
+
+      if (exists) {
+        errEl.style.display = "block";
+        return;
+      }
+
+      users.push({ fullName, phone, address, password });
+      localStorage.setItem("creativeArtUsers", JSON.stringify(users));
+
+      okEl.style.display = "block";
+      setTimeout(() => {
+        window.location.href = "login.html";
+      }, 900);
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Creative Art | مطبعة كتب برايل</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="logo">Creative Art</div>
+    <nav>
+      <a href="#services">خدمات برايل</a>
+      <a href="#order">لطلب الأوردر</a>
+      <a href="login.html">تسجيل الدخول</a>
+    </nav>
+  </header>
+
+  <section class="hero">
+    <h1>Creative Art لطباعة كتب برايل</h1>
+    <p>مطبعة متخصصة في تحويل الكتب والمناهج والمواد التوعوية إلى طباعة برايل بارزة وواضحة الملمس لتسهيل الوصول للمعرفة.</p>
+    <a href="#order" class="btn">لطلب الأوردر</a>
+  </section>
+
+  <section id="services" class="services">
+    <h2>خدماتنا في طباعة برايل</h2>
+    <div class="cards">
+      <div class="card">
+        <h3>الكتب والمناهج الدراسية</h3>
+        <p>تحويل وطباعة الكتب التعليمية، القصص، والمراجع بطريقة برايل دقيقة وسهلة القراءة.</p>
+      </div>
+      <div class="card">
+        <h3>المواد التوعوية والمنشورات</h3>
+        <p>طباعة كتيبات إرشادية، قوائم، ونشرات تعريفية بلمس بارز واضح للمؤسسات والجهات.</p>
+      </div>
+      <div class="card">
+        <h3>ملصقات وبطاقات برايل</h3>
+        <p>بطاقات تعريفية، لوحات إرشادية، وملصقات بارزة للاستخدام اليومي والمنشآت.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="order" class="order-section">
+    <a
+      href="order.html"
+      id="goToOrderBtn"
+      style="
+        color: #1d4ed8;
+        font-size: 28px;
+        font-weight: bold;
+        text-decoration: underline;
+        text-underline-offset: 6px;
+        display: inline-block;
+        cursor: pointer;
+      "
+    >
+      لطلب الأوردر
+    </a>
+    <p id="formMessage" class="message"></p>
+  </section>
+
+  <section id="contact" class="contact-section">
+    <h2>بيانات التواصل والعنوان</h2>
+    <div class="contact-box">
+      <p><strong>العنوان:</strong> الجيزة-اكتوبر</p>
+      <p>
+        <strong>رقم 1:</strong> <span dir="ltr">01125674811</span> —
+        <a href="tel:01125674811" style="color: #1d4ed8;">اتصال</a> |
+        <a href="https://wa.me/201125674811" target="_blank" rel="noopener noreferrer" style="color: #1d4ed8;">واتساب</a>
+      </p>
+      <p>
+        <strong>رقم 2:</strong> <span dir="ltr">01127032352</span> —
+        <a href="tel:01127032352" style="color: #1d4ed8;">اتصال</a> |
+        <a href="https://wa.me/201127032352" target="_blank" rel="noopener noreferrer" style="color: #1d4ed8;">واتساب</a>
+      </p>
+      <p>
+        <strong>فيسبوك:</strong>
+        <a href="https://www.facebook.com/share/192HNR5x16/" target="_blank" rel="noopener noreferrer" style="color: #1d4ed8; font-weight: bold;">شركة كرييتف ارت للطباعه</a>
+      </p>
+      <p>
+        <strong>الانستجرام:</strong>
+        <a href="https://www.instagram.com/creativeart202012?gwpx=MTgzd3F4a2owOG8x" target="_blank" rel="noopener noreferrer" style="color: #1d4ed8; font-weight: bold;">كرييتف ارت للطباعه</a>
+      </p>
+    </div>
+  </section>
+
+  <footer>
+    <p>جميع الحقوق محفوظة © Creative Art — مطبعة كتب برايل</p>
+  </footer>
+
+  <script>
+    document.getElementById("goToOrderBtn").addEventListener("click", function (e) {
+      e.preventDefault();
+      const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+
+      if (currentUser) {
+        window.location.href = "order.html";
+      } else {
+        localStorage.setItem("redirectAfterLogin", "order.html");
+        window.location.href = "login.html";
+      }
+    });
+  </script>
+  <script src="script.js"></script>
+</body>
+</html>

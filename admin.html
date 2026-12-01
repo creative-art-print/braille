@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لوحة الأدمن - Creative Art</title>
+  <style>
+    body {
+      margin: 0;
+      background: #f1f5f9;
+      font-family: Tahoma, Arial, sans-serif;
+      color: #0f172a;
+    }
+    .login-screen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .login-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+    .login-card img {
+      max-width: 140px;
+      max-height: 85px;
+      object-fit: contain;
+      margin-bottom: 10px;
+      border-radius: 10px;
+    }
+    .login-card h2 {
+      margin: 0 0 6px 0;
+      font-size: 21px;
+    }
+    .login-card p {
+      margin: 0 0 20px 0;
+      color: #64748b;
+      font-size: 13px;
+    }
+    .form-group {
+      text-align: right;
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
+      font-size: 14px;
+    }
+    .form-group input {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 15px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+    .login-error {
+      color: #dc2626;
+      font-size: 13px;
+      margin-bottom: 12px;
+      display: none;
+    }
+    .admin-wrap {
+      display: none;
+      max-width: 960px;
+      margin: 28px auto;
+      padding: 16px;
+    }
+    .admin-wrap.active {
+      display: block;
+    }
+    .admin-header {
+      background: #ffffff;
+      padding: 20px 24px;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 20px;
+    }
+    .brand-box {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .brand-box img {
+      width: 68px;
+      height: 68px;
+      object-fit: contain;
+      background: #ffffff;
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+    }
+    .header-actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn {
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-block;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: #1d4ed8;
+      color: #fff;
+      width: 100%;
+    }
+    .header-actions .btn-primary {
+      width: auto;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: #1e293b;
+    }
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    .stats-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: #ffffff;
+      padding: 16px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+    }
+    .stat-num {
+      font-size: 24px;
+      font-weight: bold;
+      color: #1d4ed8;
+      margin-top: 6px;
+    }
+    .orders-list {
+      display: grid;
+      gap: 14px;
+    }
+    .order-item {
+      background: #ffffff;
+      padding: 18px 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      border-right: 5px solid #1d4ed8;
+    }
+    .order-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .order-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 8px 16px;
+      font-size: 14px;
+      color: #334155;
+      line-height: 1.7;
+    }
+    .empty-box {
+      background: #ffffff;
+      padding: 30px;
+      border-radius: 12px;
+      text-align: center;
+      color: #64748b;
+    }
+  </style>
+</head>
+<body>
+  <!-- شاشة تسجيل دخول الأدمن -->
+  <div class="login-screen" id="adminLoginScreen">
+    <form class="login-card" id="adminLoginForm">
+      <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
+      <h2>دخول الأدمن - Creative Art</h2>
+      <p>سجل بيانات الدخول لفتح لوحة متابعة الطلبات</p>
+
+      <div class="form-group">
+        <label for="adminUser">اسم المستخدم</label>
+        <input type="text" id="adminUser" placeholder="اكتب اسم المستخدم" autocomplete="username" />
+      </div>
+
+      <div class="form-group">
+        <label for="adminPass">كلمة المرور</label>
+        <input type="password" id="adminPass" placeholder="اكتب كلمة المرور" autocomplete="current-password" />
+      </div>
+
+      <div class="login-error" id="loginError">اسم المستخدم أو كلمة المرور غير صحيحة.</div>
+      <button type="submit" class="btn btn-primary">تسجيل الدخول</button>
+    </form>
+  </div>
+
+  <!-- لوحة الأدمن بعد تسجيل الدخول -->
+  <div class="admin-wrap" id="adminDashboard">
+    <div class="admin-header">
+      <div class="brand-box">
+        <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
+        <div>
+          <h2 style="margin: 0 0 4px 0;">لوحة تحكم الأدمن - Creative Art</h2>
+          <small style="color: #64748b;">متابعة وتحديث حالات الطلبات المسجلة على هذا المتصفح</small>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary" onclick="renderAdminOrders()">تحديث القائمة</button>
+        <a href="order.html" class="btn btn-primary">صفحة إنشاء أوردر</a>
+        <button type="button" class="btn btn-secondary" onclick="logoutAdmin()">خروج</button>
+      </div>
+    </div>
+
+    <div class="stats-bar">
+      <div class="stat-card">
+        <div>إجمالي الطلبات</div>
+        <div class="stat-num" id="totalOrdersCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div>قيد التجهيز والتوصيل</div>
+        <div class="stat-num" id="activeOrdersCount">0</div>
+      </div>
+      <div class="stat-card">
+        <div>تم التوصيل</div>
+        <div class="stat-num" id="deliveredOrdersCount">0</div>
+      </div>
+    </div>
+
+    <div class="orders-list" id="adminOrdersList"></div>
+  </div>
+
+  <script>
+    const ADMIN_USERNAME = "mohamed creative";
+    const ADMIN_PASSWORD = "Mohamed#1234 Art";
+    const SESSION_KEY = "creativeArtAdminAuth";
+
+    const STAGES = [
+      "1. تم استلام الطلب",
+      "2. قيد التجهيز",
+      "3. خرج للتوصيل",
+      "4. تم التوصيل"
+    ];
+
+    function showDashboard() {
+      document.getElementById("adminLoginScreen").style.display = "none";
+      document.getElementById("adminDashboard").classList.add("active");
+      renderAdminOrders();
+    }
+
+    function showLoginScreen() {
+      document.getElementById("adminDashboard").classList.remove("active");
+      document.getElementById("adminLoginScreen").style.display = "flex";
+    }
+
+    document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
+      e.preventDefault();
+      const userVal = document.getElementById("adminUser").value.trim();
+      const passVal = document.getElementById("adminPass").value;
+      const errEl = document.getElementById("loginError");
+
+      if (userVal === ADMIN_USERNAME && passVal === ADMIN_PASSWORD) {
+        errEl.style.display = "none";
+        sessionStorage.setItem(SESSION_KEY, "1");
+        showDashboard();
+      } else {
+        errEl.style.display = "block";
+      }
+    });
+
+    window.logoutAdmin = function () {
+      sessionStorage.removeItem(SESSION_KEY);
+      document.getElementById("adminPass").value = "";
+      showLoginScreen();
+    };
+
+    function getOrders() {
+      try {
+        return JSON.parse(localStorage.getItem("creativeArtOrders") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem("creativeArtOrders", JSON.stringify(orders));
+    }
+
+    function updateStats(orders) {
+      const total = orders.length;
+      const delivered = orders.filter(o => Number(o.stageIndex) === 3).length;
+      const active = total - delivered;
+
+      document.getElementById("totalOrdersCount").textContent = String(total);
+      document.getElementById("activeOrdersCount").textContent = String(active);
+      document.getElementById("deliveredOrdersCount").textContent = String(delivered);
+    }
+
+    function renderAdminOrders() {
+      const listEl = document.getElementById("adminOrdersList");
+      const orders = getOrders();
+      updateStats(orders);
+
+      if (!orders.length) {
+        listEl.innerHTML = '<div class="empty-box">لا توجد طلبات مسجلة حتى الآن في هذا المتصفح.</div>';
+        return;
+      }
+
+      listEl.innerHTML = orders.map((ord, index) => {
+        const optionsHtml = STAGES.map((label, idx) =>
+          `<option value="${idx}" ${Number(ord.stageIndex) === idx ? "selected" : ""}>${label}</option>`
+        ).join("");
+
+        return `
+          <div class="order-item">
+            <div class="order-top">
+              <div>
+                <strong>كود الطلب: ${ord.id || "-"}</strong>
+                <span style="color: #64748b; font-size: 13px; margin-right: 8px;">${ord.createdAt || ""}</span>
+              </div>
+              <div style="display: flex; align-items: center; gap: 8px;">
+                <select onchange="changeOrderStage(${index}, this.value)" style="padding: 6px 10px; border-radius: 7px; border: 1px solid #cbd5e1;">
+                  ${optionsHtml}
+                </select>
+                <button type="button" class="btn btn-danger" onclick="deleteOrder(${index})">حذف</button>
+              </div>
+            </div>
+            <div class="order-grid">
+              <div><strong>الاسم:</strong> ${ord.customerName || "-"}</div>
+              <div><strong>التليفون:</strong> <span dir="ltr">${ord.phone || "-"}</span></div>
+              <div><strong>الخدمة:</strong> ${ord.service || "-"}</div>
+              <div><strong>الكمية:</strong> ${ord.qty || 1}</div>
+              <div><strong>العنوان:</strong> ${ord.address || "-"}</div>
+              <div><strong>الملف:</strong> ${ord.fileName || "لا يوجد"}</div>
+            </div>
+            <div style="margin-top: 8px; font-size: 14px; color: #334155;">
+              <strong>الملاحظات:</strong> ${ord.notes || "لا توجد"}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    window.changeOrderStage = function (index, newStage) {
+      const orders = getOrders();
+      if (!orders[index]) return;
+      orders[index].stageIndex = Number(newStage);
+      saveOrders(orders);
+      renderAdminOrders();
+    };
+
+    window.deleteOrder = function (index) {
+      const orders = getOrders();
+      orders.splice(index, 1);
+      saveOrders(orders);
+      renderAdminOrders();
+    };
+
+    if (sessionStorage.getItem(SESSION_KEY) === "1") {
+      showDashboard();
+    } else {
+      showLoginScreen();
+    }
+  </script>
+</body>
+</html>
