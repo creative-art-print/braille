@@ -193,9 +193,8 @@
       const ADMIN_PAGE_URL = "admin.html";
       const REQUEST_TIMEOUT_MS = 3500;
 
-      // لو حابب تحدد كلمة سر ثابتة لـ mohamed creative اكتبها هنا بدل ""
       const FIXED_ADMIN_USER = "mohamed creative";
-      const FIXED_ADMIN_PASS = "";
+      const FIXED_ADMIN_PASS = "Mohamed#1234 Art";
 
       const tabLogin = document.getElementById("tabLogin");
       const tabRegister = document.getElementById("tabRegister");
@@ -226,18 +225,10 @@
       }
 
       function isFixedAdminMatch(identifier, password) {
-        if (!FIXED_ADMIN_PASS) return false;
         return (
           normalizeName(identifier) === normalizeName(FIXED_ADMIN_USER) &&
-          String(password || "").trim() === FIXED_ADMIN_PASS
+          String(password || "") === FIXED_ADMIN_PASS
         );
-      }
-
-      function isAdminAccount(identifier, matchedUser) {
-        const adminNorm = normalizeName(FIXED_ADMIN_USER);
-        if (normalizeName(identifier) === adminNorm) return true;
-        if (matchedUser && normalizeName(matchedUser.name) === adminNorm) return true;
-        return false;
       }
 
       function getLocalUsers() {
@@ -381,7 +372,7 @@
 
         if (isFixedAdminMatch(identifierInput, passInput)) {
           if (loginSubmitBtn) loginSubmitBtn.disabled = true;
-          loginStatus.textContent = "تم تسجيل الدخول بنجاح، جاري التحويل...";
+          loginStatus.textContent = "تم تسجيل دخول الأدمن بنجاح، جاري التحويل...";
           setActiveAndRedirect({ name: FIXED_ADMIN_USER }, true);
           return;
         }
@@ -404,10 +395,9 @@
           return;
         }
 
-        const adminFlag = isAdminAccount(identifierInput, matched);
         if (loginSubmitBtn) loginSubmitBtn.disabled = true;
         loginStatus.textContent = "تم تسجيل الدخول بنجاح، جاري التحويل...";
-        setActiveAndRedirect(matched, adminFlag);
+        setActiveAndRedirect(matched, false);
       });
 
       registerForm.addEventListener("submit", function (e) {
