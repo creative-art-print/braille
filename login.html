@@ -189,7 +189,7 @@
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const USERS_KEY = "creativeArtUsers";
       const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
-      const REQUEST_TIMEOUT_MS = 4000;
+      const REQUEST_TIMEOUT_MS = 3500;
 
       const tabLogin = document.getElementById("tabLogin");
       const tabRegister = document.getElementById("tabRegister");
@@ -236,19 +236,18 @@
         }
       }
 
-      async function fetchCloudPayload() {
+      async function fetchCloudUsers() {
         try {
           const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-          if (!res.ok) throw new Error("fetch failed");
+          if (!res.ok) return [];
           const data = await res.json();
-          const orders = Array.isArray(data.orders) ? data.orders : [];
           const cloudUsers = Array.isArray(data.users) ? data.users : [];
           if (cloudUsers.length) {
             saveLocalUsers(cloudUsers);
           }
-          return { orders: orders, users: cloudUsers, ok: true };
+          return cloudUsers;
         } catch (e) {
-          return { orders: null, users: getLocalUsers(), ok: false };
+          return [];
         }
       }
 
@@ -278,29 +277,19 @@
       }
 
       function getNextTarget() {
-        const params = new URLSearchParams(window.location.search);
-        const nextPage = params.get("next");
-        if (nextPage && /^[a-zA-Z0-9._-]+$/.test(nextPage)) {
-          return nextPage;
-        }
-        const savedRedirect = localStorage.getItem("redirectAfterLogin");
-        if (savedRedirect && /^[a-zA-Z0-9._-]+$/.test(savedRedirect)) {
-          localStorage.removeItem("redirectAfterLogin");
-          return savedRedirect;
-        }
-        return "order.html";
-      }
-
-      function navigateToTarget(targetUrl) {
         try {
-          window.location.href = targetUrl;
-        } catch (e1) {
-          try {
-            window.location.assign(targetUrl);
-          } catch (e2) {
-            window.location.replace(targetUrl);
+          const params = new URLSearchParams(window.location.search);
+          const nextPage = params.get("next");
+          if (nextPage && /^[a-zA-Z0-9._-]+$/.test(nextPage)) {
+            return nextPage;
           }
-        }
+          const savedRedirect = localStorage.getItem("redirectAfterLogin");
+          if (savedRedirect && /^[a-zA-Z0-9._-]+$/.test(savedRedirect)) {
+            localStorage.removeItem("redirectAfterLogin");
+            return savedRedirect;
+          }
+        } catch (e) {}
+        return "order.html";
       }
 
       function setActiveAndRedirect(user) {
@@ -316,9 +305,7 @@
         } catch (e) {}
 
         const targetUrl = getNextTarget();
-        setTimeout(function () {
-          navigateToTarget(targetUrl);
-        }, 150);
+        window.location.href = targetUrl;
       }
 
       tabLogin.addEventListener("click", function () {
@@ -356,16 +343,14 @@
         });
 
         if (!matched) {
-          const cloud = await fetchCloudPayload();
-          const combinedUsers = cloud.users && cloud.users.length ? cloud.users : [];
-          matched = combinedUsers.find(function (u) {
+          const cloudUsers = await fetchCloudUsers();
+          matched = cloudUsers.find(function (u) {
             return normalizePhone(u.phone) === normPhone && u.password === passInput;
           });
         }
 
-        if (loginSubmitBtn) loginSubmitBtn.disabled = false;
-
         if (!matched) {
+          if (loginSubmitBtn) loginSubmitBtn.disabled = false;
           loginStatus.style.display = "none";
           loginError.style.display = "block";
           return;
@@ -391,14 +376,13 @@
         }
 
         registerStatus.style.display = "block";
-        registerStatus.textContent = "جاري حفظ الحساب...";
+        registerStatus.textContent = "جاري إنشاء الحساب...";
         if (registerSubmitBtn) registerSubmitBtn.disabled = true;
 
-        const cloud = await fetchCloudPayload();
-        const baseUsers = cloud.users && cloud.users.length ? cloud.users.slice() : getLocalUsers().slice();
+        const localUsers = getLocalUsers().slice();
         const normNewPhone = normalizePhone(phoneVal);
 
-        const alreadyExists = baseUsers.some(function (u) {
+        const alreadyExists = localUsers.some(function (u) {
           return normalizePhone(u.phone) === normNewPhone;
         });
 
@@ -418,17 +402,11 @@
           createdAt: new Date().toLocaleString("ar-EG")
         };
 
-        baseUsers.unshift(newUser);
-        const savedOk = await saveUsersToCloud(baseUsers);
+        localUsers.unshift(newUser);
+        saveLocalUsers(localUsers);
+        registerStatus.textContent = "تم إنشاء الحساب بنجاح، جاري التحويل...";
 
-        if (registerSubmitBtn) registerSubmitBtn.disabled = false;
-
-        if (savedOk) {
-          registerStatus.textContent = "تم إنشاء الحساب وحفظه على السحابة بنجاح، جاري التحويل...";
-        } else {
-          registerStatus.textContent = "تم حفظ الحساب على الجهاز مؤقتاً، وجاري التحويل لصفحة الأوردر...";
-        }
-
+        saveUsersToCloud(localUsers).catch(function () {});
         setActiveAndRedirect(newUser);
       });
     })();
