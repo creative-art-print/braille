@@ -220,7 +220,7 @@
         <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
         <div>
           <h2 style="margin: 0 0 4px 0;">لوحة تحكم الأدمن - Creative Art</h2>
-          <small style="color: #64748b;">متابعة وتحديث حالات الطلبات المسجلة على هذا المتصفح</small>
+          <small style="color: #64748b;">متابعة وتحديث حالات الطلبات من جميع الأجهزة</small>
         </div>
       </div>
       <div class="header-actions">
@@ -294,7 +294,7 @@
       showLoginScreen();
     };
 
-    function getOrders() {
+    function getLocalOrders() {
       try {
         const data = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
         return Array.isArray(data) ? data : [];
@@ -303,8 +303,34 @@
       }
     }
 
-    function saveOrders(orders) {
-      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    function saveLocalOrders(orders) {
+      try {
+        localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+      } catch (e) {}
+    }
+
+    async function getOrders() {
+      try {
+        const res = await fetch(NPOINT_URL, { cache: "no-store" });
+        if (!res.ok) throw new Error("fetch failed");
+        const data = await res.json();
+        const list = Array.isArray(data.orders) ? data.orders : [];
+        saveLocalOrders(list);
+        return list;
+      } catch (e) {
+        return getLocalOrders();
+      }
+    }
+
+    async function saveOrders(orders) {
+      saveLocalOrders(orders);
+      try {
+        await fetch(NPOINT_URL, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orders: orders })
+        });
+      } catch (e) {}
     }
 
     function updateStats(orders) {
@@ -317,13 +343,13 @@
       document.getElementById("deliveredOrdersCount").textContent = String(delivered);
     }
 
-    function renderAdminOrders() {
+    async function renderAdminOrders() {
       const listEl = document.getElementById("adminOrdersList");
-      const orders = getOrders();
+      const orders = await getOrders();
       updateStats(orders);
 
       if (!orders.length) {
-        listEl.innerHTML = '<div class="empty-box">لا توجد طلبات مسجلة حتى الآن في هذا المتصفح.</div>';
+        listEl.innerHTML = '<div class="empty-box">لا توجد طلبات مسجلة حتى الآن.</div>';
         return;
       }
 
@@ -362,26 +388,20 @@
       }).join("");
     }
 
-    window.changeOrderStage = function (index, newStage) {
-      const orders = getOrders();
+    window.changeOrderStage = async function (index, newStage) {
+      const orders = await getOrders();
       if (!orders[index]) return;
       orders[index].stageIndex = Number(newStage);
-      saveOrders(orders);
-      renderAdminOrders();
+      await saveOrders(orders);
+      await renderAdminOrders();
     };
 
-    window.deleteOrder = function (index) {
-      const orders = getOrders();
+    window.deleteOrder = async function (index) {
+      const orders = await getOrders();
       orders.splice(index, 1);
-      saveOrders(orders);
-      renderAdminOrders();
+      await saveOrders(orders);
+      await renderAdminOrders();
     };
-
-    window.addEventListener("storage", function (e) {
-      if (e.key === ORDERS_KEY && document.getElementById("adminDashboard").classList.contains("active")) {
-        renderAdminOrders();
-      }
-    });
 
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
       showDashboard();
