@@ -132,6 +132,12 @@
       background: #e2e8f0;
       color: #1e293b;
     }
+    .btn-download {
+      background: #0f766e;
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
     .btn-danger {
       background: #dc2626;
       color: #fff;
@@ -343,6 +349,29 @@
       document.getElementById("deliveredOrdersCount").textContent = String(delivered);
     }
 
+    window.downloadAttachedFile = async function (index) {
+      const orders = await getOrders();
+      const ord = orders[index];
+      if (!ord) {
+        alert("الطلب غير موجود.");
+        return;
+      }
+      if (ord.fileDataUrl) {
+        const link = document.createElement("a");
+        link.href = ord.fileDataUrl;
+        link.download = ord.fileRawName || ((ord.id || "order") + "-file");
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      }
+      if (ord.fileUrl) {
+        window.open(ord.fileUrl, "_blank", "noopener,noreferrer");
+        return;
+      }
+      alert("لا يوجد ملف مرفق أو رابط تحميل لهذا الطلب.");
+    };
+
     async function renderAdminOrders() {
       const listEl = document.getElementById("adminOrdersList");
       const orders = await getOrders();
@@ -358,6 +387,11 @@
           `<option value="${idx}" ${Number(ord.stageIndex) === idx ? "selected" : ""}>${label}</option>`
         ).join("");
 
+        const hasFileAction = Boolean(ord.fileDataUrl || ord.fileUrl);
+        const downloadBtnHtml = hasFileAction
+          ? `<button type="button" class="btn btn-download" onclick="downloadAttachedFile(${index})">تنزيل الملف</button>`
+          : "";
+
         return `
           <div class="order-item">
             <div class="order-top">
@@ -365,7 +399,8 @@
                 <strong>كود الطلب: ${ord.id || "-"}</strong>
                 <span style="color: #64748b; font-size: 13px; margin-right: 8px;">${ord.createdAt || ""}</span>
               </div>
-              <div style="display: flex; align-items: center; gap: 8px;">
+              <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+                ${downloadBtnHtml}
                 <select onchange="changeOrderStage(${index}, this.value)" style="padding: 6px 10px; border-radius: 7px; border: 1px solid #cbd5e1;">
                   ${optionsHtml}
                 </select>
@@ -380,6 +415,7 @@
               <div><strong>العنوان:</strong> ${ord.address || "-"}</div>
               <div><strong>الملف:</strong> ${ord.fileName || "لا يوجد"}</div>
             </div>
+            ${ord.fileUrl ? `<div style="margin-top: 6px; font-size: 13px; color: #1d4ed8;"><strong>رابط الملف:</strong> ${ord.fileUrl}</div>` : ""}
             <div style="margin-top: 8px; font-size: 14px; color: #334155;">
               <strong>الملاحظات:</strong> ${ord.notes || "لا توجد"}
             </div>

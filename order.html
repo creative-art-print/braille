@@ -103,6 +103,13 @@
       padding: 12px;
       border-radius: 8px;
     }
+    .file-limit-red {
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: bold;
+      color: #dc2626;
+      line-height: 1.6;
+    }
     .file-meta {
       margin-top: 8px;
       font-size: 13px;
@@ -138,6 +145,7 @@
       cursor: pointer;
       text-decoration: none;
       display: inline-block;
+      font-family: inherit;
     }
     .btn-primary {
       background: #1d4ed8;
@@ -214,6 +222,27 @@
       font-size: 13px;
       font-weight: bold;
     }
+    .track-search-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+    .track-search-row input {
+      flex: 1;
+      min-width: 210px;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: inherit;
+    }
+    .track-feedback {
+      font-size: 13px;
+      margin-bottom: 12px;
+      color: #dc2626;
+      display: none;
+    }
   </style>
 </head>
 <body>
@@ -282,6 +311,9 @@
             </label>
             <div class="file-box">
               <input type="file" id="ordFile" accept="image/*,.pdf,.ai,.psd,.cdr,.eps,.svg,.rar,.zip" />
+              <div class="file-limit-red">
+                تحميل ملف ك حد أقصى 1.5 ميجا انا كان الملف اكبر من من ذلك يرجى إرساله ع الواتساب مع الايصال
+              </div>
               <div class="file-meta">
                 <span id="selectedFileName">لم يتم اختيار ملف (اختياري)</span>
                 <button type="button" class="clear-file-btn" id="clearFileBtn" style="display: none;">إزالة الملف</button>
@@ -321,13 +353,20 @@
     </div>
 
     <div class="tracker-card" id="orderTrackerBox">
-      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
+      <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 14px;">
         <div>
           <h3 style="margin: 0 0 4px 0;">مسار تتبع الأوردر</h3>
-          <small id="orderMetaText" style="color: #64748b;">لم يتم إنشاء أوردر بعد</small>
+          <small id="orderMetaText" style="color: #64748b;">ابحث بكود الطلب أو برقم الهاتف لمتابعة حالة أوردرك</small>
         </div>
-        <span class="status-badge" id="currentStageBadge">يتم تحديث الحالة من الإدارة</span>
+        <span class="status-badge" id="currentStageBadge">عرض فقط</span>
       </div>
+
+      <div class="track-search-row">
+        <input type="text" id="trackQueryInput" placeholder="اكتب كود الطلب (مثال: ORD-123456) أو رقم الهاتف" />
+        <button type="button" class="btn btn-primary" id="trackSearchBtn">تتبع الأوردر</button>
+      </div>
+      <div class="track-feedback" id="trackFeedback"></div>
+
       <div id="stepperBar" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center;"></div>
     </div>
   </div>
@@ -337,6 +376,7 @@
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const ORDERS_KEY = "creativeArtOrders";
       const LAST_ORDER_ID_KEY = "creativeArtLastOrderId";
+      const MAX_EMBED_BYTES = 1.5 * 1024 * 1024;
       const ORDER_STAGES = [
         "تم استلام الطلب",
         "قيد التجهيز",
@@ -361,6 +401,13 @@
       const fileInput = document.getElementById("ordFile");
       const selectedFileNameEl = document.getElementById("selectedFileName");
       const clearFileBtn = document.getElementById("clearFileBtn");
+      const trackInput = document.getElementById("trackQueryInput");
+      const trackBtn = document.getElementById("trackSearchBtn");
+      const trackFeedback = document.getElementById("trackFeedback");
+
+      function normalizePhone(val) {
+        return String(val || "").replace(/\D/g, "").replace(/^20/, "0");
+      }
 
       function showSyncStatus(msg, ok) {
         if (!syncBox) return;
@@ -375,7 +422,25 @@
         if (!bytes && bytes !== 0) return "";
         if (bytes < 1024) return bytes + " بايت";
         if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-        return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
+        return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
+      }
+
+      function readFileAsDataUrl(file) {
+        return new Promise(function (resolve) {
+          if (!file || file.size > MAX_EMBED_BYTES) {
+            resolve("");
+            return;
+          }
+          const reader = new FileReader();
+          reader.onload = function () {
+            resolve(typeof reader.result === "string" ? reader.result : "");
+          };
+          reader.onerror = function () {
+            resolve("");
+          };
+          reader.readAsDataURL(file);
+        });
       }
 
       function resetSelectedFile() {
@@ -386,17 +451,21 @@
       }
 
       if (fileInput) {
-        fileInput.addEventListener("change", function () {
+        fileInput.addEventListener("change", async function () {
           const file = fileInput.files && fileInput.files[0];
           if (!file) {
             resetSelectedFile();
             return;
           }
+          const canEmbed = file.size <= MAX_EMBED_BYTES;
+          const dataUrl = canEmbed ? await readFileAsDataUrl(file) : "";
           selectedFileData = {
             name: file.name,
-            sizeText: formatFileSize(file.size)
+            sizeText: formatFileSize(file.size),
+            fileDataUrl: dataUrl
           };
-          selectedFileNameEl.textContent = file.name + " (" + selectedFileData.sizeText + ")";
+          const noteSuffix = canEmbed ? "" : " - أكبر من 1.5 ميجا (أرسله على الواتساب مع الإيصال)";
+          selectedFileNameEl.textContent = file.name + " (" + selectedFileData.sizeText + ")" + noteSuffix;
           if (clearFileBtn) clearFileBtn.style.display = "inline-block";
         });
       }
@@ -562,17 +631,15 @@
         }
       }
 
-      async function renderOrderTracker(orderId) {
-        const targetId = orderId || localStorage.getItem(LAST_ORDER_ID_KEY) || "";
-        const orders = await fetchOrders();
+      function drawTrackerOrder(activeOrder) {
         const stepperEl = document.getElementById("stepperBar");
         const metaEl = document.getElementById("orderMetaText");
         const badgeEl = document.getElementById("currentStageBadge");
         if (!stepperEl || !metaEl) return;
 
-        if (!orders.length) {
-          metaEl.textContent = "أكمل الخطوات الأربع وأرسل الأوردر ليبدأ مسار التتبع";
-          if (badgeEl) badgeEl.textContent = "في انتظار إنشاء الطلب";
+        if (!activeOrder) {
+          metaEl.textContent = "اكتب كود الطلب أو رقم الهاتف واضغط تتبع الأوردر";
+          if (badgeEl) badgeEl.textContent = "عرض فقط";
           stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
             return (
               '<div style="padding: 12px 8px; border-radius: 10px; background: #f1f5f9; color: #64748b; font-size: 13px;">' +
@@ -584,12 +651,13 @@
           return;
         }
 
-        const activeOrder = targetId
-          ? orders.find(function (o) { return o.id === targetId; }) || orders[0]
-          : orders[0];
-
         const stageIdx = Number(activeOrder.stageIndex) || 0;
-        metaEl.textContent = "كود الطلب: " + activeOrder.id + " | " + activeOrder.customerName + " (" + activeOrder.service + " × " + activeOrder.qty + ")";
+        metaEl.textContent =
+          "كود الطلب: " + activeOrder.id +
+          " | العميل: " + activeOrder.customerName +
+          " | هاتف: " + activeOrder.phone +
+          " | " + activeOrder.service + " × " + activeOrder.qty;
+
         if (badgeEl) {
           badgeEl.textContent = "الحالة الحالية: " + (ORDER_STAGES[stageIdx] || ORDER_STAGES[0]);
         }
@@ -606,6 +674,61 @@
             "</div>"
           );
         }).join("");
+      }
+
+      async function findAndRenderOrder(queryText) {
+        const cleanedQuery = String(queryText || "").trim();
+        const orders = await fetchOrders();
+
+        if (trackFeedback) {
+          trackFeedback.style.display = "none";
+          trackFeedback.textContent = "";
+        }
+
+        if (!cleanedQuery) {
+          const savedLastId = localStorage.getItem(LAST_ORDER_ID_KEY) || "";
+          const lastOrd = savedLastId
+            ? orders.find(function (o) { return o.id === savedLastId; })
+            : null;
+          drawTrackerOrder(lastOrd || null);
+          return;
+        }
+
+        const upperCode = cleanedQuery.toUpperCase();
+        const cleanPhone = normalizePhone(cleanedQuery);
+
+        const matched = orders.find(function (o) {
+          const idMatch = String(o.id || "").toUpperCase() === upperCode;
+          const phoneMatch = cleanPhone.length >= 6 && normalizePhone(o.phone) === cleanPhone;
+          return idMatch || phoneMatch;
+        });
+
+        if (!matched) {
+          if (trackFeedback) {
+            trackFeedback.textContent = "لم يتم العثور على طلب بهذا الكود أو رقم الهاتف.";
+            trackFeedback.style.display = "block";
+          }
+          drawTrackerOrder(null);
+          return;
+        }
+
+        localStorage.setItem(LAST_ORDER_ID_KEY, matched.id);
+        drawTrackerOrder(matched);
+      }
+
+      if (trackBtn) {
+        trackBtn.addEventListener("click", function () {
+          findAndRenderOrder(trackInput ? trackInput.value : "");
+        });
+      }
+
+      if (trackInput) {
+        trackInput.addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            findAndRenderOrder(trackInput.value);
+          }
+        });
       }
 
       function downloadOrderImage(order) {
@@ -716,6 +839,8 @@
             qty: Number(document.getElementById("ordQty")?.value || 1),
             notes: (document.getElementById("ordNotes")?.value || "").trim(),
             fileName: selectedFileData ? (selectedFileData.name + " (" + selectedFileData.sizeText + ")") : "",
+            fileRawName: selectedFileData ? selectedFileData.name : "",
+            fileDataUrl: selectedFileData ? selectedFileData.fileDataUrl : "",
             stageIndex: 0,
             createdAt: new Date().toLocaleString("ar-EG")
           };
@@ -724,7 +849,8 @@
           await saveOrders(currentOrders);
           localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
 
-          await renderOrderTracker(newOrder.id);
+          if (trackInput) trackInput.value = newOrder.id;
+          drawTrackerOrder(newOrder);
           showOrderReceipt(newOrder);
 
           currentStep = 0;
@@ -738,7 +864,7 @@
       }
 
       updateWizardUI();
-      renderOrderTracker();
+      findAndRenderOrder("");
     })();
   </script>
 </body>
