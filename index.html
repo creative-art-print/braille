@@ -46,6 +46,7 @@
     <img src="logo.png" alt="Creative Art Logo" class="hero-logo" onerror="this.style.display='none'" />
     <h1>Creative Art لطباعة كتب برايل</h1>
     <p>مطبعة متخصصة في تحويل الكتب والمناهج والمواد التوعوية إلى طباعة برايل بارزة وواضحة الملمس لتسهيل الوصول للمعرفة.</p>
+    <a href="#order" class="btn">لطلب الأوردر</a>
   </section>
 
   <section id="services" class="services">
@@ -67,21 +68,6 @@
   </section>
 
   <section id="order" class="order-section">
-    <a
-      href="order.html"
-      id="goToOrderBtn"
-      style="
-        color: #1d4ed8;
-        font-size: 28px;
-        font-weight: bold;
-        text-decoration: underline;
-        text-underline-offset: 6px;
-        display: inline-block;
-        cursor: pointer;
-      "
-    >
-      لطلب الأوردر
-    </a>
     <p id="formMessage" class="message"></p>
   </section>
 
@@ -109,19 +95,6 @@
     <p>جميع الحقوق محفوظة © Creative Art — مطبعة كتب برايل</p>
   </footer>
 
-  <script>
-    document.getElementById("goToOrderBtn").addEventListener("click", function (e) {
-      e.preventDefault();
-      const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
-
-      if (currentUser) {
-        window.location.href = "order.html";
-      } else {
-        localStorage.setItem("redirectAfterLogin", "order.html");
-        window.location.href = "login.html";
-      }
-    });
-  </script>
   <script src="script.js"></script>
 </body>
 </html>
