@@ -191,11 +191,11 @@
       const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
       const ADMIN_SESSION_KEY = "creativeArtAdminLoggedIn";
       const ADMIN_PAGE_URL = "admin.html";
-      const REQUEST_TIMEOUT_MS = 3000;
+      const REQUEST_TIMEOUT_MS = 3500;
 
-      const ADMIN_CREDENTIALS = [
-        { user: "mohamed creative", pass: "admin123" }
-      ];
+      // لو حابب تحدد كلمة سر ثابتة لـ mohamed creative اكتبها هنا بدل ""
+      const FIXED_ADMIN_USER = "mohamed creative";
+      const FIXED_ADMIN_PASS = "";
 
       const tabLogin = document.getElementById("tabLogin");
       const tabRegister = document.getElementById("tabRegister");
@@ -225,16 +225,19 @@
         return nameMatch || phoneMatch;
       }
 
-      function checkAdminLogin(identifier, password) {
-        const cleanId = normalizeName(identifier);
-        const cleanDigits = normalizePhone(identifier);
-        const cleanPass = String(password || "").trim();
+      function isFixedAdminMatch(identifier, password) {
+        if (!FIXED_ADMIN_PASS) return false;
+        return (
+          normalizeName(identifier) === normalizeName(FIXED_ADMIN_USER) &&
+          String(password || "").trim() === FIXED_ADMIN_PASS
+        );
+      }
 
-        return ADMIN_CREDENTIALS.some(function (acc) {
-          const matchUser = acc.user && normalizeName(acc.user) === cleanId;
-          const matchPhone = acc.phone && cleanDigits.length >= 6 && normalizePhone(acc.phone) === cleanDigits;
-          return (matchUser || matchPhone) && acc.pass === cleanPass;
-        });
+      function isAdminAccount(identifier, matchedUser) {
+        const adminNorm = normalizeName(FIXED_ADMIN_USER);
+        if (normalizeName(identifier) === adminNorm) return true;
+        if (matchedUser && normalizeName(matchedUser.name) === adminNorm) return true;
+        return false;
       }
 
       function getLocalUsers() {
@@ -304,7 +307,8 @@
         } catch (e) {}
       }
 
-      function getNextTarget() {
+      function getNextTarget(isAdmin) {
+        if (isAdmin) return ADMIN_PAGE_URL;
         try {
           const params = new URLSearchParams(window.location.search);
           const nextPage = params.get("next");
@@ -324,19 +328,22 @@
         window.location.assign(targetUrl);
       }
 
-      function setActiveAndRedirect(user) {
+      function setActiveAndRedirect(user, isAdmin) {
         const safeUser = {
           name: user.name,
-          phone: user.phone,
-          address: user.address,
+          phone: user.phone || "",
+          address: user.address || "",
           createdAt: user.createdAt || ""
         };
         try {
           localStorage.setItem(ACTIVE_ACCOUNT_KEY, JSON.stringify(safeUser));
           localStorage.setItem("currentUser", JSON.stringify(safeUser));
+          if (isAdmin) {
+            localStorage.setItem(ADMIN_SESSION_KEY, "true");
+          }
         } catch (e) {}
 
-        goToTarget(getNextTarget());
+        goToTarget(getNextTarget(isAdmin));
       }
 
       tabLogin.addEventListener("click", function () {
@@ -366,25 +373,28 @@
         const identifierInput = (document.getElementById("loginPhone")?.value || "").trim();
         const passInput = (document.getElementById("loginPassword")?.value || "").trim();
 
-        if (checkAdminLogin(identifierInput, passInput)) {
-          try {
-            localStorage.setItem(ADMIN_SESSION_KEY, "true");
-          } catch (err) {}
+        if (!identifierInput || !passInput) {
+          loginStatus.style.display = "none";
+          loginError.style.display = "block";
+          return;
+        }
+
+        if (isFixedAdminMatch(identifierInput, passInput)) {
           if (loginSubmitBtn) loginSubmitBtn.disabled = true;
-          loginStatus.textContent = "تم تسجيل دخول الأدمن بنجاح، جاري فتح لوحة التحكم...";
-          goToTarget(ADMIN_PAGE_URL);
+          loginStatus.textContent = "تم تسجيل الدخول بنجاح، جاري التحويل...";
+          setActiveAndRedirect({ name: FIXED_ADMIN_USER }, true);
           return;
         }
 
         const localUsers = getLocalUsers();
         let matched = localUsers.find(function (u) {
-          return matchesIdentifier(u, identifierInput) && u.password === passInput;
+          return matchesIdentifier(u, identifierInput) && String(u.password || "").trim() === passInput;
         });
 
         if (!matched) {
           const cloudUsers = await fetchCloudUsers();
           matched = cloudUsers.find(function (u) {
-            return matchesIdentifier(u, identifierInput) && u.password === passInput;
+            return matchesIdentifier(u, identifierInput) && String(u.password || "").trim() === passInput;
           });
         }
 
@@ -394,9 +404,10 @@
           return;
         }
 
+        const adminFlag = isAdminAccount(identifierInput, matched);
         if (loginSubmitBtn) loginSubmitBtn.disabled = true;
         loginStatus.textContent = "تم تسجيل الدخول بنجاح، جاري التحويل...";
-        setActiveAndRedirect(matched);
+        setActiveAndRedirect(matched, adminFlag);
       });
 
       registerForm.addEventListener("submit", function (e) {
@@ -442,7 +453,7 @@
         localUsers.unshift(newUser);
         saveLocalUsers(localUsers);
         syncUsersInBackground(localUsers);
-        setActiveAndRedirect(newUser);
+        setActiveAndRedirect(newUser, false);
       });
     })();
   </script>
