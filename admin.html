@@ -193,7 +193,6 @@
   </style>
 </head>
 <body>
-  <!-- شاشة تسجيل دخول الأدمن -->
   <div class="login-screen" id="adminLoginScreen">
     <form class="login-card" id="adminLoginForm">
       <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
@@ -215,7 +214,6 @@
     </form>
   </div>
 
-  <!-- لوحة الأدمن بعد تسجيل الدخول -->
   <div class="admin-wrap" id="adminDashboard">
     <div class="admin-header">
       <div class="brand-box">
@@ -251,10 +249,10 @@
   </div>
 
   <script>
-    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxKU7ij--V6gZH_gR1vsDPGVRAVYpG1gTSK9WJv4qCjFKCRNSQkn0zXu9p6rdGbazfdnA/exec";
     const ADMIN_USERNAME = "mohamed creative";
     const ADMIN_PASSWORD = "Mohamed#1234 Art";
     const SESSION_KEY = "creativeArtAdminAuth";
+    const ORDERS_KEY = "creativeArtOrders";
 
     const STAGES = [
       "1. تم استلام الطلب",
@@ -297,14 +295,15 @@
 
     function getOrders() {
       try {
-        return JSON.parse(localStorage.getItem("creativeArtOrders") || "[]");
+        const data = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+        return Array.isArray(data) ? data : [];
       } catch (e) {
         return [];
       }
     }
 
     function saveOrders(orders) {
-      localStorage.setItem("creativeArtOrders", JSON.stringify(orders));
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
     }
 
     function updateStats(orders) {
@@ -376,6 +375,12 @@
       saveOrders(orders);
       renderAdminOrders();
     };
+
+    window.addEventListener("storage", function (e) {
+      if (e.key === ORDERS_KEY && document.getElementById("adminDashboard").classList.contains("active")) {
+        renderAdminOrders();
+      }
+    });
 
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
       showDashboard();
