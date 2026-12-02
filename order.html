@@ -199,6 +199,20 @@
       display: inline-block;
       margin: 8px 0 14px;
     }
+    .receipt-preview-box {
+      margin-top: 14px;
+      text-align: center;
+      background: #f8fafc;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+    .receipt-preview-box img {
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    }
     .wa-buttons {
       display: flex;
       gap: 10px;
@@ -363,16 +377,19 @@
 
     <div class="receipt-card" id="orderReceiptCard">
       <h3 style="margin-top: 0; color: #1d4ed8; line-height: 1.7;">
-        تم تأكيد الأوردر — اضغط على رقم الواتساب لتنزيل الصورة وإرسال الرسالة: 01125674811 / 01127032352
+        تم تأكيد الأوردر — أرقام الواتساب: 01125674811 / 01127032352
       </h3>
       <div>
         <span>كود الطلب:</span>
         <div class="code-badge" id="receiptOrderCode"></div>
       </div>
       <div id="receiptDetails" style="font-size: 14px; line-height: 1.8; color: #334155;"></div>
+      <div class="receipt-preview-box">
+        <img id="receiptImagePreview" alt="صورة إيصال الأوردر" />
+      </div>
       <div class="wa-buttons" id="receiptWaButtons"></div>
       <div class="action-note">
-        عند الضغط على الزر: تنزل صورة الإيصال على الجهاز تلقائياً، ويفتح الواتساب وفيه نص الأوردر جاهز للإرسال.
+        واتساب الويب لا يرفق الصور تلقائياً من المتصفح؛ يمكنك إرسال نص الأوردر فوراً بالضغط على زر الواتساب، وتحميل صورة الإيصال بالضغط على زر تحميل الصورة لإرفاقها.
       </div>
     </div>
 
@@ -411,6 +428,7 @@
 
       let currentStep = 0;
       let lastConfirmedOrder = null;
+      let lastReceiptDataUrl = "";
       let selectedFileData = null;
       let currentMatchedOrders = [];
 
@@ -489,6 +507,7 @@
           selectedFileData = {
             name: file.name,
             sizeText: formatFileSize(file.size),
+            isLarge: !canEmbed,
             fileDataUrl: dataUrl
           };
           const noteSuffix = canEmbed ? "" : " - أكبر من 1.5 ميجا (أرسله على الواتساب مع الإيصال)";
@@ -538,7 +557,7 @@
         const qtyVal = document.getElementById("ordQty")?.value || 1;
         const notesVal = (document.getElementById("ordNotes")?.value || "").trim() || "لا توجد ملاحظات";
         const fileText = selectedFileData
-          ? selectedFileData.name + " (" + selectedFileData.sizeText + ")"
+          ? selectedFileData.name + " (" + selectedFileData.sizeText + ")" + (selectedFileData.isLarge ? " — يُرسل على الواتساب مع الإيصال" : "")
           : "لم يتم إرفاق ملف";
 
         summaryEl.innerHTML =
@@ -641,6 +660,14 @@
         }
       }
 
+      function stripHeavyFiles(orders) {
+        return orders.map(function (ord) {
+          const copy = Object.assign({}, ord);
+          copy.fileDataUrl = "";
+          return copy;
+        });
+      }
+
       async function saveOrders(orders) {
         saveLocalOrders(orders);
         try {
@@ -653,6 +680,20 @@
           showSyncStatus("تم إرسال الأوردر وحفظه على السحابة بنجاح.", true);
           return true;
         } catch (e) {
+          try {
+            const lightOrders = stripHeavyFiles(orders);
+            const retryRes = await fetch(NPOINT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({ orders: lightOrders })
+            });
+            if (retryRes.ok) {
+              saveLocalOrders(lightOrders);
+              showSyncStatus("تم حفظ الأوردر على السحابة (أرسل الملف الكبير على الواتساب مع الإيصال).", true);
+              return true;
+            }
+          } catch (retryErr) {}
+
           showSyncStatus("تنبيه: لم يتم الحفظ على السحابة، تم الحفظ محلياً فقط.", false);
           return false;
         }
@@ -796,7 +837,7 @@
         });
       }
 
-      function downloadOrderImage(order) {
+      function buildOrderImageDataUrl(order) {
         try {
           const canvas = document.createElement("canvas");
           canvas.width = 900;
@@ -834,18 +875,28 @@
           ctx.font = "bold 19px Tahoma, Arial, sans-serif";
           ctx.fillText("واتساب: 01125674811 / 01127032352", 840, 475);
 
-          const link = document.createElement("a");
-          link.download = order.id + ".png";
-          link.href = canvas.toDataURL("image/png");
-          link.click();
-        } catch (e) {}
+          return canvas.toDataURL("image/png");
+        } catch (e) {
+          return "";
+        }
+      }
+
+      function downloadReceiptImageFile() {
+        if (!lastConfirmedOrder || !lastReceiptDataUrl) return;
+        const link = document.createElement("a");
+        link.download = lastConfirmedOrder.id + ".png";
+        link.href = lastReceiptDataUrl;
+        link.click();
       }
 
       function showOrderReceipt(order) {
         lastConfirmedOrder = order;
+        lastReceiptDataUrl = buildOrderImageDataUrl(order);
+
         const receiptCard = document.getElementById("orderReceiptCard");
         const codeEl = document.getElementById("receiptOrderCode");
         const detailsEl = document.getElementById("receiptDetails");
+        const previewImgEl = document.getElementById("receiptImagePreview");
         const waButtonsEl = document.getElementById("receiptWaButtons");
         if (!receiptCard || !codeEl || !detailsEl || !waButtonsEl) return;
 
@@ -856,6 +907,10 @@
           "<div><strong>نوع الأوردر:</strong> " + order.service + " (الكمية: " + order.qty + ")</div>" +
           "<div><strong>العنوان:</strong> " + order.address + "</div>" +
           "<div><strong>الملف المرفق:</strong> " + (order.fileName || "لم يتم إرفاق ملف") + "</div>";
+
+        if (previewImgEl) {
+          previewImgEl.src = lastReceiptDataUrl;
+        }
 
         const waMessage = encodeURIComponent(
           "تم تأكيد الأوردر - Creative Art\n" +
@@ -870,20 +925,18 @@
         );
 
         waButtonsEl.innerHTML =
-          '<a href="https://wa.me/201125674811?text=' + waMessage + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp wa-send-btn">' +
-          "تنزيل الصورة وإرسال رسالة إلى 01125674811" +
+          '<button type="button" class="btn btn-primary" id="downloadReceiptBtn">تحميل صورة الإيصال</button>' +
+          '<a href="https://wa.me/201125674811?text=' + waMessage + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">' +
+          "إرسال رسالة واتساب إلى 01125674811" +
           "</a>" +
-          '<a href="https://wa.me/201127032352?text=' + waMessage + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp wa-send-btn">' +
-          "تنزيل الصورة وإرسال رسالة إلى 01127032352" +
+          '<a href="https://wa.me/201127032352?text=' + waMessage + '" target="_blank" rel="noopener noreferrer" class="btn btn-whatsapp">' +
+          "إرسال رسالة واتساب إلى 01127032352" +
           "</a>";
 
-        waButtonsEl.querySelectorAll(".wa-send-btn").forEach(function (btn) {
-          btn.addEventListener("click", function () {
-            if (lastConfirmedOrder) {
-              downloadOrderImage(lastConfirmedOrder);
-            }
-          });
-        });
+        const downloadBtn = document.getElementById("downloadReceiptBtn");
+        if (downloadBtn) {
+          downloadBtn.addEventListener("click", downloadReceiptImageFile);
+        }
 
         receiptCard.classList.add("show");
         receiptCard.scrollIntoView({ behavior: "smooth" });
