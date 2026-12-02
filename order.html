@@ -22,6 +22,16 @@
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
       margin-bottom: 24px;
     }
+    .brand-logo {
+      text-align: center;
+      margin-bottom: 12px;
+    }
+    .brand-logo img {
+      max-width: 150px;
+      max-height: 90px;
+      object-fit: contain;
+      border-radius: 10px;
+    }
     .wizard-card h2 {
       margin-top: 0;
       margin-bottom: 18px;
@@ -193,6 +203,9 @@
 <body>
   <div class="order-page">
     <div class="wizard-card">
+      <div class="brand-logo">
+        <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
+      </div>
       <h2>إنشاء أوردر جديد - Creative Art</h2>
 
       <div class="steps-header" id="stepsHeader">
@@ -294,6 +307,7 @@
         عند الضغط على الزر: تنزل صورة الإيصال على الجهاز تلقائياً، ويفتح الواتساب وفيه نص الأوردر جاهز للإرسال.
       </div>
     </div>
+
     <!-- مسار تتبع الأوردر -->
     <div class="tracker-card" id="orderTrackerBox">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
@@ -314,8 +328,8 @@
 
   <script>
     (function () {
-      const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxKU7ij--V6gZH_gR1vsDPGVRAVYpG1gTSK9WJv4qCjFKCRNSQkn0zXu9p6rdGbazfdnA/exec";
-      const ORDER_STAGES = [ 
+      const ORDERS_KEY = "creativeArtOrders";
+      const ORDER_STAGES = [
         "تم استلام الطلب",
         "قيد التجهيز",
         "خرج للتوصيل",
@@ -505,7 +519,8 @@
 
       function getOrders() {
         try {
-          return JSON.parse(localStorage.getItem("creativeArtOrders") || "[]");
+          const data = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+          return Array.isArray(data) ? data : [];
         } catch (e) {
           return [];
         }
@@ -513,7 +528,7 @@
 
       function saveOrders(orders) {
         try {
-          localStorage.setItem("creativeArtOrders", JSON.stringify(orders));
+          localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
         } catch (e) {}
       }
 
@@ -694,12 +709,6 @@
       updateWizardUI();
       renderOrderTracker();
     })();
-    
   </script>
 </body>
 </html>
-<div class="wizard-card">
-  <div style="text-align: center; margin-bottom: 12px;">
-    <img src="logo.png" alt="Creative Art Logo" style="max-width: 150px; max-height: 90px; object-fit: contain; border-radius: 10px;" onerror="this.style.display='none'" />
-  </div>
-  <h2>إنشاء أوردر جديد - Creative Art</h2>
