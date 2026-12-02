@@ -349,27 +349,37 @@
       document.getElementById("deliveredOrdersCount").textContent = String(delivered);
     }
 
+    function dataUrlToBlob(dataUrl) {
+      const parts = String(dataUrl || "").split(",");
+      if (parts.length < 2) return null;
+      const mimeMatch = parts[0].match(/:(.*?);/);
+      const mime = mimeMatch ? mimeMatch[1] : "application/octet-stream";
+      const binary = atob(parts[1]);
+      const array = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        array[i] = binary.charCodeAt(i);
+      }
+      return new Blob([array], { type: mime });
+    }
+
     window.downloadAttachedFile = async function (index) {
       const orders = await getOrders();
       const ord = orders[index];
-      if (!ord) {
-        alert("الطلب غير موجود.");
+      if (!ord || !ord.fileDataUrl) {
+        alert("الملف أكبر من 1.5 ميجا أو غير متاح للتحميل المباشر؛ راجع العميل على الواتساب مع كود الطلب.");
         return;
       }
-      if (ord.fileDataUrl) {
-        const link = document.createElement("a");
-        link.href = ord.fileDataUrl;
-        link.download = ord.fileRawName || ((ord.id || "order") + "-file");
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-        return;
+      const blob = dataUrlToBlob(ord.fileDataUrl);
+      const url = blob ? URL.createObjectURL(blob) : ord.fileDataUrl;
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = ord.fileRawName || ((ord.id || "order") + "-file");
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      if (blob) {
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
       }
-      if (ord.fileUrl) {
-        window.open(ord.fileUrl, "_blank", "noopener,noreferrer");
-        return;
-      }
-      alert("لا يوجد ملف مرفق أو رابط تحميل لهذا الطلب.");
     };
 
     async function renderAdminOrders() {
@@ -387,8 +397,7 @@
           `<option value="${idx}" ${Number(ord.stageIndex) === idx ? "selected" : ""}>${label}</option>`
         ).join("");
 
-        const hasFileAction = Boolean(ord.fileDataUrl || ord.fileUrl);
-        const downloadBtnHtml = hasFileAction
+        const downloadBtnHtml = ord.fileDataUrl
           ? `<button type="button" class="btn btn-download" onclick="downloadAttachedFile(${index})">تنزيل الملف</button>`
           : "";
 
@@ -415,7 +424,6 @@
               <div><strong>العنوان:</strong> ${ord.address || "-"}</div>
               <div><strong>الملف:</strong> ${ord.fileName || "لا يوجد"}</div>
             </div>
-            ${ord.fileUrl ? `<div style="margin-top: 6px; font-size: 13px; color: #1d4ed8;"><strong>رابط الملف:</strong> ${ord.fileUrl}</div>` : ""}
             <div style="margin-top: 8px; font-size: 14px; color: #334155;">
               <strong>الملاحظات:</strong> ${ord.notes || "لا توجد"}
             </div>
