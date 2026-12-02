@@ -189,7 +189,7 @@
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const USERS_KEY = "creativeArtUsers";
       const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
-      const REQUEST_TIMEOUT_MS = 3500;
+      const REQUEST_TIMEOUT_MS = 3000;
 
       const tabLogin = document.getElementById("tabLogin");
       const tabRegister = document.getElementById("tabRegister");
@@ -236,22 +236,7 @@
         }
       }
 
-      async function fetchCloudUsers() {
-        try {
-          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-          if (!res.ok) return [];
-          const data = await res.json();
-          const cloudUsers = Array.isArray(data.users) ? data.users : [];
-          if (cloudUsers.length) {
-            saveLocalUsers(cloudUsers);
-          }
-          return cloudUsers;
-        } catch (e) {
-          return [];
-        }
-      }
-
-      async function saveUsersToCloud(users) {
+      async function syncUsersInBackground(users) {
         saveLocalUsers(users);
         try {
           let currentData = {};
@@ -265,15 +250,12 @@
             users: users
           };
 
-          const postRes = await fetchWithTimeout(NPOINT_URL, {
+          await fetchWithTimeout(NPOINT_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
           }, REQUEST_TIMEOUT_MS);
-          return postRes.ok;
-        } catch (e) {
-          return false;
-        }
+        } catch (e) {}
       }
 
       function getNextTarget() {
@@ -292,6 +274,10 @@
         return "order.html";
       }
 
+      function goToTarget(targetUrl) {
+        window.location.assign(targetUrl);
+      }
+
       function setActiveAndRedirect(user) {
         const safeUser = {
           name: user.name,
@@ -304,8 +290,7 @@
           localStorage.setItem("currentUser", JSON.stringify(safeUser));
         } catch (e) {}
 
-        const targetUrl = getNextTarget();
-        window.location.href = targetUrl;
+        goToTarget(getNextTarget());
       }
 
       tabLogin.addEventListener("click", function () {
@@ -326,41 +311,33 @@
         registerStatus.style.display = "none";
       });
 
-      loginForm.addEventListener("submit", async function (e) {
+      loginForm.addEventListener("submit", function (e) {
         e.preventDefault();
         loginError.style.display = "none";
         loginStatus.style.display = "block";
         loginStatus.textContent = "جاري التحقق من الحساب...";
-        if (loginSubmitBtn) loginSubmitBtn.disabled = true;
 
         const phoneInput = (document.getElementById("loginPhone")?.value || "").trim();
         const passInput = (document.getElementById("loginPassword")?.value || "").trim();
         const normPhone = normalizePhone(phoneInput);
 
         const localUsers = getLocalUsers();
-        let matched = localUsers.find(function (u) {
+        const matched = localUsers.find(function (u) {
           return normalizePhone(u.phone) === normPhone && u.password === passInput;
         });
 
         if (!matched) {
-          const cloudUsers = await fetchCloudUsers();
-          matched = cloudUsers.find(function (u) {
-            return normalizePhone(u.phone) === normPhone && u.password === passInput;
-          });
-        }
-
-        if (!matched) {
-          if (loginSubmitBtn) loginSubmitBtn.disabled = false;
           loginStatus.style.display = "none";
           loginError.style.display = "block";
           return;
         }
 
+        if (loginSubmitBtn) loginSubmitBtn.disabled = true;
         loginStatus.textContent = "تم تسجيل الدخول بنجاح، جاري التحويل...";
         setActiveAndRedirect(matched);
       });
 
-      registerForm.addEventListener("submit", async function (e) {
+      registerForm.addEventListener("submit", function (e) {
         e.preventDefault();
         registerError.style.display = "none";
 
@@ -375,10 +352,6 @@
           return;
         }
 
-        registerStatus.style.display = "block";
-        registerStatus.textContent = "جاري إنشاء الحساب...";
-        if (registerSubmitBtn) registerSubmitBtn.disabled = true;
-
         const localUsers = getLocalUsers().slice();
         const normNewPhone = normalizePhone(phoneVal);
 
@@ -387,12 +360,14 @@
         });
 
         if (alreadyExists) {
-          if (registerSubmitBtn) registerSubmitBtn.disabled = false;
-          registerStatus.style.display = "none";
           registerError.textContent = "رقم التليفون ده مسجل بحساب بالفعل؛ استخدم تبويب تسجيل الدخول.";
           registerError.style.display = "block";
           return;
         }
+
+        if (registerSubmitBtn) registerSubmitBtn.disabled = true;
+        registerStatus.style.display = "block";
+        registerStatus.textContent = "تم إنشاء الحساب بنجاح، جاري التحويل...";
 
         const newUser = {
           name: nameVal,
@@ -404,9 +379,7 @@
 
         localUsers.unshift(newUser);
         saveLocalUsers(localUsers);
-        registerStatus.textContent = "تم إنشاء الحساب بنجاح، جاري التحويل...";
-
-        saveUsersToCloud(localUsers).catch(function () {});
+        syncUsersInBackground(localUsers);
         setActiveAndRedirect(newUser);
       });
     })();
