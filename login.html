@@ -145,8 +145,8 @@
 
       <form id="loginForm">
         <div class="form-group">
-          <label for="loginPhone">رقم التليفون</label>
-          <input type="tel" id="loginPhone" placeholder="مثال: 01012345678" />
+          <label for="loginPhone">رقم التليفون أو اسم الأدمن</label>
+          <input type="text" id="loginPhone" placeholder="مثال: 01012345678 أو اسم الأدمن" />
         </div>
         <div class="form-group">
           <label for="loginPassword">كلمة المرور</label>
@@ -157,7 +157,7 @@
         </div>
         <div class="error-msg" id="loginError">رقم التليفون أو كلمة المرور غير صحيحة.</div>
         <div class="status-msg" id="loginStatus">جاري التحقق من الحساب...</div>
-        <button type="submit" class="btn-submit" id="loginSubmitBtn">تسجيل الدخول والمتابعة للأوردر</button>
+        <button type="submit" class="btn-submit" id="loginSubmitBtn">تسجيل الدخول والمتابعة</button>
       </form>
 
       <form id="registerForm" style="display: none;">
@@ -189,7 +189,14 @@
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const USERS_KEY = "creativeArtUsers";
       const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
+      const ADMIN_SESSION_KEY = "creativeArtAdminLoggedIn";
+      const ADMIN_PAGE_URL = "admin.html";
       const REQUEST_TIMEOUT_MS = 3000;
+
+      // بيانات دخول الأدمن: عدّل كلمة المرور أو اسم الأدمن حسب إعداداتك
+      const ADMIN_CREDENTIALS = [
+        { user: "mohamed creative", pass: "admin123" }
+      ];
 
       const tabLogin = document.getElementById("tabLogin");
       const tabRegister = document.getElementById("tabRegister");
@@ -204,6 +211,22 @@
 
       function normalizePhone(val) {
         return String(val || "").replace(/\D/g, "").replace(/^20/, "0");
+      }
+
+      function normalizeText(val) {
+        return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
+      }
+
+      function checkAdminLogin(identifier, password) {
+        const cleanId = normalizeText(identifier);
+        const cleanDigits = normalizePhone(identifier);
+        const cleanPass = String(password || "").trim();
+
+        return ADMIN_CREDENTIALS.some(function (acc) {
+          const matchUser = acc.user && normalizeText(acc.user) === cleanId;
+          const matchPhone = acc.phone && cleanDigits.length >= 6 && normalizePhone(acc.phone) === cleanDigits;
+          return (matchUser || matchPhone) && acc.pass === cleanPass;
+        });
       }
 
       function getLocalUsers() {
@@ -319,8 +342,18 @@
 
         const phoneInput = (document.getElementById("loginPhone")?.value || "").trim();
         const passInput = (document.getElementById("loginPassword")?.value || "").trim();
-        const normPhone = normalizePhone(phoneInput);
 
+        if (checkAdminLogin(phoneInput, passInput)) {
+          try {
+            localStorage.setItem(ADMIN_SESSION_KEY, "true");
+          } catch (err) {}
+          if (loginSubmitBtn) loginSubmitBtn.disabled = true;
+          loginStatus.textContent = "تم تسجيل دخول الأدمن بنجاح، جاري فتح لوحة التحكم...";
+          goToTarget(ADMIN_PAGE_URL);
+          return;
+        }
+
+        const normPhone = normalizePhone(phoneInput);
         const localUsers = getLocalUsers();
         const matched = localUsers.find(function (u) {
           return normalizePhone(u.phone) === normPhone && u.password === passInput;
