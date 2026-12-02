@@ -243,6 +243,30 @@
       color: #dc2626;
       display: none;
     }
+    .matched-orders-box {
+      display: grid;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .matched-order-item {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 10px 14px;
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13px;
+      transition: all 0.15s ease;
+    }
+    .matched-order-item.active {
+      background: #eff6ff;
+      border-color: #1d4ed8;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
@@ -366,6 +390,7 @@
         <button type="button" class="btn btn-primary" id="trackSearchBtn">تتبع الأوردر</button>
       </div>
       <div class="track-feedback" id="trackFeedback"></div>
+      <div class="matched-orders-box" id="matchedOrdersList"></div>
 
       <div id="stepperBar" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center;"></div>
     </div>
@@ -387,6 +412,7 @@
       let currentStep = 0;
       let lastConfirmedOrder = null;
       let selectedFileData = null;
+      let currentMatchedOrders = [];
 
       const panels = Array.from(document.querySelectorAll(".step-panel"));
       const pills = Array.from(document.querySelectorAll(".step-pill"));
@@ -404,6 +430,7 @@
       const trackInput = document.getElementById("trackQueryInput");
       const trackBtn = document.getElementById("trackSearchBtn");
       const trackFeedback = document.getElementById("trackFeedback");
+      const matchedListEl = document.getElementById("matchedOrdersList");
 
       function normalizePhone(val) {
         return String(val || "").replace(/\D/g, "").replace(/^20/, "0");
@@ -631,13 +658,38 @@
         }
       }
 
-      function drawTrackerOrder(activeOrder) {
+      function renderMatchedList(ordersList, selectedId) {
+        if (!matchedListEl) return;
+        if (!ordersList || ordersList.length <= 1) {
+          matchedListEl.innerHTML = "";
+          return;
+        }
+
+        matchedListEl.innerHTML = ordersList.map(function (ord) {
+          const stageIdx = Number(ord.stageIndex) || 0;
+          const stageName = ORDER_STAGES[stageIdx] || ORDER_STAGES[0];
+          const isSelected = ord.id === selectedId;
+          return (
+            '<div class="matched-order-item ' + (isSelected ? "active" : "") + '" onclick="selectTrackedOrder(\'' + ord.id + '\')">' +
+              '<div>' +
+                '<span>كود: ' + ord.id + '</span>' +
+                '<span> | ' + (ord.service || "طلب") + ' × ' + (ord.qty || 1) + '</span>' +
+                (ord.createdAt ? '<span style="color:#64748b;"> (' + ord.createdAt + ')</span>' : '') +
+              '</div>' +
+              '<span class="status-badge">' + stageName + '</span>' +
+            '</div>'
+          );
+        }).join("");
+      }
+
+      function drawTrackerOrder(activeOrder, allMatched) {
         const stepperEl = document.getElementById("stepperBar");
         const metaEl = document.getElementById("orderMetaText");
         const badgeEl = document.getElementById("currentStageBadge");
         if (!stepperEl || !metaEl) return;
 
         if (!activeOrder) {
+          if (matchedListEl) matchedListEl.innerHTML = "";
           metaEl.textContent = "اكتب كود الطلب أو رقم الهاتف واضغط تتبع الأوردر";
           if (badgeEl) badgeEl.textContent = "عرض فقط";
           stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
@@ -651,12 +703,15 @@
           return;
         }
 
+        const matchedArr = Array.isArray(allMatched) && allMatched.length ? allMatched : [activeOrder];
+        renderMatchedList(matchedArr, activeOrder.id);
+
         const stageIdx = Number(activeOrder.stageIndex) || 0;
+        const countSuffix = matchedArr.length > 1 ? " | عدد الطلبات المطابقة: " + matchedArr.length : "";
         metaEl.textContent =
           "كود الطلب: " + activeOrder.id +
-          " | العميل: " + activeOrder.customerName +
-          " | هاتف: " + activeOrder.phone +
-          " | " + activeOrder.service + " × " + activeOrder.qty;
+          " | " + activeOrder.service + " × " + activeOrder.qty +
+          countSuffix;
 
         if (badgeEl) {
           badgeEl.textContent = "الحالة الحالية: " + (ORDER_STAGES[stageIdx] || ORDER_STAGES[0]);
@@ -676,6 +731,13 @@
         }).join("");
       }
 
+      window.selectTrackedOrder = function (orderId) {
+        const chosen = currentMatchedOrders.find(function (o) { return o.id === orderId; });
+        if (!chosen) return;
+        localStorage.setItem(LAST_ORDER_ID_KEY, chosen.id);
+        drawTrackerOrder(chosen, currentMatchedOrders);
+      };
+
       async function findAndRenderOrder(queryText) {
         const cleanedQuery = String(queryText || "").trim();
         const orders = await fetchOrders();
@@ -686,34 +748,37 @@
         }
 
         if (!cleanedQuery) {
+          currentMatchedOrders = [];
           const savedLastId = localStorage.getItem(LAST_ORDER_ID_KEY) || "";
           const lastOrd = savedLastId
             ? orders.find(function (o) { return o.id === savedLastId; })
             : null;
-          drawTrackerOrder(lastOrd || null);
+          drawTrackerOrder(lastOrd || null, lastOrd ? [lastOrd] : []);
           return;
         }
 
         const upperCode = cleanedQuery.toUpperCase();
         const cleanPhone = normalizePhone(cleanedQuery);
 
-        const matched = orders.find(function (o) {
+        const matched = orders.filter(function (o) {
           const idMatch = String(o.id || "").toUpperCase() === upperCode;
           const phoneMatch = cleanPhone.length >= 6 && normalizePhone(o.phone) === cleanPhone;
           return idMatch || phoneMatch;
         });
 
-        if (!matched) {
+        if (!matched.length) {
+          currentMatchedOrders = [];
           if (trackFeedback) {
             trackFeedback.textContent = "لم يتم العثور على طلب بهذا الكود أو رقم الهاتف.";
             trackFeedback.style.display = "block";
           }
-          drawTrackerOrder(null);
+          drawTrackerOrder(null, []);
           return;
         }
 
-        localStorage.setItem(LAST_ORDER_ID_KEY, matched.id);
-        drawTrackerOrder(matched);
+        currentMatchedOrders = matched;
+        localStorage.setItem(LAST_ORDER_ID_KEY, matched[0].id);
+        drawTrackerOrder(matched[0], matched);
       }
 
       if (trackBtn) {
@@ -850,7 +915,8 @@
           localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
 
           if (trackInput) trackInput.value = newOrder.id;
-          drawTrackerOrder(newOrder);
+          currentMatchedOrders = [newOrder];
+          drawTrackerOrder(newOrder, [newOrder]);
           showOrderReceipt(newOrder);
 
           currentStep = 0;
