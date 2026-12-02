@@ -198,6 +198,14 @@
       border-radius: 8px;
       border: 1px solid #bfdbfe;
     }
+    .status-badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+    }
   </style>
 </head>
 <body>
@@ -308,19 +316,14 @@
       </div>
     </div>
 
-    <!-- مسار تتبع الأوردر -->
+    <!-- مسار تتبع الأوردر (عرض فقط للعميل - التعديل من لوحة الأدمن) -->
     <div class="tracker-card" id="orderTrackerBox">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
         <div>
           <h3 style="margin: 0 0 4px 0;">مسار تتبع الأوردر</h3>
           <small id="orderMetaText" style="color: #64748b;">لم يتم إنشاء أوردر بعد</small>
         </div>
-        <select id="orderStatusSelect" style="padding: 8px 12px; border-radius: 8px; border: 1px solid #cbd5e1;">
-          <option value="0">1. تم استلام الطلب</option>
-          <option value="1">2. قيد التجهيز</option>
-          <option value="2">3. خرج للتوصيل</option>
-          <option value="3">4. تم التوصيل</option>
-        </select>
+        <span class="status-badge" id="currentStageBadge">يتم تحديث الحالة من الإدارة</span>
       </div>
       <div id="stepperBar" style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; text-align: center;"></div>
     </div>
@@ -536,11 +539,12 @@
         const orders = getOrders();
         const stepperEl = document.getElementById("stepperBar");
         const metaEl = document.getElementById("orderMetaText");
-        const selectEl = document.getElementById("orderStatusSelect");
-        if (!stepperEl || !metaEl || !selectEl) return;
+        const badgeEl = document.getElementById("currentStageBadge");
+        if (!stepperEl || !metaEl) return;
 
         if (!orders.length) {
           metaEl.textContent = "أكمل الخطوات الأربع وأرسل الأوردر ليبدأ مسار التتبع";
+          if (badgeEl) badgeEl.textContent = "في انتظار إنشاء الطلب";
           stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
             return (
               '<div style="padding: 12px 8px; border-radius: 10px; background: #f1f5f9; color: #64748b; font-size: 13px;">' +
@@ -556,11 +560,14 @@
           ? orders.find(function (o) { return o.id === orderId; }) || orders[0]
           : orders[0];
 
+        const stageIdx = Number(activeOrder.stageIndex) || 0;
         metaEl.textContent = "كود الطلب: " + activeOrder.id + " | " + activeOrder.customerName + " (" + activeOrder.service + " × " + activeOrder.qty + ")";
-        selectEl.value = String(activeOrder.stageIndex);
+        if (badgeEl) {
+          badgeEl.textContent = "الحالة الحالية: " + (ORDER_STAGES[stageIdx] || ORDER_STAGES[0]);
+        }
 
         stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
-          const isDone = idx <= activeOrder.stageIndex;
+          const isDone = idx <= stageIdx;
           return (
             '<div style="padding: 12px 8px; border-radius: 10px; background: ' + (isDone ? "#eff6ff" : "#f8fafc") +
             "; border: 2px solid " + (isDone ? "#1d4ed8" : "#e2e8f0") +
@@ -571,12 +578,6 @@
             "</div>"
           );
         }).join("");
-
-        selectEl.onchange = function () {
-          activeOrder.stageIndex = Number(this.value);
-          saveOrders(orders);
-          renderOrderTracker(activeOrder.id);
-        };
       }
 
       function downloadOrderImage(order) {
