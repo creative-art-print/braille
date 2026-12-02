@@ -37,31 +37,6 @@
       margin-bottom: 18px;
       text-align: center;
     }
-    .account-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      color: #1e3a8a;
-      padding: 10px 14px;
-      border-radius: 10px;
-      margin-bottom: 18px;
-      font-size: 13.5px;
-    }
-    .btn-sm-outline {
-      background: #ffffff;
-      color: #1d4ed8;
-      border: 1px solid #1d4ed8;
-      padding: 6px 12px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      font-weight: bold;
-      cursor: pointer;
-      font-family: inherit;
-    }
     .steps-header {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -354,11 +329,6 @@
       </div>
       <h2>إنشاء أوردر جديد - Creative Art</h2>
 
-      <div class="account-bar" id="activeAccountBar">
-        <div id="activeAccountSummary"></div>
-        <button type="button" class="btn-sm-outline" id="logoutAndGoLoginBtn">تسجيل الخروج / تغيير الحساب</button>
-      </div>
-
       <div class="steps-header" id="stepsHeader">
         <div class="step-pill active">1. بيانات العميل</div>
         <div class="step-pill">2. نوع الطلب</div>
@@ -483,8 +453,6 @@
 
   <script>
     (function () {
-      const LOGIN_PAGE_URL = "login.html?next=order.html";
-      const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const ORDERS_KEY = "creativeArtOrders";
       const LAST_ORDER_ID_KEY = "creativeArtLastOrderId";
@@ -500,24 +468,6 @@
         "تم التوصيل"
       ];
 
-      function getActiveAccount() {
-        try {
-          const acc = JSON.parse(localStorage.getItem(ACTIVE_ACCOUNT_KEY) || "null");
-          if (acc && acc.name && acc.phone && acc.address) {
-            return acc;
-          }
-          return null;
-        } catch (e) {
-          return null;
-        }
-      }
-
-      const activeAccount = getActiveAccount();
-      if (!activeAccount) {
-        window.location.replace(LOGIN_PAGE_URL);
-        return;
-      }
-
       let currentStep = 0;
       let lastConfirmedOrder = null;
       let lastReceiptDataUrl = "";
@@ -525,8 +475,6 @@
       let currentMatchedOrders = [];
       let isSubmittingOrder = false;
 
-      const activeAccountSummary = document.getElementById("activeAccountSummary");
-      const logoutAndGoLoginBtn = document.getElementById("logoutAndGoLoginBtn");
       const panels = Array.from(document.querySelectorAll(".step-panel"));
       const pills = Array.from(document.querySelectorAll(".step-pill"));
       const prevBtn = document.getElementById("prevBtn");
@@ -544,30 +492,6 @@
       const trackBtn = document.getElementById("trackSearchBtn");
       const trackFeedback = document.getElementById("trackFeedback");
       const matchedListEl = document.getElementById("matchedOrdersList");
-
-      function applyAccountDetails(acc) {
-        if (!acc) return;
-        const ordName = document.getElementById("ordName");
-        const ordPhone = document.getElementById("ordPhone");
-        const ordAddress = document.getElementById("ordAddress");
-        if (ordName) ordName.value = acc.name;
-        if (ordPhone) ordPhone.value = acc.phone;
-        if (ordAddress) ordAddress.value = acc.address;
-        if (activeAccountSummary) {
-          activeAccountSummary.innerHTML =
-            "<strong>الحساب النشط:</strong> " + acc.name +
-            ' — <span dir="ltr">' + acc.phone + "</span>";
-        }
-      }
-
-      if (logoutAndGoLoginBtn) {
-        logoutAndGoLoginBtn.addEventListener("click", function () {
-          try {
-            localStorage.removeItem(ACTIVE_ACCOUNT_KEY);
-          } catch (e) {}
-          window.location.replace(LOGIN_PAGE_URL);
-        });
-      }
 
       function normalizePhone(val) {
         return String(val || "").replace(/\D/g, "").replace(/^20/, "0");
@@ -1141,9 +1065,9 @@
           }
 
           try {
-            const nameVal = (document.getElementById("ordName")?.value || "").trim() || activeAccount.name;
-            const phoneVal = (document.getElementById("ordPhone")?.value || "").trim() || activeAccount.phone;
-            const addressVal = (document.getElementById("ordAddress")?.value || "").trim() || activeAccount.address;
+            const nameVal = (document.getElementById("ordName")?.value || "").trim();
+            const phoneVal = (document.getElementById("ordPhone")?.value || "").trim();
+            const addressVal = (document.getElementById("ordAddress")?.value || "").trim();
 
             const newOrder = {
               id: generateOrderCode(),
@@ -1177,7 +1101,6 @@
             if (notesInput) notesInput.value = "";
             resetSelectedFile();
             updateWizardUI();
-            applyAccountDetails(getActiveAccount());
           } finally {
             isSubmittingOrder = false;
             if (submitBtn) {
@@ -1188,7 +1111,6 @@
         });
       }
 
-      applyAccountDetails(activeAccount);
       updateWizardUI();
       findAndRenderOrder("");
     })();
