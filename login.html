@@ -189,7 +189,7 @@
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const USERS_KEY = "creativeArtUsers";
       const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
-      const REQUEST_TIMEOUT_MS = 5000;
+      const REQUEST_TIMEOUT_MS = 4000;
 
       const tabLogin = document.getElementById("tabLogin");
       const tabRegister = document.getElementById("tabRegister");
@@ -283,22 +283,42 @@
         if (nextPage && /^[a-zA-Z0-9._-]+$/.test(nextPage)) {
           return nextPage;
         }
+        const savedRedirect = localStorage.getItem("redirectAfterLogin");
+        if (savedRedirect && /^[a-zA-Z0-9._-]+$/.test(savedRedirect)) {
+          localStorage.removeItem("redirectAfterLogin");
+          return savedRedirect;
+        }
         return "order.html";
       }
 
-      function setActiveAndRedirect(user) {
+      function navigateToTarget(targetUrl) {
         try {
-          const safeUser = {
-            name: user.name,
-            phone: user.phone,
-            address: user.address,
-            createdAt: user.createdAt || ""
-          };
+          window.location.href = targetUrl;
+        } catch (e1) {
+          try {
+            window.location.assign(targetUrl);
+          } catch (e2) {
+            window.location.replace(targetUrl);
+          }
+        }
+      }
+
+      function setActiveAndRedirect(user) {
+        const safeUser = {
+          name: user.name,
+          phone: user.phone,
+          address: user.address,
+          createdAt: user.createdAt || ""
+        };
+        try {
           localStorage.setItem(ACTIVE_ACCOUNT_KEY, JSON.stringify(safeUser));
+          localStorage.setItem("currentUser", JSON.stringify(safeUser));
         } catch (e) {}
+
+        const targetUrl = getNextTarget();
         setTimeout(function () {
-          window.location.replace(getNextTarget());
-        }, 450);
+          navigateToTarget(targetUrl);
+        }, 150);
       }
 
       tabLogin.addEventListener("click", function () {
@@ -330,16 +350,15 @@
         const passInput = (document.getElementById("loginPassword")?.value || "").trim();
         const normPhone = normalizePhone(phoneInput);
 
-        const cloud = await fetchCloudPayload();
         const localUsers = getLocalUsers();
-        const combinedUsers = cloud.users && cloud.users.length ? cloud.users : localUsers;
-
-        let matched = combinedUsers.find(function (u) {
+        let matched = localUsers.find(function (u) {
           return normalizePhone(u.phone) === normPhone && u.password === passInput;
         });
 
-        if (!matched && localUsers.length) {
-          matched = localUsers.find(function (u) {
+        if (!matched) {
+          const cloud = await fetchCloudPayload();
+          const combinedUsers = cloud.users && cloud.users.length ? cloud.users : [];
+          matched = combinedUsers.find(function (u) {
             return normalizePhone(u.phone) === normPhone && u.password === passInput;
           });
         }
