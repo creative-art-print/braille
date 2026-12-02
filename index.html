@@ -18,6 +18,24 @@
       object-fit: contain;
       border-radius: 6px;
     }
+    .navbar nav ul {
+      list-style-type: disc;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 24px;
+      margin: 0;
+      padding: 0 28px 0 0;
+    }
+    .navbar nav ul li {
+      font-size: 20px;
+      line-height: 1.4;
+      color: #ffffff;
+    }
+    .navbar nav ul li::marker {
+      color: #60a5fa;
+      font-size: 24px;
+    }
     .hero-logo {
       max-width: 150px;
       max-height: 95px;
@@ -26,6 +44,87 @@
       margin-bottom: 14px;
       background: #ffffff;
       padding: 6px;
+    }
+
+    /* إزاحة بسيطة للكلام نحو الشمال في واجهة المستخدم */
+    .hero,
+    .services,
+    .order-section,
+    .contact-section,
+    footer {
+      padding-right: clamp(28px, 5vw, 72px);
+      padding-left: 20px;
+    }
+
+    .about-section {
+      max-width: 960px;
+      margin: 32px auto 12px;
+      margin-right: clamp(28px, 6vw, 90px);
+      margin-left: auto;
+      padding: 26px 28px;
+      background: #ffffff;
+      border-radius: 12px;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06);
+      text-align: right;
+    }
+    .about-section h2 {
+      margin-top: 0;
+      margin-bottom: 16px;
+      color: #0f172a;
+    }
+    .about-points {
+      list-style-type: disc;
+      margin: 0 0 18px 0;
+      padding-right: 28px;
+      color: #334155;
+      line-height: 1.9;
+      font-size: 16px;
+    }
+    .about-points li {
+      margin-bottom: 8px;
+    }
+    .about-points li::marker {
+      color: #1d4ed8;
+      font-size: 20px;
+    }
+    .video-caption {
+      margin: 0 0 10px 0;
+      color: #1e293b;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    .video-trigger-btn {
+      background: #1d4ed8;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 10px 24px;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .video-trigger-btn:hover {
+      background: #1e40af;
+    }
+    .about-video-wrapper {
+      display: none;
+      margin-top: 16px;
+    }
+    .about-video-wrapper.is-open {
+      display: block;
+    }
+    .about-video-wrapper video {
+      width: 100%;
+      max-width: 680px;
+      border-radius: 12px;
+      background: #0f172a;
+    }
+    .video-error-msg {
+      display: none;
+      margin-top: 10px;
+      color: #b91c1c;
+      font-size: 14px;
+      font-weight: 600;
     }
   </style>
 </head>
@@ -36,9 +135,12 @@
       <span>Creative Art</span>
     </div>
     <nav>
-      <a href="#services">خدمات برايل</a>
-      <a href="#order">لطلب الأوردر</a>
-      <a href="login.html">تسجيل الدخول</a>
+      <ul>
+        <li><a href="#services">خدمات برايل</a></li>
+        <li><a href="#order">لطلب الأوردر</a></li>
+        <li><a href="login.html">تسجيل الدخول</a></li>
+        <li><a href="#about">إحنا مين؟</a></li>
+      </ul>
     </nav>
   </header>
 
@@ -48,16 +150,38 @@
     <p>مطبعة متخصصة في تحويل الكتب والمناهج والمواد التوعوية إلى طباعة برايل بارزة وواضحة الملمس لتسهيل الوصول للمعرفة.</p>
   </section>
 
+  <section id="about" class="about-section">
+    <h2>إحنا مين؟</h2>
+    <ul class="about-points">
+      <li>البداية كانت حلم وشغف إننا نخدم المكفوفين ونساعدهم في الوصول للمعرفة والكتب البرايل بكل سهولة.</li>
+      <li>إحنا مطبعة تطبع جميع أنواع الكتب البرايل وأي لغة زي (العربي - الإنجليزي - الإيطالي - إلخ.............).</li>
+      <li>بدأنا في 2019، وبقالنا حوالي 9 سنين في مجال الطباعة.</li>
+    </ul>
+
+    <p class="video-caption">و ده فيديو بيشرح طريقة طباعة البرايل فى مطبعة كرييتف آرت 👇👇</p>
+    <button type="button" id="openAboutVideoBtn" class="video-trigger-btn">فيديو</button>
+
+    <div id="aboutVideoWrapper" class="about-video-wrapper">
+      <video id="aboutVideoPlayer" controls playsinline preload="auto">
+        <source src="about-video.mp4" type="video/mp4" />
+        المتصفح لا يدعم تشغيل الفيديو.
+      </video>
+      <p id="videoErrorMsg" class="video-error-msg">
+        تعذر تشغيل الفيديو. تأكد أن ملف الفيديو باسم <strong>about-video.mp4</strong> موجود في نفس فولدر ملف <strong>index.html</strong>.
+      </p>
+    </div>
+  </section>
+
   <section id="services" class="services">
     <h2>خدماتنا في طباعة برايل</h2>
     <div class="cards">
       <div class="card">
         <h3>الكتب والمناهج الدراسية</h3>
-        <p>تحويل وطباعة الكتب التعليمية، القصص، والمراجع بطريقة برايل دقيقة وسهلة القراءة.</p>
+        <p>نعمل ع تحويل جميع الكتب المدرسيه و القصص بطريقة برايل</p>
       </div>
       <div class="card">
         <h3>المواد التوعوية والمنشورات</h3>
-        <p>طباعة كتيبات إرشادية، قوائم، ونشرات تعريفية بلمس بارز واضح للمؤسسات والجهات.</p>
+        <p>طباعة الكتيبات الإرشادية، قوائم الطعام ، ونشرات تعريفية بلمس بارز واضح للمؤسسات والجهات</p>
       </div>
       <div class="card">
         <h3>ملصقات وبطاقات برايل</h3>
@@ -112,13 +236,27 @@
   <script>
     document.getElementById("goToOrderBtn").addEventListener("click", function (e) {
       e.preventDefault();
-      const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
+      window.location.href = "order.html";
+    });
 
-      if (currentUser) {
-        window.location.href = "order.html";
-      } else {
-        localStorage.setItem("redirectAfterLogin", "order.html");
-        window.location.href = "login.html";
+    const openAboutVideoBtn = document.getElementById("openAboutVideoBtn");
+    const aboutVideoWrapper = document.getElementById("aboutVideoWrapper");
+    const aboutVideoPlayer = document.getElementById("aboutVideoPlayer");
+    const videoErrorMsg = document.getElementById("videoErrorMsg");
+
+    aboutVideoPlayer.addEventListener("error", function () {
+      videoErrorMsg.style.display = "block";
+    });
+
+    openAboutVideoBtn.addEventListener("click", function () {
+      videoErrorMsg.style.display = "none";
+      aboutVideoWrapper.classList.add("is-open");
+      aboutVideoPlayer.load();
+      const playPromise = aboutVideoPlayer.play();
+      if (playPromise && typeof playPromise.catch === "function") {
+        playPromise.catch(function () {
+          aboutVideoPlayer.controls = true;
+        });
       }
     });
   </script>
