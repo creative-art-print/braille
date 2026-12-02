@@ -173,6 +173,10 @@
       font-family: inherit;
       text-align: center;
     }
+    .btn:disabled {
+      background: #94a3b8;
+      cursor: not-allowed;
+    }
     .btn-primary {
       background: #1d4ed8;
       color: #fff;
@@ -485,9 +489,10 @@
       const ORDERS_KEY = "creativeArtOrders";
       const LAST_ORDER_ID_KEY = "creativeArtLastOrderId";
       const MAX_EMBED_BYTES = 1.5 * 1024 * 1024;
+      const REQUEST_TIMEOUT_MS = 5000;
       const WA_RED_WARNING_TEXT =
-        "يرجى إرسال الإيصال الصورة علشان يتم تأكيد الاوردر 100%\n" +
-        "( و قد تم تحميل صورة الإيصال على جهازك )";
+        "يرجى إرسال الإيصال الصورة لكي يتم تأكيد الأوردر 100%\n" +
+        "(و قد تم تحميل صورة الإيصال على جهازك )";
       const ORDER_STAGES = [
         "تم استلام الطلب",
         "قيد التجهيز",
@@ -518,6 +523,7 @@
       let lastReceiptDataUrl = "";
       let selectedFileData = null;
       let currentMatchedOrders = [];
+      let isSubmittingOrder = false;
 
       const activeAccountSummary = document.getElementById("activeAccountSummary");
       const logoutAndGoLoginBtn = document.getElementById("logoutAndGoLoginBtn");
@@ -749,6 +755,21 @@
         });
       }
 
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(function () {
+          controller.abort();
+        }, timeoutMs || REQUEST_TIMEOUT_MS);
+        try {
+          const mergedOptions = Object.assign({}, options || {}, {
+            signal: controller.signal
+          });
+          return await fetch(url, mergedOptions);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
       function getLocalOrders() {
         try {
           const data = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
@@ -764,16 +785,33 @@
         } catch (e) {}
       }
 
+      function mergeOrdersLists(primaryList, secondaryList) {
+        const map = new Map();
+        (Array.isArray(primaryList) ? primaryList : []).forEach(function (o) {
+          if (o && o.id) map.set(String(o.id), o);
+        });
+        (Array.isArray(secondaryList) ? secondaryList : []).forEach(function (o) {
+          if (o && o.id && !map.has(String(o.id))) {
+            map.set(String(o.id), o);
+          }
+        });
+        return Array.from(map.values());
+      }
+
       async function fetchOrders() {
+        const localOrders = getLocalOrders();
         try {
-          const res = await fetch(NPOINT_URL, { cache: "no-store" });
+          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
           if (!res.ok) throw new Error("fetch failed");
           const data = await res.json();
-          const list = Array.isArray(data.orders) ? data.orders : [];
-          saveLocalOrders(list);
-          return list;
+          const cloudOrders = Array.isArray(data.orders) ? data.orders : [];
+          const merged = mergeOrdersLists(cloudOrders, localOrders);
+          if (merged.length) {
+            saveLocalOrders(merged);
+          }
+          return merged;
         } catch (e) {
-          return getLocalOrders();
+          return localOrders;
         }
       }
 
@@ -788,22 +826,38 @@
       async function saveOrders(orders) {
         saveLocalOrders(orders);
         try {
-          const res = await fetch(NPOINT_URL, {
+          let existingUsers = [];
+          try {
+            const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+            if (getRes.ok) {
+              const currentPayload = await getRes.json();
+              if (Array.isArray(currentPayload.users)) {
+                existingUsers = currentPayload.users;
+              }
+            }
+          } catch (getErr) {}
+
+          const bodyObj = { orders: orders };
+          if (existingUsers.length) {
+            bodyObj.users = existingUsers;
+          }
+
+          const res = await fetchWithTimeout(NPOINT_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ orders: orders })
-          });
+            body: JSON.stringify(bodyObj)
+          }, REQUEST_TIMEOUT_MS);
           if (!res.ok) throw new Error("save failed");
           showSyncStatus("تم إرسال الأوردر وحفظه على السحابة بنجاح.", true);
           return true;
         } catch (e) {
           try {
             const lightOrders = stripHeavyFiles(orders);
-            const retryRes = await fetch(NPOINT_URL, {
+            const retryRes = await fetchWithTimeout(NPOINT_URL, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
               body: JSON.stringify({ orders: lightOrders })
-            });
+            }, REQUEST_TIMEOUT_MS);
             if (retryRes.ok) {
               saveLocalOrders(lightOrders);
               showSyncStatus("تم حفظ الأوردر على السحابة (أرسل الملف الكبير على الواتساب مع الإيصال).", true);
@@ -811,7 +865,7 @@
             }
           } catch (retryErr) {}
 
-          showSyncStatus("تنبيه: لم يتم الحفظ على السحابة، تم الحفظ محلياً فقط.", false);
+          showSyncStatus("تم حفظ الأوردر محلياً؛ يمكنك إرساله على الواتساب مباشرة.", false);
           return false;
         }
       }
@@ -1069,6 +1123,7 @@
         }
 
         receiptCard.classList.add("show");
+        downloadReceiptImageFile();
         receiptCard.scrollIntoView({ behavior: "smooth" });
       }
 
@@ -1076,40 +1131,60 @@
       if (formEl) {
         formEl.addEventListener("submit", async function (e) {
           e.preventDefault();
+          if (isSubmittingOrder) return;
+          isSubmittingOrder = true;
 
-          const currentOrders = await fetchOrders();
-          const newOrder = {
-            id: generateOrderCode(),
-            customerName: (document.getElementById("ordName")?.value || "").trim(),
-            phone: (document.getElementById("ordPhone")?.value || "").trim(),
-            address: (document.getElementById("ordAddress")?.value || "").trim(),
-            service: getSelectedServiceText(),
-            qty: Number(document.getElementById("ordQty")?.value || 1),
-            notes: (document.getElementById("ordNotes")?.value || "").trim(),
-            fileName: selectedFileData ? (selectedFileData.name + " (" + selectedFileData.sizeText + ")") : "",
-            fileRawName: selectedFileData ? selectedFileData.name : "",
-            fileDataUrl: selectedFileData ? selectedFileData.fileDataUrl : "",
-            stageIndex: 0,
-            createdAt: new Date().toLocaleString("ar-EG")
-          };
+          const originalBtnText = submitBtn ? submitBtn.textContent : "تأكيد وإرسال الأوردر";
+          if (submitBtn) {
+            submitBtn.disabled = true;
+            submitBtn.textContent = "جاري إرسال الأوردر...";
+          }
 
-          currentOrders.unshift(newOrder);
-          await saveOrders(currentOrders);
-          localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
+          try {
+            const nameVal = (document.getElementById("ordName")?.value || "").trim() || activeAccount.name;
+            const phoneVal = (document.getElementById("ordPhone")?.value || "").trim() || activeAccount.phone;
+            const addressVal = (document.getElementById("ordAddress")?.value || "").trim() || activeAccount.address;
 
-          if (trackInput) trackInput.value = newOrder.id;
-          currentMatchedOrders = [newOrder];
-          drawTrackerOrder(newOrder, [newOrder]);
-          showOrderReceipt(newOrder);
+            const newOrder = {
+              id: generateOrderCode(),
+              customerName: nameVal,
+              phone: phoneVal,
+              address: addressVal,
+              service: getSelectedServiceText(),
+              qty: Number(document.getElementById("ordQty")?.value || 1),
+              notes: (document.getElementById("ordNotes")?.value || "").trim(),
+              fileName: selectedFileData ? (selectedFileData.name + " (" + selectedFileData.sizeText + ")") : "",
+              fileRawName: selectedFileData ? selectedFileData.name : "",
+              fileDataUrl: selectedFileData ? selectedFileData.fileDataUrl : "",
+              stageIndex: 0,
+              createdAt: new Date().toLocaleString("ar-EG")
+            };
 
-          currentStep = 0;
-          if (customServiceInput) customServiceInput.value = "";
-          if (customServiceGroup) customServiceGroup.style.display = "none";
-          const notesInput = document.getElementById("ordNotes");
-          if (notesInput) notesInput.value = "";
-          resetSelectedFile();
-          updateWizardUI();
-          applyAccountDetails(getActiveAccount());
+            const currentOrders = await fetchOrders();
+            const updatedOrders = [newOrder].concat(currentOrders.filter(function (o) { return o.id !== newOrder.id; }));
+            await saveOrders(updatedOrders);
+            localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
+
+            if (trackInput) trackInput.value = newOrder.id;
+            currentMatchedOrders = [newOrder];
+            drawTrackerOrder(newOrder, [newOrder]);
+            showOrderReceipt(newOrder);
+
+            currentStep = 0;
+            if (customServiceInput) customServiceInput.value = "";
+            if (customServiceGroup) customServiceGroup.style.display = "none";
+            const notesInput = document.getElementById("ordNotes");
+            if (notesInput) notesInput.value = "";
+            resetSelectedFile();
+            updateWizardUI();
+            applyAccountDetails(getActiveAccount());
+          } finally {
+            isSubmittingOrder = false;
+            if (submitBtn) {
+              submitBtn.disabled = false;
+              submitBtn.textContent = originalBtnText;
+            }
+          }
         });
       }
 
