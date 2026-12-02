@@ -145,8 +145,8 @@
 
       <form id="loginForm">
         <div class="form-group">
-          <label for="loginPhone">رقم التليفون أو اسم الأدمن</label>
-          <input type="text" id="loginPhone" placeholder="مثال: 01012345678 أو اسم الأدمن" />
+          <label for="loginPhone">رقم التليفون أو الاسم</label>
+          <input type="text" id="loginPhone" placeholder="اكتب رقم التليفون أو الاسم" />
         </div>
         <div class="form-group">
           <label for="loginPassword">كلمة المرور</label>
@@ -155,7 +155,7 @@
             <a href="forgot-password.html" class="forgot-link">هل نسيت كلمة السر؟</a>
           </div>
         </div>
-        <div class="error-msg" id="loginError">رقم التليفون أو كلمة المرور غير صحيحة.</div>
+        <div class="error-msg" id="loginError">رقم التليفون أو الاسم أو كلمة المرور غير صحيحة.</div>
         <div class="status-msg" id="loginStatus">جاري التحقق من الحساب...</div>
         <button type="submit" class="btn-submit" id="loginSubmitBtn">تسجيل الدخول والمتابعة</button>
       </form>
@@ -193,7 +193,6 @@
       const ADMIN_PAGE_URL = "admin.html";
       const REQUEST_TIMEOUT_MS = 3000;
 
-      // بيانات دخول الأدمن: عدّل كلمة المرور أو اسم الأدمن حسب إعداداتك
       const ADMIN_CREDENTIALS = [
         { user: "mohamed creative", pass: "admin123" }
       ];
@@ -213,17 +212,26 @@
         return String(val || "").replace(/\D/g, "").replace(/^20/, "0");
       }
 
-      function normalizeText(val) {
+      function normalizeName(val) {
         return String(val || "").trim().toLowerCase().replace(/\s+/g, " ");
       }
 
+      function matchesIdentifier(userObj, identifierRaw) {
+        const cleanName = normalizeName(identifierRaw);
+        const cleanDigits = normalizePhone(identifierRaw);
+
+        const nameMatch = Boolean(cleanName) && normalizeName(userObj.name) === cleanName;
+        const phoneMatch = cleanDigits.length >= 6 && normalizePhone(userObj.phone) === cleanDigits;
+        return nameMatch || phoneMatch;
+      }
+
       function checkAdminLogin(identifier, password) {
-        const cleanId = normalizeText(identifier);
+        const cleanId = normalizeName(identifier);
         const cleanDigits = normalizePhone(identifier);
         const cleanPass = String(password || "").trim();
 
         return ADMIN_CREDENTIALS.some(function (acc) {
-          const matchUser = acc.user && normalizeText(acc.user) === cleanId;
+          const matchUser = acc.user && normalizeName(acc.user) === cleanId;
           const matchPhone = acc.phone && cleanDigits.length >= 6 && normalizePhone(acc.phone) === cleanDigits;
           return (matchUser || matchPhone) && acc.pass === cleanPass;
         });
@@ -256,6 +264,21 @@
           return await fetch(url, mergedOptions);
         } finally {
           clearTimeout(timer);
+        }
+      }
+
+      async function fetchCloudUsers() {
+        try {
+          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+          if (!res.ok) return [];
+          const data = await res.json();
+          const cloudUsers = Array.isArray(data.users) ? data.users : [];
+          if (cloudUsers.length) {
+            saveLocalUsers(cloudUsers);
+          }
+          return cloudUsers;
+        } catch (e) {
+          return [];
         }
       }
 
@@ -334,16 +357,16 @@
         registerStatus.style.display = "none";
       });
 
-      loginForm.addEventListener("submit", function (e) {
+      loginForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         loginError.style.display = "none";
         loginStatus.style.display = "block";
         loginStatus.textContent = "جاري التحقق من الحساب...";
 
-        const phoneInput = (document.getElementById("loginPhone")?.value || "").trim();
+        const identifierInput = (document.getElementById("loginPhone")?.value || "").trim();
         const passInput = (document.getElementById("loginPassword")?.value || "").trim();
 
-        if (checkAdminLogin(phoneInput, passInput)) {
+        if (checkAdminLogin(identifierInput, passInput)) {
           try {
             localStorage.setItem(ADMIN_SESSION_KEY, "true");
           } catch (err) {}
@@ -353,11 +376,17 @@
           return;
         }
 
-        const normPhone = normalizePhone(phoneInput);
         const localUsers = getLocalUsers();
-        const matched = localUsers.find(function (u) {
-          return normalizePhone(u.phone) === normPhone && u.password === passInput;
+        let matched = localUsers.find(function (u) {
+          return matchesIdentifier(u, identifierInput) && u.password === passInput;
         });
+
+        if (!matched) {
+          const cloudUsers = await fetchCloudUsers();
+          matched = cloudUsers.find(function (u) {
+            return matchesIdentifier(u, identifierInput) && u.password === passInput;
+          });
+        }
 
         if (!matched) {
           loginStatus.style.display = "none";
