@@ -165,6 +165,14 @@
       margin-top: 10px;
       display: none;
     }
+    .sync-status {
+      margin-top: 12px;
+      font-size: 13px;
+      font-weight: bold;
+      padding: 8px 12px;
+      border-radius: 8px;
+      display: none;
+    }
     .receipt-card {
       display: none;
       border: 2px solid #1d4ed8;
@@ -224,7 +232,6 @@
       </div>
 
       <form id="orderWizardForm">
-        <!-- الخطوة 1: بيانات العميل -->
         <div class="step-panel active" data-step="0">
           <div class="form-group">
             <label for="ordName">الاسم الكامل</label>
@@ -240,7 +247,6 @@
           </div>
         </div>
 
-        <!-- الخطوة 2: نوع الطلب -->
         <div class="step-panel" data-step="1">
           <div class="form-group">
             <label for="ordService">نوع الأوردر / الخدمة</label>
@@ -263,7 +269,6 @@
           </div>
         </div>
 
-        <!-- الخطوة 3: التفاصيل -->
         <div class="step-panel" data-step="2">
           <div class="form-group">
             <label for="ordNotes">تفاصيل وملاحظات الطلب</label>
@@ -285,12 +290,12 @@
           </div>
         </div>
 
-        <!-- الخطوة 4: المراجعة والتأكيد -->
         <div class="step-panel" data-step="3">
           <div class="summary-box" id="orderSummary"></div>
         </div>
 
         <div class="step-error" id="stepError">من فضلك أكمل البيانات المطلوبة في هذه الخطوة أولاً.</div>
+        <div class="sync-status" id="syncStatusBox"></div>
 
         <div class="wizard-actions">
           <button type="button" class="btn btn-secondary" id="prevBtn" style="visibility: hidden;">السابق</button>
@@ -300,7 +305,6 @@
       </form>
     </div>
 
-    <!-- كارت تأكيد الأوردر -->
     <div class="receipt-card" id="orderReceiptCard">
       <h3 style="margin-top: 0; color: #1d4ed8; line-height: 1.7;">
         تم تأكيد الأوردر — اضغط على رقم الواتساب لتنزيل الصورة وإرسال الرسالة: 01125674811 / 01127032352
@@ -316,7 +320,6 @@
       </div>
     </div>
 
-    <!-- مسار تتبع الأوردر (عرض فقط للعميل - التعديل من لوحة الأدمن) -->
     <div class="tracker-card" id="orderTrackerBox">
       <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 18px;">
         <div>
@@ -333,6 +336,7 @@
     (function () {
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const ORDERS_KEY = "creativeArtOrders";
+      const LAST_ORDER_ID_KEY = "creativeArtLastOrderId";
       const ORDER_STAGES = [
         "تم استلام الطلب",
         "قيد التجهيز",
@@ -350,12 +354,22 @@
       const nextBtn = document.getElementById("nextBtn");
       const submitBtn = document.getElementById("submitOrderBtn");
       const errorEl = document.getElementById("stepError");
+      const syncBox = document.getElementById("syncStatusBox");
       const serviceSelect = document.getElementById("ordService");
       const customServiceGroup = document.getElementById("customServiceGroup");
       const customServiceInput = document.getElementById("ordCustomService");
       const fileInput = document.getElementById("ordFile");
       const selectedFileNameEl = document.getElementById("selectedFileName");
       const clearFileBtn = document.getElementById("clearFileBtn");
+
+      function showSyncStatus(msg, ok) {
+        if (!syncBox) return;
+        syncBox.style.display = "block";
+        syncBox.style.background = ok ? "#ecfdf5" : "#fef2f2";
+        syncBox.style.color = ok ? "#15803d" : "#b91c1c";
+        syncBox.style.border = ok ? "1px solid #86efac" : "1px solid #fecaca";
+        syncBox.textContent = msg;
+      }
 
       function formatFileSize(bytes) {
         if (!bytes && bytes !== 0) return "";
@@ -416,24 +430,6 @@
       function generateOrderCode() {
         return "ORD-" + Date.now().toString().slice(-6);
       }
-
-      try {
-        const currentUser = JSON.parse(localStorage.getItem("currentUser") || "null");
-        if (currentUser) {
-          const nameInput = document.getElementById("ordName");
-          const phoneInput = document.getElementById("ordPhone");
-          const addressInput = document.getElementById("ordAddress");
-          if (nameInput && currentUser.fullName && currentUser.fullName !== "Admin") {
-            nameInput.value = currentUser.fullName;
-          }
-          if (phoneInput && currentUser.phone) {
-            phoneInput.value = currentUser.phone;
-          }
-          if (addressInput && currentUser.address) {
-            addressInput.value = currentUser.address;
-          }
-        }
-      } catch (e) {}
 
       function buildSummary() {
         const summaryEl = document.getElementById("orderSummary");
@@ -521,7 +517,7 @@
         });
       }
 
-      function getOrders() {
+      function getLocalOrders() {
         try {
           const data = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
           return Array.isArray(data) ? data : [];
@@ -530,14 +526,45 @@
         }
       }
 
-      function saveOrders(orders) {
+      function saveLocalOrders(orders) {
         try {
           localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
         } catch (e) {}
       }
 
-      function renderOrderTracker(orderId) {
-        const orders = getOrders();
+      async function fetchOrders() {
+        try {
+          const res = await fetch(NPOINT_URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("fetch failed");
+          const data = await res.json();
+          const list = Array.isArray(data.orders) ? data.orders : [];
+          saveLocalOrders(list);
+          return list;
+        } catch (e) {
+          return getLocalOrders();
+        }
+      }
+
+      async function saveOrders(orders) {
+        saveLocalOrders(orders);
+        try {
+          const res = await fetch(NPOINT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ orders: orders })
+          });
+          if (!res.ok) throw new Error("save failed");
+          showSyncStatus("تم إرسال الأوردر وحفظه على السحابة بنجاح.", true);
+          return true;
+        } catch (e) {
+          showSyncStatus("تنبيه: لم يتم الحفظ على السحابة، تم الحفظ محلياً فقط.", false);
+          return false;
+        }
+      }
+
+      async function renderOrderTracker(orderId) {
+        const targetId = orderId || localStorage.getItem(LAST_ORDER_ID_KEY) || "";
+        const orders = await fetchOrders();
         const stepperEl = document.getElementById("stepperBar");
         const metaEl = document.getElementById("orderMetaText");
         const badgeEl = document.getElementById("currentStageBadge");
@@ -557,8 +584,8 @@
           return;
         }
 
-        const activeOrder = orderId
-          ? orders.find(function (o) { return o.id === orderId; }) || orders[0]
+        const activeOrder = targetId
+          ? orders.find(function (o) { return o.id === targetId; }) || orders[0]
           : orders[0];
 
         const stageIdx = Number(activeOrder.stageIndex) || 0;
@@ -676,10 +703,10 @@
 
       const formEl = document.getElementById("orderWizardForm");
       if (formEl) {
-        formEl.addEventListener("submit", function (e) {
+        formEl.addEventListener("submit", async function (e) {
           e.preventDefault();
 
-          const orders = getOrders();
+          const currentOrders = await fetchOrders();
           const newOrder = {
             id: generateOrderCode(),
             customerName: (document.getElementById("ordName")?.value || "").trim(),
@@ -693,9 +720,11 @@
             createdAt: new Date().toLocaleString("ar-EG")
           };
 
-          orders.unshift(newOrder);
-          saveOrders(orders);
-          renderOrderTracker(newOrder.id);
+          currentOrders.unshift(newOrder);
+          await saveOrders(currentOrders);
+          localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
+
+          await renderOrderTracker(newOrder.id);
           showOrderReceipt(newOrder);
 
           currentStep = 0;
