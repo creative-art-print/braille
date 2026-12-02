@@ -189,6 +189,7 @@
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const USERS_KEY = "creativeArtUsers";
       const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
+      const REQUEST_TIMEOUT_MS = 5000;
 
       const tabLogin = document.getElementById("tabLogin");
       const tabRegister = document.getElementById("tabRegister");
@@ -220,9 +221,24 @@
         } catch (e) {}
       }
 
+      async function fetchWithTimeout(url, options, timeoutMs) {
+        const controller = new AbortController();
+        const timer = setTimeout(function () {
+          controller.abort();
+        }, timeoutMs || REQUEST_TIMEOUT_MS);
+        try {
+          const mergedOptions = Object.assign({}, options || {}, {
+            signal: controller.signal
+          });
+          return await fetch(url, mergedOptions);
+        } finally {
+          clearTimeout(timer);
+        }
+      }
+
       async function fetchCloudPayload() {
         try {
-          const res = await fetch(NPOINT_URL, { cache: "no-store" });
+          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
           if (!res.ok) throw new Error("fetch failed");
           const data = await res.json();
           const orders = Array.isArray(data.orders) ? data.orders : [];
@@ -230,29 +246,31 @@
           if (cloudUsers.length) {
             saveLocalUsers(cloudUsers);
           }
-          return { orders: orders, users: cloudUsers };
+          return { orders: orders, users: cloudUsers, ok: true };
         } catch (e) {
-          return { orders: null, users: getLocalUsers() };
+          return { orders: null, users: getLocalUsers(), ok: false };
         }
       }
 
       async function saveUsersToCloud(users) {
         saveLocalUsers(users);
         try {
-          const res = await fetch(NPOINT_URL, { cache: "no-store" });
-          const currentData = res.ok ? await res.json() : {};
-          const payload = Object.assign({}, currentData, {
-            orders: Array.isArray(currentData.orders) ? currentData.orders : undefined,
+          let currentData = {};
+          try {
+            const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+            if (res.ok) currentData = await res.json();
+          } catch (getErr) {}
+
+          const payload = {
+            orders: Array.isArray(currentData.orders) ? currentData.orders : [],
             users: users
-          });
-          if (!payload.orders) {
-            delete payload.orders;
-          }
-          const postRes = await fetch(NPOINT_URL, {
+          };
+
+          const postRes = await fetchWithTimeout(NPOINT_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(payload)
-          });
+          }, REQUEST_TIMEOUT_MS);
           return postRes.ok;
         } catch (e) {
           return false;
@@ -278,7 +296,9 @@
           };
           localStorage.setItem(ACTIVE_ACCOUNT_KEY, JSON.stringify(safeUser));
         } catch (e) {}
-        window.location.replace(getNextTarget());
+        setTimeout(function () {
+          window.location.replace(getNextTarget());
+        }, 450);
       }
 
       tabLogin.addEventListener("click", function () {
@@ -311,11 +331,18 @@
         const normPhone = normalizePhone(phoneInput);
 
         const cloud = await fetchCloudPayload();
-        const users = cloud.users && cloud.users.length ? cloud.users : getLocalUsers();
+        const localUsers = getLocalUsers();
+        const combinedUsers = cloud.users && cloud.users.length ? cloud.users : localUsers;
 
-        const matched = users.find(function (u) {
+        let matched = combinedUsers.find(function (u) {
           return normalizePhone(u.phone) === normPhone && u.password === passInput;
         });
+
+        if (!matched && localUsers.length) {
+          matched = localUsers.find(function (u) {
+            return normalizePhone(u.phone) === normPhone && u.password === passInput;
+          });
+        }
 
         if (loginSubmitBtn) loginSubmitBtn.disabled = false;
 
@@ -345,14 +372,14 @@
         }
 
         registerStatus.style.display = "block";
-        registerStatus.textContent = "جاري حفظ الحساب على السحابة...";
+        registerStatus.textContent = "جاري حفظ الحساب...";
         if (registerSubmitBtn) registerSubmitBtn.disabled = true;
 
         const cloud = await fetchCloudPayload();
-        const users = cloud.users ? cloud.users.slice() : getLocalUsers().slice();
+        const baseUsers = cloud.users && cloud.users.length ? cloud.users.slice() : getLocalUsers().slice();
         const normNewPhone = normalizePhone(phoneVal);
 
-        const alreadyExists = users.some(function (u) {
+        const alreadyExists = baseUsers.some(function (u) {
           return normalizePhone(u.phone) === normNewPhone;
         });
 
@@ -372,19 +399,17 @@
           createdAt: new Date().toLocaleString("ar-EG")
         };
 
-        users.unshift(newUser);
-        const savedOk = await saveUsersToCloud(users);
+        baseUsers.unshift(newUser);
+        const savedOk = await saveUsersToCloud(baseUsers);
 
         if (registerSubmitBtn) registerSubmitBtn.disabled = false;
 
-        if (!savedOk) {
-          registerStatus.style.display = "none";
-          registerError.textContent = "تعذر حفظ الحساب على السحابة حالياً، تأكد من الاتصال بالإنترنت وحاول مرة أخرى.";
-          registerError.style.display = "block";
-          return;
+        if (savedOk) {
+          registerStatus.textContent = "تم إنشاء الحساب وحفظه على السحابة بنجاح، جاري التحويل...";
+        } else {
+          registerStatus.textContent = "تم حفظ الحساب على الجهاز مؤقتاً، وجاري التحويل لصفحة الأوردر...";
         }
 
-        registerStatus.textContent = "تم إنشاء الحساب وحفظه على السحابة بنجاح، جاري التحويل...";
         setActiveAndRedirect(newUser);
       });
     })();
