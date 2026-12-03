@@ -87,9 +87,22 @@
       margin-bottom: 15px;
     }
     .form-group label {
-      display: block;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
       margin-bottom: 6px;
       font-weight: bold;
+    }
+    .whatsapp-note-badge {
+      font-weight: bold;
+      font-size: 13.5px;
+      color: #9a3412;
+      background: #ffedd5;
+      border: 1px solid #fdba74;
+      padding: 3px 10px;
+      border-radius: 999px;
+      line-height: 1.4;
     }
     .optional-badge {
       font-weight: normal;
@@ -372,7 +385,10 @@
             <input type="text" id="ordName" placeholder="اكتب اسمك" />
           </div>
           <div class="form-group">
-            <label for="ordPhone">رقم التليفون</label>
+            <label for="ordPhone">
+              <span>رقم التليفون</span>
+              <span class="whatsapp-note-badge">برجاء أن يكون على هذا الرقم واتساب</span>
+            </label>
             <input type="tel" id="ordPhone" placeholder="مثال: 01012345678" />
           </div>
           <div class="form-group">
