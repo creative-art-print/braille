@@ -179,6 +179,13 @@
       border-radius: 12px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
       border-right: 4px solid #1d4ed8;
+      cursor: pointer;
+      transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease;
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.1);
+      background: #f8fafc;
     }
     .stat-num {
       font-size: 24px;
@@ -289,7 +296,8 @@
     @media (prefers-reduced-motion: reduce) {
       .login-screen,
       .admin-wrap.active,
-      .btn {
+      .btn,
+      .stat-card {
         animation: none !important;
         transition: none !important;
       }
@@ -334,34 +342,34 @@
       </div>
     </div>
 
-    <div class="stats-bar">
-      <div class="stat-card">
+    <div class="stats-bar" id="adminStatsBar">
+      <div class="stat-card" data-target="filter:all" role="button" tabindex="0">
         <div>إجمالي الطلبات</div>
         <div class="stat-num" id="totalOrdersCount">0</div>
       </div>
-      <div class="stat-card" style="border-right-color: #0284c7;">
+      <div class="stat-card" data-target="filter:active" role="button" tabindex="0" style="border-right-color: #0284c7;">
         <div>قيد التجهيز والتوصيل</div>
         <div class="stat-num" id="activeOrdersCount" style="color: #0284c7;">0</div>
       </div>
-      <div class="stat-card" style="border-right-color: #15803d;">
+      <div class="stat-card" data-target="filter:delivered" role="button" tabindex="0" style="border-right-color: #15803d;">
         <div>تم التوصيل (خلصت)</div>
         <div class="stat-num" id="deliveredOrdersCount" style="color: #15803d;">0</div>
       </div>
-      <div class="stat-card" style="border-right-color: #dc2626;">
+      <div class="stat-card" data-target="filter:deleted" role="button" tabindex="0" style="border-right-color: #dc2626;">
         <div>أوردرات محذوفة</div>
         <div class="stat-num" id="deletedOrdersCount" style="color: #dc2626;">0</div>
       </div>
-      <div class="stat-card" style="border-right-color: #4f46e5;">
+      <div class="stat-card" data-target="section:usersSection" role="button" tabindex="0" style="border-right-color: #4f46e5;">
         <div>الحسابات المنشأة</div>
         <div class="stat-num" id="usersCount" style="color: #4f46e5;">0</div>
       </div>
-      <div class="stat-card" style="border-right-color: #0f766e;">
+      <div class="stat-card" data-target="section:loginLogsSection" role="button" tabindex="0" style="border-right-color: #0f766e;">
         <div>مرات تسجيل الدخول</div>
         <div class="stat-num" id="loginLogsCount" style="color: #0f766e;">0</div>
       </div>
     </div>
 
-    <div class="panel-box">
+    <div class="panel-box" id="ordersSection">
       <div class="panel-head">
         <h3>الأوردرات وسجل الحذف</h3>
         <div class="filter-tabs" id="orderFilterTabs">
@@ -374,7 +382,7 @@
       <div class="orders-list" id="adminOrdersList"></div>
     </div>
 
-    <div class="panel-box">
+    <div class="panel-box" id="usersSection">
       <div class="panel-head">
         <h3>الحسابات التي تم إنشاؤها على الموقع</h3>
       </div>
@@ -393,7 +401,7 @@
       </div>
     </div>
 
-    <div class="panel-box">
+    <div class="panel-box" id="loginLogsSection">
       <div class="panel-head">
         <h3>سجل الحسابات التي دخلت بالفعل</h3>
       </div>
@@ -779,12 +787,43 @@
       await renderAdminOrders();
     };
 
+    function activateFilterTab(filterName) {
+      currentFilter = filterName;
+      document.querySelectorAll("#orderFilterTabs .filter-btn").forEach(function (btn) {
+        btn.classList.toggle("active", btn.getAttribute("data-filter") === filterName);
+      });
+      renderAdminOrders();
+      const ordersSec = document.getElementById("ordersSection");
+      if (ordersSec) {
+        ordersSec.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    }
+
     document.querySelectorAll("#orderFilterTabs .filter-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
-        document.querySelectorAll("#orderFilterTabs .filter-btn").forEach(b => b.classList.remove("active"));
-        btn.classList.add("active");
-        currentFilter = btn.getAttribute("data-filter") || "all";
-        renderAdminOrders();
+        activateFilterTab(btn.getAttribute("data-filter") || "all");
+      });
+    });
+
+    document.querySelectorAll("#adminStatsBar .stat-card").forEach(function (card) {
+      function handleCardOpen() {
+        const target = card.getAttribute("data-target") || "";
+        if (target.startsWith("filter:")) {
+          activateFilterTab(target.replace("filter:", ""));
+        } else if (target.startsWith("section:")) {
+          const secEl = document.getElementById(target.replace("section:", ""));
+          if (secEl) {
+            secEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        }
+      }
+
+      card.addEventListener("click", handleCardOpen);
+      card.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          handleCardOpen();
+        }
       });
     });
 
