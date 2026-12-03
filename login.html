@@ -218,7 +218,7 @@
       const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
       const ADMIN_SESSION_KEY = "creativeArtAdminLoggedIn";
       const ADMIN_PAGE_URL = "admin.html";
-      const REQUEST_TIMEOUT_MS = 3500;
+      const REQUEST_TIMEOUT_MS = 4500;
 
       const FIXED_ADMIN_USER = "mohamed creative";
       const FIXED_ADMIN_PASS = "Mohamed#1234 Art";
@@ -233,6 +233,20 @@
       const registerStatus = document.getElementById("registerStatus");
       const loginSubmitBtn = document.getElementById("loginSubmitBtn");
       const registerSubmitBtn = document.getElementById("registerSubmitBtn");
+
+      function getCairoDateKey(dateObj) {
+        const d = dateObj || new Date();
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Cairo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(d);
+        const y = parts.find(p => p.type === "year")?.value || "1970";
+        const m = parts.find(p => p.type === "month")?.value || "01";
+        const day = parts.find(p => p.type === "day")?.value || "01";
+        return y + "-" + m + "-" + day;
+      }
 
       function normalizePhone(val) {
         return String(val || "").replace(/\D/g, "").replace(/^20/, "0");
@@ -359,12 +373,14 @@
 
       function recordLoginEvent(user, logType) {
         const logs = getLocalArray(LOGIN_LOGS_KEY).slice();
+        const now = new Date();
         logs.unshift({
           id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
           name: user.name || "مستخدم",
           phone: user.phone || "-",
           type: logType || "تسجيل دخول",
-          loggedAt: new Date().toLocaleString("ar-EG")
+          loggedAt: now.toLocaleString("ar-EG"),
+          loggedAtDateKey: getCairoDateKey(now)
         });
         saveLocalArray(LOGIN_LOGS_KEY, logs);
         return logs;
