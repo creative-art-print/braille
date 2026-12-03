@@ -369,17 +369,23 @@
       </div>
     </div>
 
-    <div class="panel-box" id="ordersSection">
+    <div class="panel-box" id="loginLogsSection">
       <div class="panel-head">
-        <h3>الأوردرات وسجل الحذف</h3>
-        <div class="filter-tabs" id="orderFilterTabs">
-          <button type="button" class="filter-btn active" data-filter="all">الكل</button>
-          <button type="button" class="filter-btn" data-filter="active">قيد التجهيز والتوصيل</button>
-          <button type="button" class="filter-btn" data-filter="delivered">تم التوصيل</button>
-          <button type="button" class="filter-btn" data-filter="deleted">محذوفة (لو اتمسحت بالغلط)</button>
-        </div>
+        <h3>سجل الحسابات التي دخلت بالفعل</h3>
       </div>
-      <div class="orders-list" id="adminOrdersList"></div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الحساب</th>
+              <th>رقم التليفون</th>
+              <th>النوع</th>
+              <th>وقت الدخول</th>
+            </tr>
+          </thead>
+          <tbody id="loginLogsTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="panel-box" id="usersSection">
@@ -401,23 +407,17 @@
       </div>
     </div>
 
-    <div class="panel-box" id="loginLogsSection">
+    <div class="panel-box" id="ordersSection">
       <div class="panel-head">
-        <h3>سجل الحسابات التي دخلت بالفعل</h3>
+        <h3>الأوردرات وسجل الحذف</h3>
+        <div class="filter-tabs" id="orderFilterTabs">
+          <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+          <button type="button" class="filter-btn" data-filter="active">قيد التجهيز والتوصيل</button>
+          <button type="button" class="filter-btn" data-filter="delivered">تم التوصيل</button>
+          <button type="button" class="filter-btn" data-filter="deleted">محذوفة (لو اتمسحت بالغلط)</button>
+        </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>الحساب</th>
-              <th>رقم التليفون</th>
-              <th>النوع</th>
-              <th>وقت الدخول</th>
-            </tr>
-          </thead>
-          <tbody id="loginLogsTableBody"></tbody>
-        </table>
-      </div>
+      <div class="orders-list" id="adminOrdersList"></div>
     </div>
   </div>
 
@@ -457,7 +457,6 @@
     function showDashboard() {
       document.getElementById("adminLoginScreen").style.display = "none";
       document.getElementById("adminDashboard").classList.add("active");
-      recordAdminLoginLog();
       renderAdminOrders();
     }
 
@@ -496,27 +495,19 @@
       return Array.from(map.values());
     }
 
-    function recordAdminLoginLog() {
-      try {
-        const logs = getLocalArray(LOGIN_LOGS_KEY);
-        const nowStr = new Date().toLocaleString("ar-EG");
-        const alreadyLoggedNow = logs.some(function (l) {
-          return l && l.name === ADMIN_USERNAME && l.type === "دخول أدمن" && l.loggedAt === nowStr;
-        });
-        if (!alreadyLoggedNow) {
-          logs.unshift({
-            id: "LOG-" + Date.now(),
-            name: ADMIN_USERNAME,
-            phone: "-",
-            type: "دخول أدمن",
-            loggedAt: nowStr
-          });
-          saveLocalArray(LOGIN_LOGS_KEY, logs);
-        }
-      } catch (e) {}
+    function appendAdminLoginEntry(logsList) {
+      const list = Array.isArray(logsList) ? logsList.slice() : [];
+      list.unshift({
+        id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        name: ADMIN_USERNAME,
+        phone: "-",
+        type: "دخول أدمن",
+        loggedAt: new Date().toLocaleString("ar-EG")
+      });
+      return list;
     }
 
-    document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
+    document.getElementById("adminLoginForm").addEventListener("submit", async function (e) {
       e.preventDefault();
       const userVal = document.getElementById("adminUser").value.trim();
       const passVal = document.getElementById("adminPass").value;
@@ -525,6 +516,9 @@
       if (userVal === ADMIN_USERNAME && passVal === ADMIN_PASSWORD) {
         errEl.style.display = "none";
         sessionStorage.setItem(SESSION_KEY, "1");
+        const current = await loadAllAdminData();
+        current.loginLogs = appendAdminLoginEntry(current.loginLogs);
+        await saveAllAdminData(current);
         showDashboard();
       } else {
         errEl.style.display = "block";
