@@ -214,6 +214,7 @@
     (function () {
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const USERS_KEY = "creativeArtUsers";
+      const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
       const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
       const ADMIN_SESSION_KEY = "creativeArtAdminLoggedIn";
       const ADMIN_PAGE_URL = "admin.html";
@@ -257,19 +258,42 @@
         );
       }
 
-      function getLocalUsers() {
+      function getLocalArray(key) {
         try {
-          const list = JSON.parse(localStorage.getItem(USERS_KEY) || "[]");
+          const list = JSON.parse(localStorage.getItem(key) || "[]");
           return Array.isArray(list) ? list : [];
         } catch (e) {
           return [];
         }
       }
 
-      function saveLocalUsers(users) {
+      function saveLocalArray(key, list) {
         try {
-          localStorage.setItem(USERS_KEY, JSON.stringify(users));
+          localStorage.setItem(key, JSON.stringify(list));
         } catch (e) {}
+      }
+
+      function getLocalUsers() {
+        return getLocalArray(USERS_KEY);
+      }
+
+      function saveLocalUsers(users) {
+        saveLocalArray(USERS_KEY, users);
+      }
+
+      function mergeByKey(primaryArr, secondaryArr, idField) {
+        const map = new Map();
+        (Array.isArray(primaryArr) ? primaryArr : []).forEach(function (item, idx) {
+          const k = item && item[idField] ? String(item[idField]) : "p_" + idx + "_" + JSON.stringify(item);
+          map.set(k, item);
+        });
+        (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(function (item, idx) {
+          const k = item && item[idField] ? String(item[idField]) : "s_" + idx + "_" + JSON.stringify(item);
+          if (!map.has(k)) {
+            map.set(k, item);
+          }
+        });
+        return Array.from(map.values());
       }
 
       async function fetchWithTimeout(url, options, timeoutMs) {
@@ -302,8 +326,9 @@
         }
       }
 
-      async function syncUsersInBackground(users) {
+      async function syncAuthStateInBackground(users, loginLogs) {
         saveLocalUsers(users);
+        saveLocalArray(LOGIN_LOGS_KEY, loginLogs);
         try {
           let currentData = {};
           try {
@@ -311,9 +336,17 @@
             if (res.ok) currentData = await res.json();
           } catch (getErr) {}
 
+          const mergedUsers = mergeByKey(Array.isArray(currentData.users) ? currentData.users : [], users, "phone");
+          const mergedLogs = mergeByKey(Array.isArray(currentData.loginLogs) ? currentData.loginLogs : [], loginLogs, "id");
+
+          saveLocalUsers(mergedUsers);
+          saveLocalArray(LOGIN_LOGS_KEY, mergedLogs);
+
           const payload = {
             orders: Array.isArray(currentData.orders) ? currentData.orders : [],
-            users: users
+            deletedOrders: Array.isArray(currentData.deletedOrders) ? currentData.deletedOrders : [],
+            users: mergedUsers,
+            loginLogs: mergedLogs
           };
 
           await fetchWithTimeout(NPOINT_URL, {
@@ -322,6 +355,19 @@
             body: JSON.stringify(payload)
           }, REQUEST_TIMEOUT_MS);
         } catch (e) {}
+      }
+
+      function recordLoginEvent(user, logType) {
+        const logs = getLocalArray(LOGIN_LOGS_KEY).slice();
+        logs.unshift({
+          id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+          name: user.name || "مستخدم",
+          phone: user.phone || "-",
+          type: logType || "تسجيل دخول",
+          loggedAt: new Date().toLocaleString("ar-EG")
+        });
+        saveLocalArray(LOGIN_LOGS_KEY, logs);
+        return logs;
       }
 
       function getNextTarget(isAdmin) {
@@ -345,7 +391,7 @@
         window.location.assign(targetUrl);
       }
 
-      function setActiveAndRedirect(user, isAdmin) {
+      async function setActiveAndRedirect(user, isAdmin, logType) {
         const safeUser = {
           name: user.name,
           phone: user.phone || "",
@@ -360,6 +406,8 @@
           }
         } catch (e) {}
 
+        const updatedLogs = recordLoginEvent(safeUser, logType || (isAdmin ? "دخول أدمن" : "تسجيل دخول"));
+        await syncAuthStateInBackground(getLocalUsers(), updatedLogs);
         goToTarget(getNextTarget(isAdmin));
       }
 
@@ -399,7 +447,7 @@
         if (isFixedAdminMatch(identifierInput, passInput)) {
           if (loginSubmitBtn) loginSubmitBtn.disabled = true;
           loginStatus.textContent = "تم تسجيل دخول الأدمن بنجاح، جاري التحويل...";
-          setActiveAndRedirect({ name: FIXED_ADMIN_USER }, true);
+          await setActiveAndRedirect({ name: FIXED_ADMIN_USER }, true, "دخول أدمن");
           return;
         }
 
@@ -423,10 +471,10 @@
 
         if (loginSubmitBtn) loginSubmitBtn.disabled = true;
         loginStatus.textContent = "تم تسجيل الدخول بنجاح، جاري التحويل...";
-        setActiveAndRedirect(matched, false);
+        await setActiveAndRedirect(matched, false, "تسجيل دخول");
       });
 
-      registerForm.addEventListener("submit", function (e) {
+      registerForm.addEventListener("submit", async function (e) {
         e.preventDefault();
         registerError.style.display = "none";
 
@@ -468,8 +516,7 @@
 
         localUsers.unshift(newUser);
         saveLocalUsers(localUsers);
-        syncUsersInBackground(localUsers);
-        setActiveAndRedirect(newUser, false);
+        await setActiveAndRedirect(newUser, false, "إنشاء حساب ودخول");
       });
     })();
   </script>
