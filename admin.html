@@ -357,6 +357,10 @@
         <div>إجمالي الطلبات</div>
         <div class="stat-num" id="totalOrdersCount">0</div>
       </div>
+      <div class="stat-card" data-target="filter:new" role="button" tabindex="0" style="border-right-color: #7c3aed;">
+        <div>أوردرات جديدة</div>
+        <div class="stat-num" id="newOrdersCount" style="color: #7c3aed;">0</div>
+      </div>
       <div class="stat-card" data-target="filter:active" role="button" tabindex="0" style="border-right-color: #0284c7;">
         <div>قيد التجهيز والتوصيل</div>
         <div class="stat-num" id="activeOrdersCount" style="color: #0284c7;">0</div>
@@ -427,6 +431,7 @@
         <h3>الأوردرات وسجل الحذف</h3>
         <div class="filter-tabs" id="orderFilterTabs">
           <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+          <button type="button" class="filter-btn" data-filter="new">أوردرات جديدة</button>
           <button type="button" class="filter-btn" data-filter="active">قيد التجهيز والتوصيل</button>
           <button type="button" class="filter-btn" data-filter="delivered">تم التوصيل</button>
           <button type="button" class="filter-btn" data-filter="deleted">محذوفة (لو اتمسحت بالغلط)</button>
@@ -463,6 +468,13 @@
       users: [],
       loginLogs: []
     };
+
+    function isReceivedOrder(orderObj) {
+      if (!orderObj) return false;
+      if (Number(orderObj.stageIndex) === 0) return true;
+      const stageText = String(orderObj.stage || orderObj.status || "").trim();
+      return stageText.indexOf("تم استلام الطلب") !== -1;
+    }
 
     function getCairoDateKey(dateObj) {
       const d = dateObj || new Date();
@@ -637,12 +649,14 @@
 
     function updateStats(payload) {
       const total = payload.orders.length;
+      const newOrders = payload.orders.filter(o => isReceivedOrder(o)).length;
       const delivered = payload.orders.filter(o => Number(o.stageIndex) === 3).length;
       const active = total - delivered;
       const todayKey = getCairoDateKey(new Date());
       const todayLogsCount = payload.loginLogs.filter(l => extractLogDateKey(l) === todayKey).length;
 
       document.getElementById("totalOrdersCount").textContent = String(total);
+      document.getElementById("newOrdersCount").textContent = String(newOrders);
       document.getElementById("activeOrdersCount").textContent = String(active);
       document.getElementById("deliveredOrdersCount").textContent = String(delivered);
       document.getElementById("deletedOrdersCount").textContent = String(payload.deletedOrders.length);
@@ -749,6 +763,8 @@
       let displayOrders = [];
       if (currentFilter === "deleted") {
         displayOrders = payload.deletedOrders.map(o => Object.assign({}, o, { _isDeleted: true }));
+      } else if (currentFilter === "new") {
+        displayOrders = payload.orders.filter(o => isReceivedOrder(o));
       } else if (currentFilter === "delivered") {
         displayOrders = payload.orders.filter(o => Number(o.stageIndex) === 3);
       } else if (currentFilter === "active") {
