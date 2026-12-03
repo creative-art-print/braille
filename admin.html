@@ -503,17 +503,34 @@
       return { hour: h, minute: min };
     }
 
-    function extractLogDateKey(logItem) {
-      if (logItem && logItem.loggedAtDateKey) {
-        return String(logItem.loggedAtDateKey);
+    function extractLogTimestamp(logItem) {
+      if (logItem && typeof logItem.timestamp === "number" && Number.isFinite(logItem.timestamp)) {
+        return logItem.timestamp;
       }
       if (logItem && logItem.id) {
         const matchTs = String(logItem.id).match(/LOG-(\d{10,})/);
         if (matchTs) {
-          return getCairoDateKey(new Date(Number(matchTs[1])));
+          return Number(matchTs[1]);
         }
       }
+      return 0;
+    }
+
+    function extractLogDateKey(logItem) {
+      if (logItem && logItem.loggedAtDateKey) {
+        return String(logItem.loggedAtDateKey);
+      }
+      const ts = extractLogTimestamp(logItem);
+      if (ts > 0) {
+        return getCairoDateKey(new Date(ts));
+      }
       return "";
+    }
+
+    function sortLogsDescending(logsArr) {
+      return (Array.isArray(logsArr) ? logsArr.slice() : []).sort(function (a, b) {
+        return extractLogTimestamp(b) - extractLogTimestamp(a);
+      });
     }
 
     function escapeHtml(val) {
@@ -568,15 +585,17 @@
     function appendAdminLoginEntry(logsList) {
       const list = Array.isArray(logsList) ? logsList.slice() : [];
       const now = new Date();
+      const ts = now.getTime();
       list.unshift({
-        id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        id: "LOG-" + ts + "-" + Math.floor(Math.random() * 1000),
+        timestamp: ts,
         name: ADMIN_USERNAME,
         phone: "-",
         type: "دخول أدمن",
         loggedAt: now.toLocaleString("ar-EG"),
         loggedAtDateKey: getCairoDateKey(now)
       });
-      return list;
+      return sortLogsDescending(list);
     }
 
     document.getElementById("adminLoginForm").addEventListener("submit", async function (e) {
@@ -617,7 +636,9 @@
         const orders = mergeByKey(Array.isArray(data.orders) ? data.orders : [], localOrders, "id");
         const deletedOrders = mergeByKey(Array.isArray(data.deletedOrders) ? data.deletedOrders : [], localDeleted, "id");
         const users = mergeByKey(Array.isArray(data.users) ? data.users : [], localUsers, "phone");
-        const loginLogs = mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], localLogs, "id");
+        const loginLogs = sortLogsDescending(
+          mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], localLogs, "id")
+        );
 
         saveLocalArray(ORDERS_KEY, orders);
         saveLocalArray(DELETED_ORDERS_KEY, deletedOrders);
@@ -631,7 +652,7 @@
           orders: localOrders,
           deletedOrders: localDeleted,
           users: localUsers,
-          loginLogs: localLogs
+          loginLogs: sortLogsDescending(localLogs)
         };
         return adminPayloadCache;
       }
@@ -642,7 +663,7 @@
         orders: Array.isArray(nextPayload.orders) ? nextPayload.orders : [],
         deletedOrders: Array.isArray(nextPayload.deletedOrders) ? nextPayload.deletedOrders : [],
         users: Array.isArray(nextPayload.users) ? nextPayload.users : [],
-        loginLogs: Array.isArray(nextPayload.loginLogs) ? nextPayload.loginLogs : []
+        loginLogs: sortLogsDescending(Array.isArray(nextPayload.loginLogs) ? nextPayload.loginLogs : [])
       };
       adminPayloadCache = payload;
 
@@ -718,16 +739,17 @@
       }
 
       if (logsBody) {
+        const sortedLogs = sortLogsDescending(payload.loginLogs);
         const todayKey = getCairoDateKey(new Date());
-        let visibleLogs = payload.loginLogs;
+        let visibleLogs = sortedLogs;
         let emptyText = "لا توجد عمليات دخول مسجلة لليوم حتى الآن.";
 
         if (loginLogScope === "today") {
-          visibleLogs = payload.loginLogs.filter(function (l) {
+          visibleLogs = sortedLogs.filter(function (l) {
             return extractLogDateKey(l) === todayKey;
           });
         } else if (loginLogScope === "custom" && selectedCustomDateKey) {
-          visibleLogs = payload.loginLogs.filter(function (l) {
+          visibleLogs = sortedLogs.filter(function (l) {
             return extractLogDateKey(l) === selectedCustomDateKey;
           });
           emptyText = "لا توجد عمليات دخول مسجلة في التاريخ المختار (" + selectedCustomDateKey + ").";
