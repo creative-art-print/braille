@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة الأدمن - Creative Art</title>
   <style>
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     body {
       margin: 0;
       background: #f1f5f9;
@@ -18,6 +29,7 @@
       justify-content: center;
       padding: 16px;
       box-sizing: border-box;
+      animation: fadeSlideUp 0.6s ease-out both;
     }
     .login-card {
       width: 100%;
@@ -71,12 +83,13 @@
     }
     .admin-wrap {
       display: none;
-      max-width: 960px;
+      max-width: 1040px;
       margin: 28px auto;
       padding: 16px;
     }
     .admin-wrap.active {
       display: block;
+      animation: fadeSlideUp 0.65s ease-out both;
     }
     .admin-header {
       background: #ffffff;
@@ -119,6 +132,10 @@
       text-decoration: none;
       display: inline-block;
       font-family: inherit;
+      transition: transform 0.18s ease, opacity 0.18s ease;
+    }
+    .btn:hover:not(:disabled) {
+      transform: translateY(-1px);
     }
     .btn-primary {
       background: #1d4ed8;
@@ -144,9 +161,15 @@
       font-size: 12px;
       padding: 6px 10px;
     }
+    .btn-restore {
+      background: #15803d;
+      color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
     .stats-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
       gap: 12px;
       margin-bottom: 20px;
     }
@@ -155,12 +178,53 @@
       padding: 16px;
       border-radius: 12px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      border-right: 4px solid #1d4ed8;
     }
     .stat-num {
       font-size: 24px;
       font-weight: bold;
       color: #1d4ed8;
       margin-top: 6px;
+    }
+    .panel-box {
+      background: #ffffff;
+      padding: 20px;
+      border-radius: 12px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
+      margin-bottom: 20px;
+    }
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .panel-head h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+    .filter-tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .filter-btn {
+      padding: 7px 12px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      font-size: 12.5px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .filter-btn.active {
+      background: #1d4ed8;
+      color: #fff;
+      border-color: #1d4ed8;
     }
     .orders-list {
       display: grid;
@@ -172,6 +236,13 @@
       border-radius: 12px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.05);
       border-right: 5px solid #1d4ed8;
+    }
+    .order-item.is-completed {
+      border-right-color: #15803d;
+    }
+    .order-item.is-deleted {
+      border-right-color: #dc2626;
+      background: #fef2f2;
     }
     .order-top {
       display: flex;
@@ -195,6 +266,33 @@
       border-radius: 12px;
       text-align: center;
       color: #64748b;
+    }
+    .table-wrap {
+      overflow-x: auto;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      text-align: right;
+    }
+    th {
+      background: #f8fafc;
+      color: #0f172a;
+      font-weight: bold;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .login-screen,
+      .admin-wrap.active,
+      .btn {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -226,7 +324,7 @@
         <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
         <div>
           <h2 style="margin: 0 0 4px 0;">لوحة تحكم الأدمن - Creative Art</h2>
-          <small style="color: #64748b;">متابعة وتحديث حالات الطلبات من جميع الأجهزة</small>
+          <small style="color: #64748b;">متابعة الطلبات والحسابات وسجل الدخول والمحذوفات</small>
         </div>
       </div>
       <div class="header-actions">
@@ -241,17 +339,78 @@
         <div>إجمالي الطلبات</div>
         <div class="stat-num" id="totalOrdersCount">0</div>
       </div>
-      <div class="stat-card">
+      <div class="stat-card" style="border-right-color: #0284c7;">
         <div>قيد التجهيز والتوصيل</div>
-        <div class="stat-num" id="activeOrdersCount">0</div>
+        <div class="stat-num" id="activeOrdersCount" style="color: #0284c7;">0</div>
       </div>
-      <div class="stat-card">
-        <div>تم التوصيل</div>
-        <div class="stat-num" id="deliveredOrdersCount">0</div>
+      <div class="stat-card" style="border-right-color: #15803d;">
+        <div>تم التوصيل (خلصت)</div>
+        <div class="stat-num" id="deliveredOrdersCount" style="color: #15803d;">0</div>
+      </div>
+      <div class="stat-card" style="border-right-color: #dc2626;">
+        <div>أوردرات محذوفة</div>
+        <div class="stat-num" id="deletedOrdersCount" style="color: #dc2626;">0</div>
+      </div>
+      <div class="stat-card" style="border-right-color: #4f46e5;">
+        <div>الحسابات المنشأة</div>
+        <div class="stat-num" id="usersCount" style="color: #4f46e5;">0</div>
+      </div>
+      <div class="stat-card" style="border-right-color: #0f766e;">
+        <div>مرات تسجيل الدخول</div>
+        <div class="stat-num" id="loginLogsCount" style="color: #0f766e;">0</div>
       </div>
     </div>
 
-    <div class="orders-list" id="adminOrdersList"></div>
+    <div class="panel-box">
+      <div class="panel-head">
+        <h3>الأوردرات وسجل الحذف</h3>
+        <div class="filter-tabs" id="orderFilterTabs">
+          <button type="button" class="filter-btn active" data-filter="all">الكل</button>
+          <button type="button" class="filter-btn" data-filter="active">قيد التجهيز والتوصيل</button>
+          <button type="button" class="filter-btn" data-filter="delivered">تم التوصيل</button>
+          <button type="button" class="filter-btn" data-filter="deleted">محذوفة (لو اتمسحت بالغلط)</button>
+        </div>
+      </div>
+      <div class="orders-list" id="adminOrdersList"></div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-head">
+        <h3>الحسابات التي تم إنشاؤها على الموقع</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الاسم</th>
+              <th>رقم التليفون</th>
+              <th>العنوان</th>
+              <th>تاريخ الإنشاء</th>
+            </tr>
+          </thead>
+          <tbody id="usersTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel-box">
+      <div class="panel-head">
+        <h3>سجل الحسابات التي دخلت بالفعل</h3>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الحساب</th>
+              <th>رقم التليفون</th>
+              <th>النوع</th>
+              <th>وقت الدخول</th>
+            </tr>
+          </thead>
+          <tbody id="loginLogsTableBody"></tbody>
+        </table>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -260,6 +419,9 @@
     const ADMIN_PASSWORD = "Mohamed#1234 Art";
     const SESSION_KEY = "creativeArtAdminAuth";
     const ORDERS_KEY = "creativeArtOrders";
+    const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
+    const USERS_KEY = "creativeArtUsers";
+    const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
 
     const STAGES = [
       "1. تم استلام الطلب",
@@ -268,15 +430,82 @@
       "4. تم التوصيل"
     ];
 
+    let currentFilter = "all";
+    let adminPayloadCache = {
+      orders: [],
+      deletedOrders: [],
+      users: [],
+      loginLogs: []
+    };
+
+    function escapeHtml(val) {
+      return String(val || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     function showDashboard() {
       document.getElementById("adminLoginScreen").style.display = "none";
       document.getElementById("adminDashboard").classList.add("active");
+      recordAdminLoginLog();
       renderAdminOrders();
     }
 
     function showLoginScreen() {
       document.getElementById("adminDashboard").classList.remove("active");
       document.getElementById("adminLoginScreen").style.display = "flex";
+    }
+
+    function getLocalArray(key) {
+      try {
+        const data = JSON.parse(localStorage.getItem(key) || "[]");
+        return Array.isArray(data) ? data : [];
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveLocalArray(key, list) {
+      try {
+        localStorage.setItem(key, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    function mergeByKey(primaryArr, secondaryArr, idField) {
+      const map = new Map();
+      (Array.isArray(primaryArr) ? primaryArr : []).forEach(function (item, idx) {
+        const k = item && item[idField] ? String(item[idField]) : "p_" + idx + "_" + JSON.stringify(item);
+        map.set(k, item);
+      });
+      (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(function (item, idx) {
+        const k = item && item[idField] ? String(item[idField]) : "s_" + idx + "_" + JSON.stringify(item);
+        if (!map.has(k)) {
+          map.set(k, item);
+        }
+      });
+      return Array.from(map.values());
+    }
+
+    function recordAdminLoginLog() {
+      try {
+        const logs = getLocalArray(LOGIN_LOGS_KEY);
+        const nowStr = new Date().toLocaleString("ar-EG");
+        const alreadyLoggedNow = logs.some(function (l) {
+          return l && l.name === ADMIN_USERNAME && l.type === "دخول أدمن" && l.loggedAt === nowStr;
+        });
+        if (!alreadyLoggedNow) {
+          logs.unshift({
+            id: "LOG-" + Date.now(),
+            name: ADMIN_USERNAME,
+            phone: "-",
+            type: "دخول أدمن",
+            loggedAt: nowStr
+          });
+          saveLocalArray(LOGIN_LOGS_KEY, logs);
+        }
+      } catch (e) {}
     }
 
     document.getElementById("adminLoginForm").addEventListener("submit", function (e) {
@@ -300,53 +529,113 @@
       showLoginScreen();
     };
 
-    function getLocalOrders() {
-      try {
-        const data = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
-        return Array.isArray(data) ? data : [];
-      } catch (e) {
-        return [];
-      }
-    }
+    async function loadAllAdminData() {
+      const localOrders = getLocalArray(ORDERS_KEY);
+      const localDeleted = getLocalArray(DELETED_ORDERS_KEY);
+      const localUsers = getLocalArray(USERS_KEY);
+      const localLogs = getLocalArray(LOGIN_LOGS_KEY);
 
-    function saveLocalOrders(orders) {
-      try {
-        localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-      } catch (e) {}
-    }
-
-    async function getOrders() {
       try {
         const res = await fetch(NPOINT_URL, { cache: "no-store" });
         if (!res.ok) throw new Error("fetch failed");
         const data = await res.json();
-        const list = Array.isArray(data.orders) ? data.orders : [];
-        saveLocalOrders(list);
-        return list;
+
+        const orders = mergeByKey(Array.isArray(data.orders) ? data.orders : [], localOrders, "id");
+        const deletedOrders = mergeByKey(Array.isArray(data.deletedOrders) ? data.deletedOrders : [], localDeleted, "id");
+        const users = mergeByKey(Array.isArray(data.users) ? data.users : [], localUsers, "phone");
+        const loginLogs = mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], localLogs, "id");
+
+        saveLocalArray(ORDERS_KEY, orders);
+        saveLocalArray(DELETED_ORDERS_KEY, deletedOrders);
+        saveLocalArray(USERS_KEY, users);
+        saveLocalArray(LOGIN_LOGS_KEY, loginLogs);
+
+        adminPayloadCache = { orders, deletedOrders, users, loginLogs };
+        return adminPayloadCache;
       } catch (e) {
-        return getLocalOrders();
+        adminPayloadCache = {
+          orders: localOrders,
+          deletedOrders: localDeleted,
+          users: localUsers,
+          loginLogs: localLogs
+        };
+        return adminPayloadCache;
       }
     }
 
-    async function saveOrders(orders) {
-      saveLocalOrders(orders);
+    async function saveAllAdminData(nextPayload) {
+      const payload = {
+        orders: Array.isArray(nextPayload.orders) ? nextPayload.orders : [],
+        deletedOrders: Array.isArray(nextPayload.deletedOrders) ? nextPayload.deletedOrders : [],
+        users: Array.isArray(nextPayload.users) ? nextPayload.users : [],
+        loginLogs: Array.isArray(nextPayload.loginLogs) ? nextPayload.loginLogs : []
+      };
+      adminPayloadCache = payload;
+
+      saveLocalArray(ORDERS_KEY, payload.orders);
+      saveLocalArray(DELETED_ORDERS_KEY, payload.deletedOrders);
+      saveLocalArray(USERS_KEY, payload.users);
+      saveLocalArray(LOGIN_LOGS_KEY, payload.loginLogs);
+
       try {
         await fetch(NPOINT_URL, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ orders: orders })
+          body: JSON.stringify(payload)
         });
       } catch (e) {}
     }
 
-    function updateStats(orders) {
-      const total = orders.length;
-      const delivered = orders.filter(o => Number(o.stageIndex) === 3).length;
+    function updateStats(payload) {
+      const total = payload.orders.length;
+      const delivered = payload.orders.filter(o => Number(o.stageIndex) === 3).length;
       const active = total - delivered;
 
       document.getElementById("totalOrdersCount").textContent = String(total);
       document.getElementById("activeOrdersCount").textContent = String(active);
       document.getElementById("deliveredOrdersCount").textContent = String(delivered);
+      document.getElementById("deletedOrdersCount").textContent = String(payload.deletedOrders.length);
+      document.getElementById("usersCount").textContent = String(payload.users.length);
+      document.getElementById("loginLogsCount").textContent = String(payload.loginLogs.length);
+    }
+
+    function renderUsersAndLogs(payload) {
+      const usersBody = document.getElementById("usersTableBody");
+      const logsBody = document.getElementById("loginLogsTableBody");
+
+      if (usersBody) {
+        if (!payload.users.length) {
+          usersBody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">لا توجد حسابات منشأة بعد.</td></tr>';
+        } else {
+          usersBody.innerHTML = payload.users.map(function (u) {
+            return (
+              "<tr>" +
+                "<td>" + escapeHtml(u.name || "-") + "</td>" +
+                '<td dir="ltr">' + escapeHtml(u.phone || "-") + "</td>" +
+                "<td>" + escapeHtml(u.address || "-") + "</td>" +
+                "<td>" + escapeHtml(u.createdAt || "غير مسجل") + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+      }
+
+      if (logsBody) {
+        if (!payload.loginLogs.length) {
+          logsBody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">لا توجد عمليات دخول مسجلة بعد.</td></tr>';
+        } else {
+          logsBody.innerHTML = payload.loginLogs.map(function (l) {
+            return (
+              "<tr>" +
+                "<td>" + escapeHtml(l.name || "-") + "</td>" +
+                '<td dir="ltr">' + escapeHtml(l.phone || "-") + "</td>" +
+                "<td>" + escapeHtml(l.type || "تسجيل دخول") + "</td>" +
+                "<td>" + escapeHtml(l.loggedAt || "-") + "</td>" +
+              "</tr>"
+            );
+          }).join("");
+        }
+      }
     }
 
     function dataUrlToBlob(dataUrl) {
@@ -362,9 +651,10 @@
       return new Blob([array], { type: mime });
     }
 
-    window.downloadAttachedFile = async function (index) {
-      const orders = await getOrders();
-      const ord = orders[index];
+    window.downloadAttachedFile = async function (orderId) {
+      const payload = await loadAllAdminData();
+      const ord = payload.orders.find(o => String(o.id) === String(orderId)) ||
+                  payload.deletedOrders.find(o => String(o.id) === String(orderId));
       if (!ord || !ord.fileDataUrl) {
         alert("الملف أكبر من 1.5 ميجا أو غير متاح للتحميل المباشر؛ راجع العميل على الواتساب مع كود الطلب.");
         return;
@@ -384,68 +674,119 @@
 
     async function renderAdminOrders() {
       const listEl = document.getElementById("adminOrdersList");
-      const orders = await getOrders();
-      updateStats(orders);
+      const payload = await loadAllAdminData();
+      updateStats(payload);
+      renderUsersAndLogs(payload);
 
-      if (!orders.length) {
-        listEl.innerHTML = '<div class="empty-box">لا توجد طلبات مسجلة حتى الآن.</div>';
+      let displayOrders = [];
+      if (currentFilter === "deleted") {
+        displayOrders = payload.deletedOrders.map(o => Object.assign({}, o, { _isDeleted: true }));
+      } else if (currentFilter === "delivered") {
+        displayOrders = payload.orders.filter(o => Number(o.stageIndex) === 3);
+      } else if (currentFilter === "active") {
+        displayOrders = payload.orders.filter(o => Number(o.stageIndex) !== 3);
+      } else {
+        displayOrders = payload.orders.slice();
+      }
+
+      if (!displayOrders.length) {
+        listEl.innerHTML = '<div class="empty-box">لا توجد طلبات في هذا القسم حالياً.</div>';
         return;
       }
 
-      listEl.innerHTML = orders.map((ord, index) => {
+      listEl.innerHTML = displayOrders.map((ord) => {
+        const isDeleted = Boolean(ord._isDeleted);
+        const isDelivered = !isDeleted && Number(ord.stageIndex) === 3;
+        const itemClass = isDeleted ? "order-item is-deleted" : (isDelivered ? "order-item is-completed" : "order-item");
+
         const optionsHtml = STAGES.map((label, idx) =>
           `<option value="${idx}" ${Number(ord.stageIndex) === idx ? "selected" : ""}>${label}</option>`
         ).join("");
 
         const downloadBtnHtml = ord.fileDataUrl
-          ? `<button type="button" class="btn btn-download" onclick="downloadAttachedFile(${index})">تنزيل الملف</button>`
+          ? `<button type="button" class="btn btn-download" onclick="downloadAttachedFile('${escapeHtml(ord.id)}')">تنزيل الملف</button>`
           : "";
 
+        const actionButtonsHtml = isDeleted
+          ? `<span style="color:#b91c1c; font-size:12px; font-weight:bold;">محذوف: ${escapeHtml(ord.deletedAt || "")}</span>
+             <button type="button" class="btn btn-restore" onclick="restoreOrder('${escapeHtml(ord.id)}')">استرجاع</button>`
+          : `${downloadBtnHtml}
+             <select onchange="changeOrderStage('${escapeHtml(ord.id)}', this.value)" style="padding: 6px 10px; border-radius: 7px; border: 1px solid #cbd5e1;">
+               ${optionsHtml}
+             </select>
+             <button type="button" class="btn btn-danger" onclick="deleteOrder('${escapeHtml(ord.id)}')">حذف</button>`;
+
         return `
-          <div class="order-item">
+          <div class="${itemClass}">
             <div class="order-top">
               <div>
-                <strong>كود الطلب: ${ord.id || "-"}</strong>
-                <span style="color: #64748b; font-size: 13px; margin-right: 8px;">${ord.createdAt || ""}</span>
+                <strong>كود الطلب: ${escapeHtml(ord.id || "-")}</strong>
+                <span style="color: #64748b; font-size: 13px; margin-right: 8px;">${escapeHtml(ord.createdAt || "")}</span>
               </div>
               <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-                ${downloadBtnHtml}
-                <select onchange="changeOrderStage(${index}, this.value)" style="padding: 6px 10px; border-radius: 7px; border: 1px solid #cbd5e1;">
-                  ${optionsHtml}
-                </select>
-                <button type="button" class="btn btn-danger" onclick="deleteOrder(${index})">حذف</button>
+                ${actionButtonsHtml}
               </div>
             </div>
             <div class="order-grid">
-              <div><strong>الاسم:</strong> ${ord.customerName || "-"}</div>
-              <div><strong>التليفون:</strong> <span dir="ltr">${ord.phone || "-"}</span></div>
-              <div><strong>الخدمة:</strong> ${ord.service || "-"}</div>
-              <div><strong>الكمية:</strong> ${ord.qty || 1}</div>
-              <div><strong>العنوان:</strong> ${ord.address || "-"}</div>
-              <div><strong>الملف:</strong> ${ord.fileName || "لا يوجد"}</div>
+              <div><strong>الاسم:</strong> ${escapeHtml(ord.customerName || ord.name || "-")}</div>
+              <div><strong>التليفون:</strong> <span dir="ltr">${escapeHtml(ord.phone || "-")}</span></div>
+              <div><strong>الخدمة:</strong> ${escapeHtml(ord.service || "-")}</div>
+              <div><strong>الكمية:</strong> ${escapeHtml(ord.qty || 1)}</div>
+              <div><strong>العنوان:</strong> ${escapeHtml(ord.address || "-")}</div>
+              <div><strong>الملف:</strong> ${escapeHtml(ord.fileName || "لا يوجد")}</div>
             </div>
             <div style="margin-top: 8px; font-size: 14px; color: #334155;">
-              <strong>الملاحظات:</strong> ${ord.notes || "لا توجد"}
+              <strong>الملاحظات:</strong> ${escapeHtml(ord.notes || "لا توجد")}
             </div>
           </div>
         `;
       }).join("");
     }
 
-    window.changeOrderStage = async function (index, newStage) {
-      const orders = await getOrders();
-      if (!orders[index]) return;
-      orders[index].stageIndex = Number(newStage);
-      await saveOrders(orders);
+    window.changeOrderStage = async function (orderId, newStage) {
+      const payload = await loadAllAdminData();
+      payload.orders = payload.orders.map(function (o) {
+        if (String(o.id) === String(orderId)) {
+          return Object.assign({}, o, { stageIndex: Number(newStage) });
+        }
+        return o;
+      });
+      await saveAllAdminData(payload);
       await renderAdminOrders();
     };
 
-    window.deleteOrder = async function (index) {
-      const orders = await getOrders();
-      orders.splice(index, 1);
-      await saveOrders(orders);
+    window.deleteOrder = async function (orderId) {
+      const payload = await loadAllAdminData();
+      const target = payload.orders.find(o => String(o.id) === String(orderId));
+      if (!target) return;
+      payload.orders = payload.orders.filter(o => String(o.id) !== String(orderId));
+      payload.deletedOrders.unshift(Object.assign({}, target, {
+        deletedAt: new Date().toLocaleString("ar-EG")
+      }));
+      await saveAllAdminData(payload);
       await renderAdminOrders();
     };
+
+    window.restoreOrder = async function (orderId) {
+      const payload = await loadAllAdminData();
+      const target = payload.deletedOrders.find(o => String(o.id) === String(orderId));
+      if (!target) return;
+      payload.deletedOrders = payload.deletedOrders.filter(o => String(o.id) !== String(orderId));
+      const cleanCopy = Object.assign({}, target);
+      delete cleanCopy.deletedAt;
+      payload.orders.unshift(cleanCopy);
+      await saveAllAdminData(payload);
+      await renderAdminOrders();
+    };
+
+    document.querySelectorAll("#orderFilterTabs .filter-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        document.querySelectorAll("#orderFilterTabs .filter-btn").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.getAttribute("data-filter") || "all";
+        renderAdminOrders();
+      });
+    });
 
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
       showDashboard();
