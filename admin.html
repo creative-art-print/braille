@@ -216,6 +216,7 @@
       display: flex;
       gap: 8px;
       flex-wrap: wrap;
+      align-items: center;
     }
     .filter-btn {
       padding: 7px 12px;
@@ -232,6 +233,15 @@
       background: #1d4ed8;
       color: #fff;
       border-color: #1d4ed8;
+    }
+    .date-picker-input {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #0f172a;
+      font-size: 12.5px;
+      font-family: inherit;
     }
     .orders-list {
       display: grid;
@@ -364,7 +374,7 @@
         <div class="stat-num" id="usersCount" style="color: #4f46e5;">0</div>
       </div>
       <div class="stat-card" data-target="section:loginLogsSection" role="button" tabindex="0" style="border-right-color: #0f766e;">
-        <div>مرات تسجيل الدخول</div>
+        <div>دخول اليوم</div>
         <div class="stat-num" id="loginLogsCount" style="color: #0f766e;">0</div>
       </div>
     </div>
@@ -372,6 +382,11 @@
     <div class="panel-box" id="loginLogsSection">
       <div class="panel-head">
         <h3>سجل الحسابات التي دخلت بالفعل</h3>
+        <div class="filter-tabs" id="loginScopeTabs">
+          <button type="button" class="filter-btn active" data-scope="today">اليوم فقط (تلقائي)</button>
+          <button type="button" class="filter-btn" data-scope="all">كل الأيام</button>
+          <input type="date" id="loginDateFilter" class="date-picker-input" title="اختر يوماً محدداً" />
+        </div>
       </div>
       <div class="table-wrap">
         <table>
@@ -439,12 +454,42 @@
     ];
 
     let currentFilter = "all";
+    let loginLogScope = "today"; // "today" | "all" | "custom"
+    let selectedCustomDateKey = "";
+    let activeDateKey = getCairoDateKey(new Date());
     let adminPayloadCache = {
       orders: [],
       deletedOrders: [],
       users: [],
       loginLogs: []
     };
+
+    function getCairoDateKey(dateObj) {
+      const d = dateObj || new Date();
+      const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).formatToParts(d);
+      const y = parts.find(p => p.type === "year")?.value || "1970";
+      const m = parts.find(p => p.type === "month")?.value || "01";
+      const day = parts.find(p => p.type === "day")?.value || "01";
+      return y + "-" + m + "-" + day;
+    }
+
+    function extractLogDateKey(logItem) {
+      if (logItem && logItem.loggedAtDateKey) {
+        return String(logItem.loggedAtDateKey);
+      }
+      if (logItem && logItem.id) {
+        const matchTs = String(logItem.id).match(/LOG-(\d{10,})/);
+        if (matchTs) {
+          return getCairoDateKey(new Date(Number(matchTs[1])));
+        }
+      }
+      return "";
+    }
 
     function escapeHtml(val) {
       return String(val || "")
@@ -497,12 +542,14 @@
 
     function appendAdminLoginEntry(logsList) {
       const list = Array.isArray(logsList) ? logsList.slice() : [];
+      const now = new Date();
       list.unshift({
         id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
         name: ADMIN_USERNAME,
         phone: "-",
         type: "دخول أدمن",
-        loggedAt: new Date().toLocaleString("ar-EG")
+        loggedAt: now.toLocaleString("ar-EG"),
+        loggedAtDateKey: getCairoDateKey(now)
       });
       return list;
     }
@@ -592,13 +639,15 @@
       const total = payload.orders.length;
       const delivered = payload.orders.filter(o => Number(o.stageIndex) === 3).length;
       const active = total - delivered;
+      const todayKey = getCairoDateKey(new Date());
+      const todayLogsCount = payload.loginLogs.filter(l => extractLogDateKey(l) === todayKey).length;
 
       document.getElementById("totalOrdersCount").textContent = String(total);
       document.getElementById("activeOrdersCount").textContent = String(active);
       document.getElementById("deliveredOrdersCount").textContent = String(delivered);
       document.getElementById("deletedOrdersCount").textContent = String(payload.deletedOrders.length);
       document.getElementById("usersCount").textContent = String(payload.users.length);
-      document.getElementById("loginLogsCount").textContent = String(payload.loginLogs.length);
+      document.getElementById("loginLogsCount").textContent = String(todayLogsCount);
     }
 
     function renderUsersAndLogs(payload) {
@@ -623,10 +672,27 @@
       }
 
       if (logsBody) {
-        if (!payload.loginLogs.length) {
-          logsBody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">لا توجد عمليات دخول مسجلة بعد.</td></tr>';
+        const todayKey = getCairoDateKey(new Date());
+        let visibleLogs = payload.loginLogs;
+        let emptyText = "لا توجد عمليات دخول مسجلة لليوم حتى الآن.";
+
+        if (loginLogScope === "today") {
+          visibleLogs = payload.loginLogs.filter(function (l) {
+            return extractLogDateKey(l) === todayKey;
+          });
+        } else if (loginLogScope === "custom" && selectedCustomDateKey) {
+          visibleLogs = payload.loginLogs.filter(function (l) {
+            return extractLogDateKey(l) === selectedCustomDateKey;
+          });
+          emptyText = "لا توجد عمليات دخول مسجلة في التاريخ المختار (" + selectedCustomDateKey + ").";
         } else {
-          logsBody.innerHTML = payload.loginLogs.map(function (l) {
+          emptyText = "لا توجد عمليات دخول مسجلة بعد.";
+        }
+
+        if (!visibleLogs.length) {
+          logsBody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">' + escapeHtml(emptyText) + "</td></tr>";
+        } else {
+          logsBody.innerHTML = visibleLogs.map(function (l) {
             return (
               "<tr>" +
                 "<td>" + escapeHtml(l.name || "-") + "</td>" +
@@ -799,6 +865,43 @@
       });
     });
 
+    document.querySelectorAll("#loginScopeTabs .filter-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const nextScope = btn.getAttribute("data-scope") || "today";
+        loginLogScope = nextScope;
+        if (nextScope === "all" || nextScope === "today") {
+          selectedCustomDateKey = "";
+          const dateInput = document.getElementById("loginDateFilter");
+          if (dateInput) dateInput.value = "";
+        }
+        document.querySelectorAll("#loginScopeTabs .filter-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-scope") === loginLogScope);
+        });
+        renderUsersAndLogs(adminPayloadCache);
+      });
+    });
+
+    const loginDateFilterEl = document.getElementById("loginDateFilter");
+    if (loginDateFilterEl) {
+      loginDateFilterEl.addEventListener("change", function () {
+        const val = String(loginDateFilterEl.value || "").trim();
+        if (val) {
+          selectedCustomDateKey = val;
+          loginLogScope = "custom";
+          document.querySelectorAll("#loginScopeTabs .filter-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+        } else {
+          selectedCustomDateKey = "";
+          loginLogScope = "today";
+          document.querySelectorAll("#loginScopeTabs .filter-btn").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-scope") === "today");
+          });
+        }
+        renderUsersAndLogs(adminPayloadCache);
+      });
+    }
+
     document.querySelectorAll("#adminStatsBar .stat-card").forEach(function (card) {
       function handleCardOpen() {
         const target = card.getAttribute("data-target") || "";
@@ -820,6 +923,16 @@
         }
       });
     });
+
+    setInterval(function () {
+      const currentDayKey = getCairoDateKey(new Date());
+      if (currentDayKey !== activeDateKey) {
+        activeDateKey = currentDayKey;
+        if (document.getElementById("adminDashboard")?.classList.contains("active")) {
+          renderAdminOrders();
+        }
+      }
+    }, 60000);
 
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
       showDashboard();
