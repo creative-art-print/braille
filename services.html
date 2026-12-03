@@ -6,6 +6,17 @@
   <title>خدماتنا في طباعة برايل | Creative Art</title>
   <link rel="stylesheet" href="style.css" />
   <style>
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     .brand-mark {
       display: inline-flex;
       align-items: center;
@@ -31,15 +42,43 @@
       font-size: 20px;
       line-height: 1.4;
       color: #ffffff;
+      transition: transform 0.2s ease;
+    }
+    .navbar nav ul li:hover {
+      transform: translateY(-2px);
+    }
+    .navbar nav ul li a {
+      transition: color 0.2s ease;
+    }
+    .navbar nav ul li a:hover {
+      color: #93c5fd;
     }
     .navbar nav ul li::marker {
       color: #60a5fa;
       font-size: 24px;
     }
+
     .services,
     footer {
       padding-right: clamp(28px, 5vw, 72px);
       padding-left: 20px;
+      animation: fadeSlideUp 0.75s ease-out both;
+    }
+    .services .card {
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+    }
+    .services .card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .services,
+      footer,
+      .services .card {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>

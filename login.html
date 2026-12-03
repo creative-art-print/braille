@@ -5,6 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>تسجيل الدخول / إنشاء حساب - Creative Art</title>
   <style>
+    @keyframes fadeSlideUp {
+      from {
+        opacity: 0;
+        transform: translateY(16px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
     body {
       margin: 0;
       background: #f4f6f9;
@@ -14,6 +25,7 @@
       max-width: 480px;
       margin: 40px auto;
       padding: 16px;
+      animation: fadeSlideUp 0.65s ease-out both;
     }
     .auth-card {
       background: #ffffff;
@@ -52,6 +64,7 @@
       font-weight: bold;
       cursor: pointer;
       font-family: inherit;
+      transition: all 0.2s ease;
     }
     .tab-btn.active {
       background: #1d4ed8;
@@ -107,6 +120,10 @@
       cursor: pointer;
       font-family: inherit;
       margin-top: 10px;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+    .btn-submit:hover:not(:disabled) {
+      transform: translateY(-1px);
     }
     .btn-submit:disabled {
       background: #94a3b8;
@@ -127,6 +144,15 @@
       font-size: 13px;
       margin-top: 10px;
       display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .auth-page,
+      .tab-btn,
+      .btn-submit {
+        animation: none !important;
+        transition: none !important;
+      }
     }
   </style>
 </head>
