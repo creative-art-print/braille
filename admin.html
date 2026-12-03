@@ -450,6 +450,7 @@
     const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
     const USERS_KEY = "creativeArtUsers";
     const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
+    const END_OF_DAY_SYNC_KEY = "creativeArtLastEndOfDaySync";
 
     const STAGES = [
       "1. تم استلام الطلب",
@@ -461,7 +462,6 @@
     let currentFilter = "all";
     let loginLogScope = "today"; // "today" | "all" | "custom"
     let selectedCustomDateKey = "";
-    let activeDateKey = getCairoDateKey(new Date());
     let adminPayloadCache = {
       orders: [],
       deletedOrders: [],
@@ -488,6 +488,19 @@
       const m = parts.find(p => p.type === "month")?.value || "01";
       const day = parts.find(p => p.type === "day")?.value || "01";
       return y + "-" + m + "-" + day;
+    }
+
+    function getCairoHourMinute(dateObj) {
+      const d = dateObj || new Date();
+      const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Africa/Cairo",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false
+      }).formatToParts(d);
+      const h = Number(parts.find(p => p.type === "hour")?.value || "0");
+      const min = Number(parts.find(p => p.type === "minute")?.value || "0");
+      return { hour: h, minute: min };
     }
 
     function extractLogDateKey(logItem) {
@@ -645,6 +658,25 @@
           body: JSON.stringify(payload)
         });
       } catch (e) {}
+    }
+
+    async function runEndOfDaySync() {
+      const now = new Date();
+      const todayKey = getCairoDateKey(now);
+      const { hour, minute } = getCairoHourMinute(now);
+
+      if (hour === 23 && minute >= 59) {
+        try {
+          if (localStorage.getItem(END_OF_DAY_SYNC_KEY) === todayKey) return;
+          const payload = await loadAllAdminData();
+          await saveAllAdminData(payload);
+          localStorage.setItem(END_OF_DAY_SYNC_KEY, todayKey);
+          if (document.getElementById("adminDashboard")?.classList.contains("active")) {
+            renderUsersAndLogs(payload);
+            updateStats(payload);
+          }
+        } catch (e) {}
+      }
     }
 
     function updateStats(payload) {
@@ -941,14 +973,9 @@
     });
 
     setInterval(function () {
-      const currentDayKey = getCairoDateKey(new Date());
-      if (currentDayKey !== activeDateKey) {
-        activeDateKey = currentDayKey;
-        if (document.getElementById("adminDashboard")?.classList.contains("active")) {
-          renderAdminOrders();
-        }
-      }
+      runEndOfDaySync();
     }, 60000);
+    runEndOfDaySync();
 
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
       showDashboard();
