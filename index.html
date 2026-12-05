@@ -126,5 +126,86 @@
   </section>
 
   <script src="script.js"></script>
+<script>
+    (function () {
+      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      const VISIT_FLAG = "creativeArtVisitLogged_" + (location.pathname || "/");
+      if (sessionStorage.getItem(VISIT_FLAG)) return;
+
+      function getCairoDateKey() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Cairo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date());
+        const y = parts.find(p => p.type === "year")?.value || "1970";
+        const m = parts.find(p => p.type === "month")?.value || "01";
+        const d = parts.find(p => p.type === "day")?.value || "01";
+        return y + "-" + m + "-" + d;
+      }
+
+      async function fetchGeoWithTimeout() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const res = await fetch("https://ipwho.is/", {
+            cache: "no-store",
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.success) {
+              return {
+                country: data.country || "غير محدد",
+                city: data.city || data.region || "غير محدد"
+              };
+            }
+          }
+        } catch (e) {
+          clearTimeout(timer);
+        }
+        return { country: "غير محدد", city: "غير محدد" };
+      }
+
+      async function logSilentVisit() {
+        try {
+          const geo = await fetchGeoWithTimeout();
+          const res = await fetch(NPOINT_URL, { cache: "no-store" });
+          if (!res.ok) return;
+          const payload = await res.json();
+
+          const now = new Date();
+          const ts = now.getTime();
+          const visitEntry = {
+            id: "VIS-" + ts + "-" + Math.floor(Math.random() * 1000),
+            timestamp: ts,
+            country: geo.country,
+            city: geo.city,
+            page: document.title || location.pathname || "الموقع",
+            visitedAt: now.toLocaleString("ar-EG"),
+            visitedAtDateKey: getCairoDateKey()
+          };
+
+          const existingVisitors = Array.isArray(payload.visitorLogs) ? payload.visitorLogs : [];
+          existingVisitors.unshift(visitEntry);
+          payload.visitorLogs = existingVisitors.slice(0, 500);
+
+          const saveRes = await fetch(NPOINT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (saveRes.ok) {
+            sessionStorage.setItem(VISIT_FLAG, "1");
+          }
+        } catch (e) {}
+      }
+
+      logSilentVisit();
+    })();
+  </script>
 </body>
 </html>

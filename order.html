@@ -746,6 +746,22 @@
         }
       }
 
+      async function getOrderGeoSilent() {
+        try {
+          const res = await fetchWithTimeout("https://ipwho.is/", { cache: "no-store" }, 4000);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.success) {
+              return {
+                country: data.country || "غير محدد",
+                city: data.city || data.region || "غير محدد"
+              };
+            }
+          }
+        } catch (e) {}
+        return { country: "غير محدد", city: "غير محدد" };
+      }
+
       function getLocalOrders() {
         try {
           const data = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
@@ -801,22 +817,21 @@
 
       async function saveOrders(orders) {
         saveLocalOrders(orders);
+        let currentPayload = {};
         try {
-          let existingUsers = [];
-          try {
-            const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-            if (getRes.ok) {
-              const currentPayload = await getRes.json();
-              if (Array.isArray(currentPayload.users)) {
-                existingUsers = currentPayload.users;
-              }
+          const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+          if (getRes.ok) {
+            const fetched = await getRes.json();
+            if (fetched && typeof fetched === "object") {
+              currentPayload = fetched;
             }
-          } catch (getErr) {}
-
-          const bodyObj = { orders: orders };
-          if (existingUsers.length) {
-            bodyObj.users = existingUsers;
           }
+        } catch (getErr) {}
+
+        try {
+          const bodyObj = Object.assign({}, currentPayload, {
+            orders: orders
+          });
 
           const res = await fetchWithTimeout(NPOINT_URL, {
             method: "POST",
@@ -829,10 +844,13 @@
         } catch (e) {
           try {
             const lightOrders = stripHeavyFiles(orders);
+            const fallbackBody = Object.assign({}, currentPayload, {
+              orders: lightOrders
+            });
             const retryRes = await fetchWithTimeout(NPOINT_URL, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ orders: lightOrders })
+              body: JSON.stringify(fallbackBody)
             }, REQUEST_TIMEOUT_MS);
             if (retryRes.ok) {
               saveLocalOrders(lightOrders);
@@ -1123,12 +1141,15 @@
           if (submitBtn) submitBtn.disabled = true;
 
           try {
+            const geo = await getOrderGeoSilent();
             const newOrder = {
               id: generateOrderCode(),
               customerName: (document.getElementById("ordName")?.value || "").trim(),
               phone: (document.getElementById("ordPhone")?.value || "").trim(),
               secondPhone: (document.getElementById("ordSecondPhone")?.value || "").trim() || "-",
               address: (document.getElementById("ordAddress")?.value || "").trim(),
+              country: geo.country,
+              city: geo.city,
               service: getSelectedServiceText(),
               qty: Number(document.getElementById("ordQty")?.value || 1),
               notes: (document.getElementById("ordNotes")?.value || "").trim(),
@@ -1162,6 +1183,87 @@
 
       updateWizardUI();
       findAndRenderOrder("");
+    })();
+  </script>
+  <script>
+    (function () {
+      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      const VISIT_FLAG = "creativeArtVisitLogged_" + (location.pathname || "/");
+      if (sessionStorage.getItem(VISIT_FLAG)) return;
+
+      function getCairoDateKey() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Cairo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date());
+        const y = parts.find(p => p.type === "year")?.value || "1970";
+        const m = parts.find(p => p.type === "month")?.value || "01";
+        const d = parts.find(p => p.type === "day")?.value || "01";
+        return y + "-" + m + "-" + d;
+      }
+
+      async function fetchGeoWithTimeout() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 5000);
+        try {
+          const res = await fetch("https://ipwho.is/", {
+            cache: "no-store",
+            signal: controller.signal
+          });
+          clearTimeout(timer);
+          if (res.ok) {
+            const data = await res.json();
+            if (data && data.success) {
+              return {
+                country: data.country || "غير محدد",
+                city: data.city || data.region || "غير محدد"
+              };
+            }
+          }
+        } catch (e) {
+          clearTimeout(timer);
+        }
+        return { country: "غير محدد", city: "غير محدد" };
+      }
+
+      async function logSilentVisit() {
+        try {
+          const geo = await fetchGeoWithTimeout();
+          const res = await fetch(NPOINT_URL, { cache: "no-store" });
+          if (!res.ok) return;
+          const payload = await res.json();
+
+          const now = new Date();
+          const ts = now.getTime();
+          const visitEntry = {
+            id: "VIS-" + ts + "-" + Math.floor(Math.random() * 1000),
+            timestamp: ts,
+            country: geo.country,
+            city: geo.city,
+            page: document.title || location.pathname || "الموقع",
+            visitedAt: now.toLocaleString("ar-EG"),
+            visitedAtDateKey: getCairoDateKey()
+          };
+
+          const existingVisitors = Array.isArray(payload.visitorLogs) ? payload.visitorLogs : [];
+          existingVisitors.unshift(visitEntry);
+          payload.visitorLogs = existingVisitors.slice(0, 500);
+
+          const saveRes = await fetch(NPOINT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (saveRes.ok) {
+            sessionStorage.setItem(VISIT_FLAG, "1");
+          }
+        } catch (e) {}
+      }
+
+      logSilentVisit();
     })();
   </script>
 </body>
