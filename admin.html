@@ -312,6 +312,16 @@
       font-size: 12px;
       font-weight: bold;
     }
+    .device-badge {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .login-screen,
@@ -352,7 +362,7 @@
         <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
         <div>
           <h2 style="margin: 0 0 4px 0;">لوحة تحكم الأدمن - Creative Art</h2>
-          <small style="color: #64748b;">متابعة الطلبات والزوار (الدولة والمدينة) والحسابات وسجل الدخول</small>
+          <small style="color: #64748b;">متابعة الطلبات والزوار (الدولة والمدينة والجهاز) والحسابات وسجل الدخول</small>
         </div>
       </div>
       <div class="header-actions">
@@ -399,7 +409,7 @@
 
     <div class="panel-box" id="visitorsSection">
       <div class="panel-head">
-        <h3>زوار الموقع (الدولة والمدينة)</h3>
+        <h3>زوار الموقع (الدولة والمدينة والجهاز)</h3>
         <div class="filter-tabs" id="visitorScopeTabs">
           <button type="button" class="filter-btn active" data-scope="today">اليوم فقط (تلقائي)</button>
           <button type="button" class="filter-btn" data-scope="all">كل الأيام</button>
@@ -412,6 +422,7 @@
             <tr>
               <th>الدولة</th>
               <th>المدينة / المحافظة</th>
+              <th>الجهاز / الفون</th>
               <th>الصفحة</th>
               <th>وقت الزيارة</th>
             </tr>
@@ -834,7 +845,7 @@
       }
 
       if (!visibleVisitors.length) {
-        visitorsBody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">' + escapeHtml(emptyText) + "</td></tr>";
+        visitorsBody.innerHTML = '<tr><td colspan="5" style="color:#64748b;">' + escapeHtml(emptyText) + "</td></tr>";
         return;
       }
 
@@ -843,6 +854,7 @@
           "<tr>" +
             "<td><strong>" + escapeHtml(v.country || "غير محدد") + "</strong></td>" +
             '<td><span class="loc-badge">' + escapeHtml(v.city || "غير محدد") + "</span></td>" +
+            '<td><span class="device-badge">' + escapeHtml(v.device || "غير محدد") + "</span></td>" +
             "<td>" + escapeHtml(v.page || "الموقع") + "</td>" +
             "<td>" + escapeHtml(v.visitedAt || v.loggedAt || "-") + "</td>" +
           "</tr>"
