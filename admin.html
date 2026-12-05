@@ -599,7 +599,7 @@
 
     async function fetchSilentLocation() {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 3500);
+      const timer = setTimeout(() => controller.abort(), 5000);
       try {
         const res = await fetch("https://ipwho.is/", {
           cache: "no-store",
