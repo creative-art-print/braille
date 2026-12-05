@@ -302,6 +302,16 @@
       color: #0f172a;
       font-weight: bold;
     }
+    .loc-badge {
+      display: inline-block;
+      background: #ecfeff;
+      color: #0e7490;
+      border: 1px solid #a5f3fc;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+    }
 
     @media (prefers-reduced-motion: reduce) {
       .login-screen,
@@ -319,7 +329,7 @@
     <form class="login-card" id="adminLoginForm">
       <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
       <h2>دخول الأدمن - Creative Art</h2>
-      <p>سجل بيانات الدخول لفتح لوحة متابعة الطلبات</p>
+      <p>سجل بيانات الدخول لفتح لوحة متابعة الطلبات والزوار</p>
 
       <div class="form-group">
         <label for="adminUser">اسم المستخدم</label>
@@ -342,7 +352,7 @@
         <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
         <div>
           <h2 style="margin: 0 0 4px 0;">لوحة تحكم الأدمن - Creative Art</h2>
-          <small style="color: #64748b;">متابعة الطلبات والحسابات وسجل الدخول والمحذوفات</small>
+          <small style="color: #64748b;">متابعة الطلبات والزوار (الدولة والمدينة) والحسابات وسجل الدخول</small>
         </div>
       </div>
       <div class="header-actions">
@@ -373,6 +383,10 @@
         <div>أوردرات محذوفة</div>
         <div class="stat-num" id="deletedOrdersCount" style="color: #dc2626;">0</div>
       </div>
+      <div class="stat-card" data-target="section:visitorsSection" role="button" tabindex="0" style="border-right-color: #0891b2;">
+        <div>زوار اليوم</div>
+        <div class="stat-num" id="visitorsCount" style="color: #0891b2;">0</div>
+      </div>
       <div class="stat-card" data-target="section:usersSection" role="button" tabindex="0" style="border-right-color: #4f46e5;">
         <div>الحسابات المنشأة</div>
         <div class="stat-num" id="usersCount" style="color: #4f46e5;">0</div>
@@ -380,6 +394,30 @@
       <div class="stat-card" data-target="section:loginLogsSection" role="button" tabindex="0" style="border-right-color: #0f766e;">
         <div>دخول اليوم</div>
         <div class="stat-num" id="loginLogsCount" style="color: #0f766e;">0</div>
+      </div>
+    </div>
+
+    <div class="panel-box" id="visitorsSection">
+      <div class="panel-head">
+        <h3>زوار الموقع (الدولة والمدينة)</h3>
+        <div class="filter-tabs" id="visitorScopeTabs">
+          <button type="button" class="filter-btn active" data-scope="today">اليوم فقط (تلقائي)</button>
+          <button type="button" class="filter-btn" data-scope="all">كل الأيام</button>
+          <input type="date" id="visitorDateFilter" class="date-picker-input" title="اختر يوماً محدداً" />
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>الدولة</th>
+              <th>المدينة / المحافظة</th>
+              <th>الصفحة</th>
+              <th>وقت الزيارة</th>
+            </tr>
+          </thead>
+          <tbody id="visitorsTableBody"></tbody>
+        </table>
       </div>
     </div>
 
@@ -399,6 +437,7 @@
               <th>الحساب</th>
               <th>رقم التليفون</th>
               <th>النوع</th>
+              <th>الموقع (دولة / مدينة)</th>
               <th>وقت الدخول</th>
             </tr>
           </thead>
@@ -450,6 +489,7 @@
     const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
     const USERS_KEY = "creativeArtUsers";
     const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
+    const VISITOR_LOGS_KEY = "creativeArtVisitorLogs";
     const END_OF_DAY_SYNC_KEY = "creativeArtLastEndOfDaySync";
 
     const STAGES = [
@@ -460,13 +500,17 @@
     ];
 
     let currentFilter = "all";
-    let loginLogScope = "today"; // "today" | "all" | "custom"
+    let loginLogScope = "today";
     let selectedCustomDateKey = "";
+    let visitorLogScope = "today";
+    let selectedVisitorDateKey = "";
+
     let adminPayloadCache = {
       orders: [],
       deletedOrders: [],
       users: [],
-      loginLogs: []
+      loginLogs: [],
+      visitorLogs: []
     };
 
     function isReceivedOrder(orderObj) {
@@ -508,7 +552,7 @@
         return logItem.timestamp;
       }
       if (logItem && logItem.id) {
-        const matchTs = String(logItem.id).match(/LOG-(\d{10,})/);
+        const matchTs = String(logItem.id).match(/(?:LOG|VIS)-(\d{10,})/);
         if (matchTs) {
           return Number(matchTs[1]);
         }
@@ -517,8 +561,8 @@
     }
 
     function extractLogDateKey(logItem) {
-      if (logItem && logItem.loggedAtDateKey) {
-        return String(logItem.loggedAtDateKey);
+      if (logItem && (logItem.loggedAtDateKey || logItem.visitedAtDateKey)) {
+        return String(logItem.loggedAtDateKey || logItem.visitedAtDateKey);
       }
       const ts = extractLogTimestamp(logItem);
       if (ts > 0) {
@@ -539,6 +583,41 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function formatLocationText(item) {
+      if (!item) return "غير محدد";
+      const country = String(item.country || "").trim();
+      const city = String(item.city || "").trim();
+      if (country && city && country !== "غير محدد" && city !== "غير محدد") {
+        return country + " - " + city;
+      }
+      if (country && country !== "غير محدد") return country;
+      if (city && city !== "غير محدد") return city;
+      return "غير محدد";
+    }
+
+    async function fetchSilentLocation() {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3500);
+      try {
+        const res = await fetch("https://ipwho.is/", {
+          cache: "no-store",
+          signal: controller.signal
+        });
+        clearTimeout(timer);
+        if (!res.ok) throw new Error("ipwho failed");
+        const data = await res.json();
+        if (data && data.success) {
+          return {
+            country: data.country || "غير محدد",
+            city: data.city || data.region || "غير محدد"
+          };
+        }
+      } catch (e) {
+        clearTimeout(timer);
+      }
+      return { country: "غير محدد", city: "غير محدد" };
     }
 
     function showDashboard() {
@@ -582,7 +661,7 @@
       return Array.from(map.values());
     }
 
-    function appendAdminLoginEntry(logsList) {
+    function appendAdminLoginEntry(logsList, locObj) {
       const list = Array.isArray(logsList) ? logsList.slice() : [];
       const now = new Date();
       const ts = now.getTime();
@@ -592,6 +671,8 @@
         name: ADMIN_USERNAME,
         phone: "-",
         type: "دخول أدمن",
+        country: (locObj && locObj.country) || "غير محدد",
+        city: (locObj && locObj.city) || "غير محدد",
         loggedAt: now.toLocaleString("ar-EG"),
         loggedAtDateKey: getCairoDateKey(now)
       });
@@ -607,8 +688,11 @@
       if (userVal === ADMIN_USERNAME && passVal === ADMIN_PASSWORD) {
         errEl.style.display = "none";
         sessionStorage.setItem(SESSION_KEY, "1");
-        const current = await loadAllAdminData();
-        current.loginLogs = appendAdminLoginEntry(current.loginLogs);
+        const [current, loc] = await Promise.all([
+          loadAllAdminData(),
+          fetchSilentLocation()
+        ]);
+        current.loginLogs = appendAdminLoginEntry(current.loginLogs, loc);
         await saveAllAdminData(current);
         showDashboard();
       } else {
@@ -627,6 +711,7 @@
       const localDeleted = getLocalArray(DELETED_ORDERS_KEY);
       const localUsers = getLocalArray(USERS_KEY);
       const localLogs = getLocalArray(LOGIN_LOGS_KEY);
+      const localVisitors = getLocalArray(VISITOR_LOGS_KEY);
 
       try {
         const res = await fetch(NPOINT_URL, { cache: "no-store" });
@@ -639,20 +724,25 @@
         const loginLogs = sortLogsDescending(
           mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], localLogs, "id")
         );
+        const visitorLogs = sortLogsDescending(
+          mergeByKey(Array.isArray(data.visitorLogs) ? data.visitorLogs : [], localVisitors, "id")
+        );
 
         saveLocalArray(ORDERS_KEY, orders);
         saveLocalArray(DELETED_ORDERS_KEY, deletedOrders);
         saveLocalArray(USERS_KEY, users);
         saveLocalArray(LOGIN_LOGS_KEY, loginLogs);
+        saveLocalArray(VISITOR_LOGS_KEY, visitorLogs);
 
-        adminPayloadCache = { orders, deletedOrders, users, loginLogs };
+        adminPayloadCache = { orders, deletedOrders, users, loginLogs, visitorLogs };
         return adminPayloadCache;
       } catch (e) {
         adminPayloadCache = {
           orders: localOrders,
           deletedOrders: localDeleted,
           users: localUsers,
-          loginLogs: sortLogsDescending(localLogs)
+          loginLogs: sortLogsDescending(localLogs),
+          visitorLogs: sortLogsDescending(localVisitors)
         };
         return adminPayloadCache;
       }
@@ -663,7 +753,8 @@
         orders: Array.isArray(nextPayload.orders) ? nextPayload.orders : [],
         deletedOrders: Array.isArray(nextPayload.deletedOrders) ? nextPayload.deletedOrders : [],
         users: Array.isArray(nextPayload.users) ? nextPayload.users : [],
-        loginLogs: sortLogsDescending(Array.isArray(nextPayload.loginLogs) ? nextPayload.loginLogs : [])
+        loginLogs: sortLogsDescending(Array.isArray(nextPayload.loginLogs) ? nextPayload.loginLogs : []),
+        visitorLogs: sortLogsDescending(Array.isArray(nextPayload.visitorLogs) ? nextPayload.visitorLogs : [])
       };
       adminPayloadCache = payload;
 
@@ -671,6 +762,7 @@
       saveLocalArray(DELETED_ORDERS_KEY, payload.deletedOrders);
       saveLocalArray(USERS_KEY, payload.users);
       saveLocalArray(LOGIN_LOGS_KEY, payload.loginLogs);
+      saveLocalArray(VISITOR_LOGS_KEY, payload.visitorLogs);
 
       try {
         await fetch(NPOINT_URL, {
@@ -707,17 +799,60 @@
       const active = total - delivered;
       const todayKey = getCairoDateKey(new Date());
       const todayLogsCount = payload.loginLogs.filter(l => extractLogDateKey(l) === todayKey).length;
+      const todayVisitorsCount = payload.visitorLogs.filter(v => extractLogDateKey(v) === todayKey).length;
 
       document.getElementById("totalOrdersCount").textContent = String(total);
       document.getElementById("newOrdersCount").textContent = String(newOrders);
       document.getElementById("activeOrdersCount").textContent = String(active);
       document.getElementById("deliveredOrdersCount").textContent = String(delivered);
       document.getElementById("deletedOrdersCount").textContent = String(payload.deletedOrders.length);
+      document.getElementById("visitorsCount").textContent = String(todayVisitorsCount);
       document.getElementById("usersCount").textContent = String(payload.users.length);
       document.getElementById("loginLogsCount").textContent = String(todayLogsCount);
     }
 
+    function renderVisitorsTable(payload) {
+      const visitorsBody = document.getElementById("visitorsTableBody");
+      if (!visitorsBody) return;
+
+      const sortedVisitors = sortLogsDescending(payload.visitorLogs);
+      const todayKey = getCairoDateKey(new Date());
+      let visibleVisitors = sortedVisitors;
+      let emptyText = "لا توجد زيارات مسجلة لليوم حتى الآن.";
+
+      if (visitorLogScope === "today") {
+        visibleVisitors = sortedVisitors.filter(function (v) {
+          return extractLogDateKey(v) === todayKey;
+        });
+      } else if (visitorLogScope === "custom" && selectedVisitorDateKey) {
+        visibleVisitors = sortedVisitors.filter(function (v) {
+          return extractLogDateKey(v) === selectedVisitorDateKey;
+        });
+        emptyText = "لا توجد زيارات مسجلة في التاريخ المختار (" + selectedVisitorDateKey + ").";
+      } else {
+        emptyText = "لا توجد زيارات مسجلة بعد.";
+      }
+
+      if (!visibleVisitors.length) {
+        visitorsBody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">' + escapeHtml(emptyText) + "</td></tr>";
+        return;
+      }
+
+      visitorsBody.innerHTML = visibleVisitors.map(function (v) {
+        return (
+          "<tr>" +
+            "<td><strong>" + escapeHtml(v.country || "غير محدد") + "</strong></td>" +
+            '<td><span class="loc-badge">' + escapeHtml(v.city || "غير محدد") + "</span></td>" +
+            "<td>" + escapeHtml(v.page || "الموقع") + "</td>" +
+            "<td>" + escapeHtml(v.visitedAt || v.loggedAt || "-") + "</td>" +
+          "</tr>"
+        );
+      }).join("");
+    }
+
     function renderUsersAndLogs(payload) {
+      renderVisitorsTable(payload);
+
       const usersBody = document.getElementById("usersTableBody");
       const logsBody = document.getElementById("loginLogsTableBody");
 
@@ -758,7 +893,7 @@
         }
 
         if (!visibleLogs.length) {
-          logsBody.innerHTML = '<tr><td colspan="4" style="color:#64748b;">' + escapeHtml(emptyText) + "</td></tr>";
+          logsBody.innerHTML = '<tr><td colspan="5" style="color:#64748b;">' + escapeHtml(emptyText) + "</td></tr>";
         } else {
           logsBody.innerHTML = visibleLogs.map(function (l) {
             return (
@@ -766,6 +901,7 @@
                 "<td>" + escapeHtml(l.name || "-") + "</td>" +
                 '<td dir="ltr">' + escapeHtml(l.phone || "-") + "</td>" +
                 "<td>" + escapeHtml(l.type || "تسجيل دخول") + "</td>" +
+                '<td><span class="loc-badge">' + escapeHtml(formatLocationText(l)) + "</span></td>" +
                 "<td>" + escapeHtml(l.loggedAt || "-") + "</td>" +
               "</tr>"
             );
@@ -868,6 +1004,8 @@
             <div class="order-grid">
               <div><strong>الاسم:</strong> ${escapeHtml(ord.customerName || ord.name || "-")}</div>
               <div><strong>التليفون:</strong> <span dir="ltr">${escapeHtml(ord.phone || "-")}</span></div>
+              <div><strong>رقم إضافي / أرضي:</strong> <span dir="ltr">${escapeHtml(ord.secondPhone || "-")}</span></div>
+              <div><strong>الموقع (دولة / مدينة):</strong> <span class="loc-badge">${escapeHtml(formatLocationText(ord))}</span></div>
               <div><strong>الخدمة:</strong> ${escapeHtml(ord.service || "-")}</div>
               <div><strong>الكمية:</strong> ${escapeHtml(ord.qty || 1)}</div>
               <div><strong>العنوان:</strong> ${escapeHtml(ord.address || "-")}</div>
@@ -934,6 +1072,43 @@
         activateFilterTab(btn.getAttribute("data-filter") || "all");
       });
     });
+
+    document.querySelectorAll("#visitorScopeTabs .filter-btn").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        const nextScope = btn.getAttribute("data-scope") || "today";
+        visitorLogScope = nextScope;
+        if (nextScope === "all" || nextScope === "today") {
+          selectedVisitorDateKey = "";
+          const dateInput = document.getElementById("visitorDateFilter");
+          if (dateInput) dateInput.value = "";
+        }
+        document.querySelectorAll("#visitorScopeTabs .filter-btn").forEach(function (b) {
+          b.classList.toggle("active", b.getAttribute("data-scope") === visitorLogScope);
+        });
+        renderVisitorsTable(adminPayloadCache);
+      });
+    });
+
+    const visitorDateFilterEl = document.getElementById("visitorDateFilter");
+    if (visitorDateFilterEl) {
+      visitorDateFilterEl.addEventListener("change", function () {
+        const val = String(visitorDateFilterEl.value || "").trim();
+        if (val) {
+          selectedVisitorDateKey = val;
+          visitorLogScope = "custom";
+          document.querySelectorAll("#visitorScopeTabs .filter-btn").forEach(function (b) {
+            b.classList.remove("active");
+          });
+        } else {
+          selectedVisitorDateKey = "";
+          visitorLogScope = "today";
+          document.querySelectorAll("#visitorScopeTabs .filter-btn").forEach(function (b) {
+            b.classList.toggle("active", b.getAttribute("data-scope") === "today");
+          });
+        }
+        renderVisitorsTable(adminPayloadCache);
+      });
+    }
 
     document.querySelectorAll("#loginScopeTabs .filter-btn").forEach(function (btn) {
       btn.addEventListener("click", function () {
