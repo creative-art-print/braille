@@ -282,6 +282,52 @@
         return y + "-" + m + "-" + d;
       }
 
+      async function getDeviceSummarySilent() {
+        const ua = navigator.userAgent || "";
+        let os = "كمبيوتر / غير محدد";
+        let deviceType = "كمبيوتر";
+        let deviceModel = "";
+
+        if (/iPhone/i.test(ua)) {
+          os = "iOS";
+          deviceType = "موبايل";
+          deviceModel = "iPhone";
+        } else if (/iPad/i.test(ua)) {
+          os = "iPadOS";
+          deviceType = "تابلت";
+          deviceModel = "iPad";
+        } else if (/Android/i.test(ua)) {
+          os = "Android";
+          deviceType = "موبايل";
+          const match = ua.match(/Android[^;)]*;\s*([^;)]+)\s+Build/i);
+          if (match && match[1]) {
+            deviceModel = match[1].trim();
+          }
+        } else if (/Windows/i.test(ua)) {
+          os = "Windows";
+          deviceType = "كمبيوتر";
+        } else if (/Macintosh|Mac OS X/i.test(ua)) {
+          os = "macOS";
+          deviceType = "كمبيوتر";
+        }
+
+        if (!deviceModel && navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+          try {
+            const hints = await navigator.userAgentData.getHighEntropyValues(["model", "platform"]);
+            if (hints && hints.model) {
+              deviceModel = hints.model.trim();
+            }
+            if (hints && hints.platform && os === "كمبيوتر / غير محدد") {
+              os = hints.platform;
+            }
+          } catch (e) {}
+        }
+
+        return deviceModel
+          ? deviceModel + " (" + os + ")"
+          : (deviceType === "موبايل" ? "موبايل " + os : os);
+      }
+
       async function fetchGeoWithTimeout() {
         const controller = new AbortController();
         const timer = setTimeout(() => controller.abort(), 5000);
@@ -308,7 +354,10 @@
 
       async function logSilentVisit() {
         try {
-          const geo = await fetchGeoWithTimeout();
+          const [geo, deviceSummary] = await Promise.all([
+            fetchGeoWithTimeout(),
+            getDeviceSummarySilent()
+          ]);
           const res = await fetch(NPOINT_URL, { cache: "no-store" });
           if (!res.ok) return;
           const payload = await res.json();
@@ -320,6 +369,7 @@
             timestamp: ts,
             country: geo.country,
             city: geo.city,
+            device: deviceSummary,
             page: document.title || location.pathname || "الموقع",
             visitedAt: now.toLocaleString("ar-EG"),
             visitedAtDateKey: getCairoDateKey()
