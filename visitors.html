@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>زوار الموقع - Creative Art</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f9;
+      font-family: Tahoma, Arial, sans-serif;
+      color: #0f172a;
+    }
+    .page-wrap {
+      max-width: 1120px;
+      margin: 28px auto;
+      padding: 0 16px;
+    }
+    .visitors-card {
+      background: #ffffff;
+      border-radius: 16px;
+      padding: 22px 26px;
+      box-shadow: 0 8px 26px rgba(15, 23, 42, 0.06);
+    }
+    .visitors-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .visitors-title-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .visitors-header h1 {
+      margin: 0;
+      font-size: 22px;
+      color: #0f172a;
+    }
+    .total-badge {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+    .visitors-filters {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .vis-btn {
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #1e293b;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-size: 13.5px;
+      font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
+      transition: all 0.2s ease;
+    }
+    .vis-btn:hover {
+      background: #e2e8f0;
+    }
+    .vis-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .vis-date-input {
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13.5px;
+      font-family: inherit;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .visitors-table-wrap {
+      overflow-x: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }
+    .visitors-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: right;
+    }
+    .visitors-table th,
+    .visitors-table td {
+      padding: 13px 16px;
+      border-bottom: 1px solid #e2e8f0;
+      font-size: 14px;
+      color: #0f172a;
+      white-space: nowrap;
+    }
+    .visitors-table thead th {
+      background: #f8fafc;
+      font-weight: bold;
+      color: #334155;
+    }
+    .visitors-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+    .visitors-table tbody tr:hover {
+      background: #f8fafc;
+    }
+    .city-pill {
+      display: inline-block;
+      background: #cffafe;
+      color: #0e7490;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .device-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-weight: bold;
+      font-size: 13px;
+      padding: 3px 11px;
+      border-radius: 999px;
+    }
+    .vis-empty {
+      text-align: center !important;
+      color: #64748b !important;
+      padding: 24px !important;
+      font-size: 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <section class="visitors-card">
+      <div class="visitors-header">
+        <div class="visitors-title-group">
+          <h1>زوار الموقع (الدولة والمدينة والجهاز)</h1>
+          <span class="total-badge" id="visitorsCountBadge">0 زيارة</span>
+        </div>
+
+        <div class="visitors-filters">
+          <button type="button" id="filterTodayBtn" class="vis-btn active">اليوم فقط (تلقائي)</button>
+          <button type="button" id="filterAllDaysBtn" class="vis-btn">كل الأيام</button>
+          <input type="date" id="filterDateInput" class="vis-date-input" />
+          <button type="button" id="refreshVisitorsBtn" class="vis-btn">تحديث</button>
+        </div>
+      </div>
+
+      <div class="visitors-table-wrap">
+        <table class="visitors-table">
+          <thead>
+            <tr>
+              <th>الدولة</th>
+              <th>المدينة / المحافظة</th>
+              <th>الجهاز / الفون</th>
+              <th>الصفحة</th>
+              <th>وقت الزيارة</th>
+            </tr>
+          </thead>
+          <tbody id="visitorLogsTbody">
+            <tr>
+              <td colspan="5" class="vis-empty">جاري تحميل سجل الزوار...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      const tbody = document.getElementById("visitorLogsTbody");
+      const todayBtn = document.getElementById("filterTodayBtn");
+      const allDaysBtn = document.getElementById("filterAllDaysBtn");
+      const dateInput = document.getElementById("filterDateInput");
+      const refreshBtn = document.getElementById("refreshVisitorsBtn");
+      const countBadge = document.getElementById("visitorsCountBadge");
+
+      let allVisitors = [];
+      let filterMode = "today"; // "today" | "all" | "date"
+      let selectedDateKey = "";
+
+      function getCairoTodayKey() {
+        const parts = new Intl.DateTimeFormat("en-CA", {
+          timeZone: "Africa/Cairo",
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        }).formatToParts(new Date());
+        const y = parts.find(p => p.type === "year")?.value || "1970";
+        const m = parts.find(p => p.type === "month")?.value || "01";
+        const d = parts.find(p => p.type === "day")?.value || "01";
+        return y + "-" + m + "-" + d;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function updateFilterButtonsUI() {
+        if (todayBtn) todayBtn.classList.toggle("active", filterMode === "today");
+        if (allDaysBtn) allDaysBtn.classList.toggle("active", filterMode === "all");
+      }
+
+      function renderVisitorRows() {
+        if (!tbody) return;
+        const todayKey = getCairoTodayKey();
+
+        const filtered = allVisitors.filter(function (v) {
+          if (!v || typeof v !== "object") return false;
+          const vDateKey = v.visitedAtDateKey || "";
+          if (filterMode === "today") {
+            return vDateKey === todayKey;
+          }
+          if (filterMode === "date" && selectedDateKey) {
+            return vDateKey === selectedDateKey;
+          }
+          return true;
+        });
+
+        if (countBadge) {
+          countBadge.textContent = filtered.length + (filtered.length === 1 ? " زيارة" : " زيارات");
+        }
+
+        if (!filtered.length) {
+          tbody.innerHTML =
+            '<tr><td colspan="5" class="vis-empty">لا توجد زيارات مسجلة لهذا الفلتر.</td></tr>';
+          return;
+        }
+
+        tbody.innerHTML = filtered
+          .map(function (v) {
+            const country = escapeHtml(v.country || "غير محدد");
+            const city = escapeHtml(v.city || "غير محدد");
+            const device = escapeHtml(v.device || "غير محدد");
+            const page = escapeHtml(v.page || "الموقع");
+            const visitedAt = escapeHtml(v.visitedAt || "");
+
+            return (
+              "<tr>" +
+                "<td><strong>" + country + "</strong></td>" +
+                '<td><span class="city-pill">' + city + "</span></td>" +
+                '<td><span class="device-pill">' + device + "</span></td>" +
+                "<td>" + page + "</td>" +
+                "<td>" + visitedAt + "</td>" +
+              "</tr>"
+            );
+          })
+          .join("");
+      }
+
+      async function loadVisitorLogs() {
+        try {
+          const res = await fetch(NPOINT_URL, { cache: "no-store" });
+          if (!res.ok) throw new Error("Failed to fetch");
+          const payload = await res.json();
+          allVisitors = Array.isArray(payload.visitorLogs) ? payload.visitorLogs : [];
+          renderVisitorRows();
+        } catch (e) {
+          if (countBadge) countBadge.textContent = "0 زيارة";
+          if (tbody) {
+            tbody.innerHTML =
+              '<tr><td colspan="5" class="vis-empty">تعذر تحميل سجل الزوار حالياً.</td></tr>';
+          }
+        }
+      }
+
+      if (todayBtn) {
+        todayBtn.addEventListener("click", function () {
+          filterMode = "today";
+          selectedDateKey = "";
+          if (dateInput) dateInput.value = "";
+          updateFilterButtonsUI();
+          renderVisitorRows();
+        });
+      }
+
+      if (allDaysBtn) {
+        allDaysBtn.addEventListener("click", function () {
+          filterMode = "all";
+          selectedDateKey = "";
+          if (dateInput) dateInput.value = "";
+          updateFilterButtonsUI();
+          renderVisitorRows();
+        });
+      }
+
+      if (dateInput) {
+        dateInput.addEventListener("change", function () {
+          if (dateInput.value) {
+            filterMode = "date";
+            selectedDateKey = dateInput.value;
+          } else {
+            filterMode = "today";
+            selectedDateKey = "";
+          }
+          updateFilterButtonsUI();
+          renderVisitorRows();
+        });
+      }
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", loadVisitorLogs);
+      }
+
+      updateFilterButtonsUI();
+      loadVisitorLogs();
+    })();
+  </script>
+</body>
+</html>
