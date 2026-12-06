@@ -6,6 +6,17 @@
   <title>خدماتنا في طباعة برايل | Creative Art</title>
   <link rel="stylesheet" href="style.css" />
   <style>
+    :root {
+      --primary: #1d4ed8;
+      --primary-dark: #1e3a8a;
+      --accent: #38bdf8;
+      --surface: #ffffff;
+      --surface-soft: #f8fafc;
+      --ink: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
     @keyframes fadeSlideUp {
       from {
         opacity: 0;
@@ -58,24 +69,219 @@
       font-size: 24px;
     }
 
-    .services,
+    .services-wrapper {
+      max-width: 1060px;
+      margin: 36px auto 48px;
+      padding: 0 clamp(24px, 5vw, 72px);
+      animation: fadeSlideUp 0.75s ease-out both;
+    }
+
+    .services-hero-banner {
+      position: relative;
+      overflow: hidden;
+      padding: 32px clamp(22px, 4vw, 44px);
+      border-radius: 22px;
+      background: linear-gradient(135deg, rgba(15, 23, 42, 0.94), rgba(30, 58, 138, 0.9));
+      color: #ffffff;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.22);
+      margin-bottom: 28px;
+      text-align: right;
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    .services-hero-banner::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(340px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.18), transparent 70%);
+      pointer-events: none;
+    }
+
+    .services-hero-banner h1 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 10px 0;
+      font-size: clamp(26px, 3.6vw, 38px);
+      color: #ffffff;
+    }
+
+    .services-hero-banner p {
+      position: relative;
+      z-index: 1;
+      margin: 0;
+      max-width: 740px;
+      font-size: 16px;
+      line-height: 1.85;
+      color: #e2e8f0;
+    }
+
+    .services-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 20px;
+    }
+
+    .service-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px 24px;
+      text-align: right;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.05);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+      --mx: 50%;
+      --my: 50%;
+    }
+
+    .service-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(240px circle at var(--mx) var(--my), rgba(29, 78, 216, 0.09), transparent 70%);
+      pointer-events: none;
+    }
+
+    .service-card:hover {
+      transform: translateY(-5px);
+      border-color: #93c5fd;
+      box-shadow: 0 18px 34px rgba(29, 78, 216, 0.14);
+    }
+
+    .service-badge {
+      position: relative;
+      z-index: 1;
+      display: inline-block;
+      width: fit-content;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 12px;
+    }
+
+    .service-card h3 {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 10px 0;
+      font-size: 21px;
+      color: var(--ink);
+    }
+
+    .service-card p {
+      position: relative;
+      z-index: 1;
+      margin: 0 0 18px 0;
+      color: var(--muted);
+      font-size: 15px;
+      line-height: 1.85;
+    }
+
+    .service-link {
+      position: relative;
+      z-index: 1;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--primary);
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      transition: transform 0.2s ease, color 0.2s ease;
+    }
+
+    .service-link:hover {
+      color: var(--primary-dark);
+      transform: translateX(-3px);
+    }
+
+    .services-cta-box {
+      margin-top: 28px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 24px 28px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      text-align: right;
+    }
+
+    .services-cta-box h3 {
+      margin: 0 0 6px 0;
+      font-size: 20px;
+      color: var(--ink);
+    }
+
+    .services-cta-box p {
+      margin: 0;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .cta-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .btn-order-now,
+    .btn-wa-now {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px 22px;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      text-decoration: none;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .btn-order-now {
+      background: #2563eb;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.28);
+    }
+
+    .btn-order-now:hover {
+      background: #1d4ed8;
+      transform: translateY(-2px);
+    }
+
+    .btn-wa-now {
+      background: #22c55e;
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(34, 197, 94, 0.24);
+    }
+
+    .btn-wa-now:hover {
+      background: #16a34a;
+      transform: translateY(-2px);
+    }
+
     footer {
       padding-right: clamp(28px, 5vw, 72px);
       padding-left: 20px;
-      animation: fadeSlideUp 0.75s ease-out both;
-    }
-    .services .card {
-      transition: transform 0.25s ease, box-shadow 0.25s ease;
-    }
-    .services .card:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.12);
+      animation: fadeSlideUp 0.85s ease-out both;
     }
 
     @media (prefers-reduced-motion: reduce) {
-      .services,
+      .services-wrapper,
       footer,
-      .services .card {
+      .service-card,
+      .btn-order-now,
+      .btn-wa-now {
         animation: none !important;
         transition: none !important;
       }
@@ -98,20 +304,51 @@
     </nav>
   </header>
 
-  <section class="services">
-    <h2>خدماتنا في طباعة برايل</h2>
-    <div class="cards">
-      <div class="card">
-        <h3>الكتب والمناهج الدراسية</h3>
-        <p>نعمل ع تحويل جميع الكتب المدرسيه و القصص بطريقة برايل</p>
+  <section class="services-wrapper">
+    <div class="services-hero-banner" id="servicesBanner">
+      <h1>خدماتنا في طباعة برايل</h1>
+      <p>
+        نقدّم حلول طباعة برايل بارزة ودقيقة الملمس للمدارس، المؤسسات، والأفراد بعدة لغات، مع التزام كامل بالجودة وسهولة القراءة.
+      </p>
+    </div>
+
+    <div class="services-grid">
+      <article class="service-card">
+        <div>
+          <span class="service-badge">تعليم ومناهج</span>
+          <h3>الكتب والمناهج الدراسية</h3>
+          <p>نعمل على تحويل جميع الكتب المدرسية والقصص والمراجع التعليمية إلى طريقة برايل بوضوح ودقة عالية.</p>
+        </div>
+        <a href="order.html" class="service-link">اطلب هذه الخدمة ←</a>
+      </article>
+
+      <article class="service-card">
+        <div>
+          <span class="service-badge">مؤسسات وجهات</span>
+          <h3>المواد التوعوية والمنشورات</h3>
+          <p>طباعة الكتيبات الإرشادية، قوائم الطعام، والنشرات التعريفية بلمس بارز واضح للمؤسسات والجهات.</p>
+        </div>
+        <a href="order.html" class="service-link">اطلب هذه الخدمة ←</a>
+      </article>
+
+      <article class="service-card">
+        <div>
+          <span class="service-badge">إرشاد وتنظيم</span>
+          <h3>ملصقات وبطاقات برايل</h3>
+          <p>بطاقات تعريفية، لوحات إرشادية، وملصقات بارزة للاستخدام اليومي داخل المنشآت والمكاتب.</p>
+        </div>
+        <a href="order.html" class="service-link">اطلب هذه الخدمة ←</a>
+      </article>
+    </div>
+
+    <div class="services-cta-box">
+      <div>
+        <h3>عندك ملف أو كتاب عايز تطبعه برايل؟</h3>
+        <p>ارفع تفاصيل طلبك دلوقتي أو تواصل معانا مباشرة على 01125674811 وهنرد عليك بكل التفاصيل.</p>
       </div>
-      <div class="card">
-        <h3>المواد التوعوية والمنشورات</h3>
-        <p>طباعة الكتيبات الإرشادية، قوائم الطعام ، ونشرات تعريفية بلمس بارز واضح للمؤسسات والجهات</p>
-      </div>
-      <div class="card">
-        <h3>ملصقات وبطاقات برايل</h3>
-        <p>بطاقات تعريفية، لوحات إرشادية، وملصقات بارزة للاستخدام اليومي والمنشآت.</p>
+      <div class="cta-btns">
+        <a href="order.html" class="btn-order-now">اطلب الأوردر الآن</a>
+        <a href="https://wa.me/201125674811" target="_blank" rel="noopener noreferrer" class="btn-wa-now">تواصل واتساب</a>
       </div>
     </div>
   </section>
@@ -119,6 +356,21 @@
   <footer>
     <p>جميع الحقوق محفوظة © Creative Art — مطبعة كتب برايل</p>
   </footer>
+
+  <script>
+    (function () {
+      const targets = document.querySelectorAll("#servicesBanner, .service-card");
+      targets.forEach((el) => {
+        el.addEventListener("pointermove", (e) => {
+          const rect = el.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          el.style.setProperty("--mx", x.toFixed(1) + "%");
+          el.style.setProperty("--my", y.toFixed(1) + "%");
+        });
+      });
+    })();
+  </script>
 
   <script src="script.js"></script>
   <script>

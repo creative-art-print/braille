@@ -7,216 +7,80 @@
   <link rel="stylesheet" href="style.css" />
   <style>
     @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(18px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
+      from { opacity: 0; transform: translateY(16px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
-    @keyframes subtleGlow {
-      0%, 100% {
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.06), 0 0 0 0 rgba(29, 78, 216, 0.14);
-      }
-      50% {
-        box-shadow: 0 10px 28px rgba(0, 0, 0, 0.1), 0 0 20px 3px rgba(29, 78, 216, 0.14);
-      }
-    }
-
-    .brand-mark {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
-    }
-    .brand-mark img {
-      height: 38px;
-      width: auto;
-      max-width: 110px;
-      object-fit: contain;
-      border-radius: 6px;
-    }
-    .navbar nav ul {
-      list-style-type: disc;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 24px;
-      margin: 0;
-      padding: 0 28px 0 0;
-    }
-    .navbar nav ul li {
-      font-size: 20px;
-      line-height: 1.4;
-      color: #ffffff;
-      transition: transform 0.2s ease;
-    }
-    .navbar nav ul li:hover {
-      transform: translateY(-2px);
-    }
-    .navbar nav ul li a {
-      transition: color 0.2s ease;
-    }
-    .navbar nav ul li a:hover {
-      color: #93c5fd;
-    }
-    .navbar nav ul li::marker {
-      color: #60a5fa;
-      font-size: 24px;
-    }
-
+    html { scroll-behavior: smooth; }
+    .brand-mark { display: inline-flex; align-items: center; gap: 10px; }
+    .brand-mark img { height: 38px; width: auto; max-width: 110px; object-fit: contain; border-radius: 6px; }
+    .navbar nav ul { list-style-type: disc; display: flex; flex-wrap: wrap; align-items: center; gap: 24px; margin: 0; padding: 0 28px 0 0; }
+    .navbar nav ul li { font-size: 20px; line-height: 1.4; color: #fff; transition: transform 0.2s ease; }
+    .navbar nav ul li:hover { transform: translateY(-2px); }
+    .navbar nav ul li a { transition: color 0.2s ease; }
+    .navbar nav ul li a:hover { color: #93c5fd; }
+    .navbar nav ul li::marker { color: #60a5fa; font-size: 24px; }
     .about-section {
-      max-width: 960px;
-      margin: 32px auto 24px;
-      margin-right: clamp(28px, 6vw, 90px);
-      margin-left: auto;
-      padding: 26px 28px;
-      background: #ffffff;
-      border-radius: 12px;
-      text-align: right;
-      animation: fadeSlideUp 0.75s ease-out both, subtleGlow 3.6s infinite ease-in-out;
+      position: relative; overflow: hidden; max-width: 980px; margin: 32px auto 24px;
+      margin-right: clamp(28px, 6vw, 90px); margin-left: auto; padding: 28px;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 18px; text-align: right;
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.08); animation: fadeSlideUp 0.65s ease-out both;
+      --mx: 50%; --my: 50%;
     }
-    .about-section h1 {
-      margin-top: 0;
-      margin-bottom: 16px;
-      color: #0f172a;
+    .about-section::before {
+      content: ""; position: absolute; inset: 0; pointer-events: none;
+      background: radial-gradient(320px circle at var(--mx) var(--my), rgba(29, 78, 216, 0.08), transparent 70%);
     }
-    .about-points {
-      list-style-type: disc;
-      margin: 0 0 18px 0;
-      padding-right: 28px;
-      color: #334155;
-      line-height: 1.9;
-      font-size: 16px;
+    .about-section > * { position: relative; z-index: 1; }
+    .about-section h1 { margin: 0 0 20px; color: #0f172a; }
+    .about-cards-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px; margin-bottom: 24px;
     }
-    .about-points li {
-      margin-bottom: 8px;
+    .feature-card {
+      background: #fff; border: 1px solid #cbd5e1; border-radius: 18px; padding: 20px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.07); display: flex; flex-direction: column;
+      justify-content: space-between; gap: 12px; transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
     }
-    .about-points li::marker {
-      color: #1d4ed8;
-      font-size: 20px;
+    .feature-card:hover {
+      transform: translateY(-3px); border-color: #2563eb;
+      box-shadow: 0 14px 28px rgba(29, 78, 216, 0.12);
     }
-    .video-caption {
-      margin: 0 0 10px 0;
-      color: #1e293b;
-      font-size: 16px;
-      font-weight: 600;
+    .feature-pill {
+      align-self: flex-start; background: #eff6ff; color: #1d4ed8;
+      padding: 5px 12px; border-radius: 999px; font-size: 12.5px; font-weight: 700;
     }
-    .video-trigger-btn {
-      background: #1d4ed8;
-      color: #ffffff;
-      border: none;
-      border-radius: 8px;
-      padding: 10px 24px;
-      font-size: 18px;
-      font-weight: bold;
-      cursor: pointer;
-      transition: transform 0.2s ease, background 0.2s ease, box-shadow 0.2s ease;
+    .feature-card h3 { margin: 0; font-size: 18px; color: #0f172a; line-height: 1.5; }
+    .feature-card p { margin: 0; font-size: 14.5px; color: #334155; line-height: 1.8; }
+    .feature-link { color: #1d4ed8; text-decoration: none; font-weight: 700; font-size: 14px; display: inline-block; margin-top: 4px; }
+    .feature-link:hover { text-decoration: underline; }
+    .video-caption { margin: 0 0 10px; color: #1e293b; font-size: 16px; font-weight: 600; }
+    .video-trigger-btn { background: #2563eb; color: #fff; border: none; border-radius: 10px; padding: 10px 24px; font-size: 18px; font-weight: bold; cursor: pointer; transition: transform 0.2s ease, background 0.2s ease; }
+    .video-trigger-btn:hover { background: #1d4ed8; transform: translateY(-2px); }
+    .about-video-wrapper { display: none; margin-top: 16px; animation: fadeSlideUp 0.4s ease-out both; }
+    .about-video-wrapper.is-open { display: block; }
+    .about-video-wrapper video { width: 100%; max-width: 680px; border-radius: 12px; background: #0f172a; }
+    .video-error-msg { display: none; margin-top: 10px; color: #b91c1c; font-size: 14px; font-weight: 600; }
+    .about-contact-end { margin-top: 24px; padding-top: 18px; border-top: 1px solid #e2e8f0; color: #1e293b; }
+    .about-contact-end h2 { margin: 0 0 10px; color: #0f172a; font-size: 20px; }
+    .quick-connect-buttons { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 14px 0 8px; }
+    .connect-tile { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; width: 84px; height: 84px; border-radius: 16px; color: #fff; text-decoration: none; font-weight: 700; font-size: 13px; transition: transform 0.2s ease, opacity 0.2s ease; }
+    .connect-tile:hover { transform: translateY(-3px); opacity: 0.94; }
+    .connect-tile svg { width: 26px; height: 26px; fill: currentColor; }
+    .tile-ig { background: #f06292; }
+    .tile-fb { background: #29b6f6; }
+    .tile-wa { background: #66bb6a; }
+    .tile-call { background: #ff7043; }
+    .scroll-top-btn {
+      position: fixed; left: 22px; bottom: 22px; z-index: 99;
+      width: 44px; height: 44px; border-radius: 50%; border: none;
+      background: #2563eb; color: #fff; font-size: 20px; font-weight: bold;
+      cursor: pointer; box-shadow: 0 8px 20px rgba(37, 99, 235, 0.3);
+      opacity: 0; pointer-events: none; transform: translateY(10px);
+      transition: opacity 0.2s ease, transform 0.2s ease, background 0.2s ease;
     }
-    .video-trigger-btn:hover {
-      background: #1e40af;
-      transform: translateY(-2px);
-      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.28);
-    }
-    .about-video-wrapper {
-      display: none;
-      margin-top: 16px;
-      animation: fadeSlideUp 0.45s ease-out both;
-    }
-    .about-video-wrapper.is-open {
-      display: block;
-    }
-    .about-video-wrapper video {
-      width: 100%;
-      max-width: 680px;
-      border-radius: 12px;
-      background: #0f172a;
-    }
-    .video-error-msg {
-      display: none;
-      margin-top: 10px;
-      color: #b91c1c;
-      font-size: 14px;
-      font-weight: 600;
-    }
-    .about-contact-end {
-      margin-top: 24px;
-      padding-top: 18px;
-      border-top: 1px solid #e2e8f0;
-      color: #1e293b;
-      line-height: 1.9;
-    }
-    .about-contact-end h2 {
-      margin: 0 0 10px 0;
-      color: #0f172a;
-      font-size: 20px;
-    }
-
-    /* أزرار الأيقونات المربعة الملونة */
-    .quick-connect-buttons {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      flex-wrap: wrap;
-      margin: 14px 0 8px 0;
-    }
-    .connect-tile {
-      display: inline-flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      width: 84px;
-      height: 84px;
-      border-radius: 16px;
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-      font-size: 13px;
-      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease;
-    }
-    .connect-tile:hover {
-      transform: translateY(-3px);
-      opacity: 0.94;
-      box-shadow: 0 8px 18px rgba(15, 23, 42, 0.16);
-    }
-    .connect-tile svg {
-      width: 26px;
-      height: 26px;
-      fill: currentColor;
-      flex-shrink: 0;
-    }
-    .tile-ig {
-      background: #f06292;
-    }
-    .tile-fb {
-      background: #29b6f6;
-    }
-    .tile-wa {
-      background: #66bb6a;
-    }
-    .tile-call {
-      background: #ff7043;
-    }
-
-    footer {
-      padding-right: clamp(28px, 5vw, 72px);
-      padding-left: 20px;
-      animation: fadeSlideUp 0.85s ease-out both;
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .about-section,
-      .about-video-wrapper,
-      footer,
-      .video-trigger-btn,
-      .connect-tile {
-        animation: none !important;
-        transition: none !important;
-      }
-    }
+    .scroll-top-btn.is-visible { opacity: 1; pointer-events: auto; transform: translateY(0); }
+    .scroll-top-btn:hover { background: #1d4ed8; transform: translateY(-2px); }
+    footer { padding-right: clamp(28px, 5vw, 72px); padding-left: 20px; }
   </style>
 </head>
 <body>
@@ -235,14 +99,38 @@
     </nav>
   </header>
 
-  <section class="about-section">
+  <section class="about-section" id="aboutSpotlightCard">
     <h1>إحنا مين؟</h1>
-    <ul class="about-points">
-      <li>البداية كانت حلم وشغف إننا نخدم المكفوفين ونساعدهم في الوصول للمعرفة والكتب البرايل بكل سهولة.</li>
-      <li>إحنا مطبعة تطبع جميع أنواع الكتب البرايل وأي لغة زي (العربي - الإنجليزي - الإيطالي - إلخ.............).</li>
-      <li>بدأنا في 2019، وبقالنا حوالي 9 سنين في مجال الطباعة.</li>
-      <li>نعمل لدى وزارة التربية والتعليم والتعليم الفني منذ 9 سنوات.</li>
-    </ul>
+
+    <div class="about-cards-grid">
+      <article class="feature-card">
+        <span class="feature-pill">رؤيتنا ورسالتنا</span>
+        <h3>خدمة المكفوفين والوصول للمعرفة</h3>
+        <p>البداية كانت حلم وشغف إننا نخدم المكفوفين ونساعدهم في الوصول للمعرفة والكتب البرايل بكل سهولة.</p>
+        <a href="services.html" class="feature-link">استكشف خدمات برايل ←</a>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-pill">طباعة متعددة اللغات</span>
+        <h3>جميع أنواع الكتب واللغات</h3>
+        <p>إحنا مطبعة تطبع جميع أنواع الكتب البرايل وأي لغة زي (العربي - الإنجليزي - الإيطالي - إلخ.............).</p>
+        <a href="order.html" class="feature-link">اطلب أوردرك الآن ←</a>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-pill">خبرة منذ 2019</span>
+        <h3>حوالي 9 سنين في مجال الطباعة</h3>
+        <p>بدأنا في 2019، وبقالنا حوالي 9 سنين في مجال الطباعة بجودة ودقة عالية.</p>
+        <a href="#contactSection" class="feature-link">تواصل معنا ←</a>
+      </article>
+
+      <article class="feature-card">
+        <span class="feature-pill">اعتماد وخبرة سنين</span>
+        <h3>عمل مستمر منذ 9 سنوات</h3>
+        <p>نعمل لدى وزارة التربية والتعليم والتعليم الفني منذ 9 سنوات.</p>
+        <a href="services.html" class="feature-link">تفاصيل الخدمات ←</a>
+      </article>
+    </div>
 
     <p class="video-caption">و ده فيديو بيشرح طريقة طباعة البرايل فى مطبعة كرييتف آرت 👇👇</p>
     <button type="button" id="openAboutVideoBtn" class="video-trigger-btn">فيديو</button>
@@ -257,208 +145,79 @@
       </p>
     </div>
 
-    <div class="about-contact-end">
+    <div class="about-contact-end" id="contactSection">
       <h2>بيانات التواصل والعنوان</h2>
-
       <div class="quick-connect-buttons" aria-label="روابط التواصل السريع">
-        <!-- إنستجرام -->
         <a href="https://www.instagram.com/creativeart202012?gwpx=MTgzd3F4a2owOG8x" target="_blank" rel="noopener noreferrer" class="connect-tile tile-ig" aria-label="الانستجرام">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/>
-          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.8 2h8.4C19.4 2 22 4.6 22 7.8v8.4a5.8 5.8 0 0 1-5.8 5.8H7.8C4.6 22 2 19.4 2 16.2V7.8A5.8 5.8 0 0 1 7.8 2zm-.2 2A3.6 3.6 0 0 0 4 7.6v8.8C4 18.39 5.61 20 7.6 20h8.8a3.6 3.6 0 0 0 3.6-3.6V7.6C20 5.61 18.39 4 16.4 4H7.6zm9.65 1.5a1.25 1.25 0 0 1 1.25 1.25A1.25 1.25 0 0 1 17.25 8 1.25 1.25 0 0 1 16 6.75a1.25 1.25 0 0 1 1.25-1.25zM12 7a5 5 0 0 1 5 5 5 5 0 0 1-5 5 5 5 0 0 1-5-5 5 5 0 0 1 5-5zm0 2a3 3 0 0 0-3 3 3 3 0 0 0 3 3 3 3 0 0 0 3-3 3 3 0 0 0-3-3z"/></svg>
           <span>انستجرام</span>
         </a>
-
-        <!-- فيسبوك -->
         <a href="https://www.facebook.com/share/192HNR5x16/" target="_blank" rel="noopener noreferrer" class="connect-tile tile-fb" aria-label="فيسبوك">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/>
-          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 9H16V6h-2.5C11.57 6 10 7.57 10 9.5V11H8v3h2v7h3v-7h2.2l.8-3H13V9.5c0-.28.22-.5.5-.5z"/></svg>
           <span>فيسبوك</span>
         </a>
-
-        <!-- واتساب -->
         <a href="https://wa.me/201125674811" target="_blank" rel="noopener noreferrer" class="connect-tile tile-wa" aria-label="واتساب">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.02c-.24.68-1.41 1.3-1.94 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.73-.65-3.04-1.31-5.03-4.37-5.18-4.57-.15-.2-1.24-1.65-1.24-3.15s.79-2.23 1.07-2.53c.28-.3.61-.38.81-.38.2 0 .41 0 .59.01.19.01.44-.07.69.53.25.6.85 2.08.92 2.23.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.53-.15.15-.31.31-.13.61.18.3.79 1.31 1.7 2.12 1.17 1.04 2.15 1.37 2.45 1.52.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.36.08.13.08.76-.16 1.44z"/>
-          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.04 2C6.58 2 2.13 6.45 2.13 11.91c0 1.75.46 3.45 1.32 4.95L2.05 22l5.25-1.38c1.45.79 3.08 1.21 4.74 1.21 5.46 0 9.91-4.45 9.91-9.91S17.5 2 12.04 2zm5.77 14.02c-.24.68-1.41 1.3-1.94 1.38-.52.08-1.18.11-1.9-.12-.44-.14-1-.33-1.73-.65-3.04-1.31-5.03-4.37-5.18-4.57-.15-.2-1.24-1.65-1.24-3.15s.79-2.23 1.07-2.53c.28-.3.61-.38.81-.38.2 0 .41 0 .59.01.19.01.44-.07.69.53.25.6.85 2.08.92 2.23.08.15.13.32.03.52-.1.2-.15.32-.3.5-.15.18-.31.4-.45.53-.15.15-.31.31-.13.61.18.3.79 1.31 1.7 2.12 1.17 1.04 2.15 1.37 2.45 1.52.3.15.48.13.66-.08.18-.2.76-.88.96-1.18.2-.3.4-.25.67-.15.28.1 1.76.83 2.06.98.3.15.5.23.58.36.08.13.08.76-.16 1.44z"/></svg>
           <span>واتساب</span>
         </a>
-
-        <!-- اتصال -->
         <a href="tel:01125674811" class="connect-tile tile-call" aria-label="اتصال">
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
-          </svg>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.62 10.79a15.053 15.053 0 0 0 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>
           <span>اتصال</span>
         </a>
       </div>
     </div>
   </section>
 
+  <button type="button" id="scrollTopBtn" class="scroll-top-btn" aria-label="العودة لأعلى الصفحة" title="أعلى الصفحة">↑</button>
+
   <footer>
     <p>جميع الحقوق محفوظة © Creative Art — مطبعة كتب برايل</p>
   </footer>
 
   <script>
-    const openAboutVideoBtn = document.getElementById("openAboutVideoBtn");
-    const aboutVideoWrapper = document.getElementById("aboutVideoWrapper");
-    const aboutVideoPlayer = document.getElementById("aboutVideoPlayer");
-    const videoErrorMsg = document.getElementById("videoErrorMsg");
+    (function () {
+      const card = document.getElementById("aboutSpotlightCard");
+      card?.addEventListener("pointermove", (e) => {
+        const r = card.getBoundingClientRect();
+        card.style.setProperty("--mx", (((e.clientX - r.left) / r.width) * 100).toFixed(1) + "%");
+        card.style.setProperty("--my", (((e.clientY - r.top) / r.height) * 100).toFixed(1) + "%");
+      });
 
-    aboutVideoPlayer.addEventListener("error", function () {
-      const errCode = aboutVideoPlayer.error ? aboutVideoPlayer.error.code : "غير معروف";
-      videoErrorMsg.textContent = "تعذر تشغيل الفيديو (رمز الخطأ: " + errCode + "). تأكد من وجود about-video.mp4 في نفس الفولدر وصيغة H.264/AAC.";
-      videoErrorMsg.style.display = "block";
-    });
+      const btn = document.getElementById("openAboutVideoBtn");
+      const wrap = document.getElementById("aboutVideoWrapper");
+      const vid = document.getElementById("aboutVideoPlayer");
+      const errMsg = document.getElementById("videoErrorMsg");
 
-    openAboutVideoBtn.addEventListener("click", function () {
-      videoErrorMsg.style.display = "none";
-      aboutVideoWrapper.classList.add("is-open");
-      aboutVideoPlayer.load();
-      const playPromise = aboutVideoPlayer.play();
-      if (playPromise && typeof playPromise.catch === "function") {
-        playPromise.catch(function (err) {
-          aboutVideoPlayer.controls = true;
-          if (err && err.name !== "NotAllowedError") {
-            videoErrorMsg.textContent = "تعذر التشغيل التلقائي: " + err.message + " — جرب الضغط على زر التشغيل داخل المشغل.";
-            videoErrorMsg.style.display = "block";
+      vid?.addEventListener("error", () => {
+        if (errMsg) {
+          errMsg.textContent = "تعذر تشغيل الفيديو (رمز الخطأ: " + (vid.error?.code || "غير معروف") + "). تأكد من وجود about-video.mp4 في نفس الفولدر وصيغة H.264/AAC.";
+          errMsg.style.display = "block";
+        }
+      });
+
+      btn?.addEventListener("click", () => {
+        if (errMsg) errMsg.style.display = "none";
+        wrap?.classList.add("is-open");
+        vid?.load();
+        vid?.play()?.catch((err) => {
+          if (vid) vid.controls = true;
+          if (err && err.name !== "NotAllowedError" && errMsg) {
+            errMsg.textContent = "تعذر التشغيل التلقائي: " + err.message + " — جرب الضغط على زر التشغيل داخل المشغل.";
+            errMsg.style.display = "block";
           }
         });
-      }
-    });
-  </script>
-  <script src="script.js"></script>
-  <script>
-    (function () {
-      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
-      const VISIT_FLAG = "creativeArtVisitLogged_" + (location.pathname || "/");
-      if (sessionStorage.getItem(VISIT_FLAG)) return;
+      });
 
-      function getCairoDateKey() {
-        const parts = new Intl.DateTimeFormat("en-CA", {
-          timeZone: "Africa/Cairo",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit"
-        }).formatToParts(new Date());
-        const y = parts.find(p => p.type === "year")?.value || "1970";
-        const m = parts.find(p => p.type === "month")?.value || "01";
-        const d = parts.find(p => p.type === "day")?.value || "01";
-        return y + "-" + m + "-" + d;
-      }
-
-      async function getDeviceSummarySilent() {
-        const ua = navigator.userAgent || "";
-        let os = "كمبيوتر / غير محدد";
-        let deviceType = "كمبيوتر";
-        let deviceModel = "";
-
-        if (/iPhone/i.test(ua)) {
-          os = "iOS";
-          deviceType = "موبايل";
-          deviceModel = "iPhone";
-        } else if (/iPad/i.test(ua)) {
-          os = "iPadOS";
-          deviceType = "تابلت";
-          deviceModel = "iPad";
-        } else if (/Android/i.test(ua)) {
-          os = "Android";
-          deviceType = "موبايل";
-          const match = ua.match(/Android[^;)]*;\s*([^;)]+)\s+Build/i);
-          if (match && match[1]) {
-            deviceModel = match[1].trim();
-          }
-        } else if (/Windows/i.test(ua)) {
-          os = "Windows";
-          deviceType = "كمبيوتر";
-        } else if (/Macintosh|Mac OS X/i.test(ua)) {
-          os = "macOS";
-          deviceType = "كمبيوتر";
-        }
-
-        if (!deviceModel && navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
-          try {
-            const hints = await navigator.userAgentData.getHighEntropyValues(["model", "platform"]);
-            if (hints && hints.model) {
-              deviceModel = hints.model.trim();
-            }
-            if (hints && hints.platform && os === "كمبيوتر / غير محدد") {
-              os = hints.platform;
-            }
-          } catch (e) {}
-        }
-
-        return deviceModel
-          ? deviceModel + " (" + os + ")"
-          : (deviceType === "موبايل" ? "موبايل " + os : os);
-      }
-
-      async function fetchGeoWithTimeout() {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        try {
-          const res = await fetch("https://ipwho.is/", {
-            cache: "no-store",
-            signal: controller.signal
-          });
-          clearTimeout(timer);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.success) {
-              return {
-                country: data.country || "غير محدد",
-                city: data.city || data.region || "غير محدد"
-              };
-            }
-          }
-        } catch (e) {
-          clearTimeout(timer);
-        }
-        return { country: "غير محدد", city: "غير محدد" };
-      }
-
-      async function logSilentVisit() {
-        try {
-          const [geo, deviceSummary] = await Promise.all([
-            fetchGeoWithTimeout(),
-            getDeviceSummarySilent()
-          ]);
-          const res = await fetch(NPOINT_URL, { cache: "no-store" });
-          if (!res.ok) return;
-          const payload = await res.json();
-
-          const now = new Date();
-          const ts = now.getTime();
-          const visitEntry = {
-            id: "VIS-" + ts + "-" + Math.floor(Math.random() * 1000),
-            timestamp: ts,
-            country: geo.country,
-            city: geo.city,
-            device: deviceSummary,
-            page: document.title || location.pathname || "الموقع",
-            visitedAt: now.toLocaleString("ar-EG"),
-            visitedAtDateKey: getCairoDateKey()
-          };
-
-          const existingVisitors = Array.isArray(payload.visitorLogs) ? payload.visitorLogs : [];
-          existingVisitors.unshift(visitEntry);
-          payload.visitorLogs = existingVisitors.slice(0, 500);
-
-          const saveRes = await fetch(NPOINT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          });
-
-          if (saveRes.ok) {
-            sessionStorage.setItem(VISIT_FLAG, "1");
-          }
-        } catch (e) {}
-      }
-
-      logSilentVisit();
+      const topBtn = document.getElementById("scrollTopBtn");
+      window.addEventListener("scroll", () => {
+        topBtn?.classList.toggle("is-visible", window.scrollY > 260);
+      }, { passive: true });
+      topBtn?.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
     })();
   </script>
+  <script src="script.js"></script>
+  <script src="visitor-tracker.js"></script>
 </body>
 </html>
