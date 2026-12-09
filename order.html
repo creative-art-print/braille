@@ -1676,6 +1676,90 @@
 
       logSilentVisit();
     })();
+    (function trackSiteVisitor() {
+      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      const VISITOR_KEY = "creativeArtVisitorLogs";
+      const VISIT_GUARD_KEY = "creativeArtLastVisitorPing";
+
+      const now = new Date();
+      const ts = now.getTime();
+      const lastPing = Number(sessionStorage.getItem(VISIT_GUARD_KEY) || "0");
+      if (ts - lastPing < 30000) return;
+      sessionStorage.setItem(VISIT_GUARD_KEY, String(ts));
+
+      const dateKey = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Africa/Cairo",
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit"
+      }).format(now);
+
+      const ua = navigator.userAgent || "";
+      const deviceName = /Mobile|Android|iPhone/i.test(ua)
+        ? (/iPhone/i.test(ua) ? "iPhone" : "Android / هاتف")
+        : "كمبيوتر / لابتوب";
+
+      const pageName = document.title || location.pathname.split("/").pop() || "الموقع";
+
+      async function getLocation() {
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 4000);
+        try {
+          const res = await fetch("https://ipwho.is/", { cache: "no-store", signal: controller.signal });
+          clearTimeout(timer);
+          const data = await res.json();
+          if (data && data.success) {
+            return {
+              country: data.country || "غير محدد",
+              city: data.city || data.region || "غير محدد"
+            };
+          }
+        } catch (e) {
+          clearTimeout(timer);
+        }
+        return { country: "غير محدد", city: "غير محدد" };
+      }
+
+      setTimeout(async function () {
+        const loc = await getLocation();
+        const entry = {
+          id: "VIS-" + ts + "-" + Math.floor(Math.random() * 1000),
+          timestamp: ts,
+          country: loc.country,
+          city: loc.city,
+          device: deviceName,
+          page: pageName,
+          visitedAt: now.toLocaleString("ar-EG"),
+          visitedAtDateKey: dateKey
+        };
+
+        try {
+          const res = await fetch(NPOINT_URL, { cache: "no-store" });
+          const cloud = res.ok ? await res.json() : {};
+          const existingVisitors = Array.isArray(cloud.visitorLogs) ? cloud.visitorLogs : [];
+          const mergedVisitors = [entry].concat(existingVisitors).slice(0, 300);
+
+          const updatedPayload = Object.assign({}, cloud, {
+            orders: Array.isArray(cloud.orders) ? cloud.orders : [],
+            deletedOrders: Array.isArray(cloud.deletedOrders) ? cloud.deletedOrders : [],
+            permanentDeletedIds: Array.isArray(cloud.permanentDeletedIds) ? cloud.permanentDeletedIds : [],
+            users: Array.isArray(cloud.users) ? cloud.users : [],
+            loginLogs: Array.isArray(cloud.loginLogs) ? cloud.loginLogs : [],
+            visitorLogs: mergedVisitors
+          });
+
+          await fetch(NPOINT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(updatedPayload)
+          });
+
+          try {
+            localStorage.setItem(VISITOR_KEY, JSON.stringify(mergedVisitors));
+          } catch (e) {}
+        } catch (e) {}
+      }, 300);
+    })();
   </script>
 </body>
 </html>
