@@ -2,7 +2,6 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta name="robots" content="noindex, nofollow" />
-  
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>لوحة الأدمن - Creative Art</title>
@@ -160,6 +159,13 @@
     .btn-danger {
       background: #dc2626;
       color: #fff;
+      font-size: 12px;
+      padding: 6px 10px;
+    }
+    .btn-danger-outline {
+      background: #fff1f2;
+      color: #b91c1c;
+      border: 1px solid #fecdd3;
       font-size: 12px;
       padding: 6px 10px;
     }
@@ -364,11 +370,11 @@
         <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
         <div>
           <h2 style="margin: 0 0 4px 0;">لوحة تحكم الأدمن - Creative Art</h2>
-          <small style="color: #64748b;">متابعة الطلبات والزوار (الدولة والمدينة والجهاز) والحسابات وسجل الدخول</small>
+          <small style="color: #64748b;">متابعة الطلبات والزوار (الدولة والمدينة والجهاز) والحسابات وسجل الدخول • مزامنة تلقائية</small>
         </div>
       </div>
       <div class="header-actions">
-        <button type="button" class="btn btn-secondary" onclick="renderAdminOrders()">تحديث القائمة</button>
+        <button type="button" class="btn btn-secondary" onclick="renderAdminOrders(true)">تحديث القائمة</button>
         <a href="order.html" class="btn btn-primary">صفحة إنشاء أوردر</a>
         <button type="button" class="btn btn-secondary" onclick="logoutAdmin()">خروج</button>
       </div>
@@ -392,7 +398,7 @@
         <div class="stat-num" id="deliveredOrdersCount" style="color: #15803d;">0</div>
       </div>
       <div class="stat-card" data-target="filter:deleted" role="button" tabindex="0" style="border-right-color: #dc2626;">
-        <div>أوردرات محذوفة</div>
+        <div>سلة المحذوفات</div>
         <div class="stat-num" id="deletedOrdersCount" style="color: #dc2626;">0</div>
       </div>
       <div class="stat-card" data-target="section:visitorsSection" role="button" tabindex="0" style="border-right-color: #0891b2;">
@@ -480,13 +486,13 @@
 
     <div class="panel-box" id="ordersSection">
       <div class="panel-head">
-        <h3>الأوردرات وسجل الحذف</h3>
+        <h3>الأوردرات وسلة المحذوفات</h3>
         <div class="filter-tabs" id="orderFilterTabs">
           <button type="button" class="filter-btn active" data-filter="all">الكل</button>
           <button type="button" class="filter-btn" data-filter="new">أوردرات جديدة</button>
           <button type="button" class="filter-btn" data-filter="active">قيد التجهيز والتوصيل</button>
           <button type="button" class="filter-btn" data-filter="delivered">تم التوصيل</button>
-          <button type="button" class="filter-btn" data-filter="deleted">محذوفة (لو اتمسحت بالغلط)</button>
+          <button type="button" class="filter-btn" data-filter="deleted">سلة المحذوفات</button>
         </div>
       </div>
       <div class="orders-list" id="adminOrdersList"></div>
@@ -500,6 +506,7 @@
     const SESSION_KEY = "creativeArtAdminAuth";
     const ORDERS_KEY = "creativeArtOrders";
     const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
+    const PERMANENT_DELETED_IDS_KEY = "creativeArtPermanentDeletedIds";
     const USERS_KEY = "creativeArtUsers";
     const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
     const VISITOR_LOGS_KEY = "creativeArtVisitorLogs";
@@ -517,10 +524,13 @@
     let selectedCustomDateKey = "";
     let visitorLogScope = "today";
     let selectedVisitorDateKey = "";
+    let isMutatingOrders = false;
+    let isLoggingIn = false;
 
     let adminPayloadCache = {
       orders: [],
       deletedOrders: [],
+      permanentDeletedIds: [],
       users: [],
       loginLogs: [],
       visitorLogs: []
@@ -636,7 +646,7 @@
     function showDashboard() {
       document.getElementById("adminLoginScreen").style.display = "none";
       document.getElementById("adminDashboard").classList.add("active");
-      renderAdminOrders();
+      renderAdminOrders(true);
     }
 
     function showLoginScreen() {
@@ -675,9 +685,23 @@
     }
 
     function appendAdminLoginEntry(logsList, locObj) {
-      const list = Array.isArray(logsList) ? logsList.slice() : [];
+      const list = sortLogsDescending(Array.isArray(logsList) ? logsList.slice() : []);
       const now = new Date();
       const ts = now.getTime();
+
+      const recentAdminLog = list.find(function (item) {
+        return (
+          item &&
+          item.type === "دخول أدمن" &&
+          item.name === ADMIN_USERNAME &&
+          Math.abs(ts - extractLogTimestamp(item)) < 120000
+        );
+      });
+
+      if (recentAdminLog) {
+        return list;
+      }
+
       list.unshift({
         id: "LOG-" + ts + "-" + Math.floor(Math.random() * 1000),
         timestamp: ts,
@@ -694,20 +718,37 @@
 
     document.getElementById("adminLoginForm").addEventListener("submit", async function (e) {
       e.preventDefault();
+      if (isLoggingIn) return;
+
       const userVal = document.getElementById("adminUser").value.trim();
       const passVal = document.getElementById("adminPass").value;
       const errEl = document.getElementById("loginError");
+      const submitBtn = this.querySelector('button[type="submit"]');
 
       if (userVal === ADMIN_USERNAME && passVal === ADMIN_PASSWORD) {
+        isLoggingIn = true;
         errEl.style.display = "none";
-        sessionStorage.setItem(SESSION_KEY, "1");
-        const [current, loc] = await Promise.all([
-          loadAllAdminData(),
-          fetchSilentLocation()
-        ]);
-        current.loginLogs = appendAdminLoginEntry(current.loginLogs, loc);
-        await saveAllAdminData(current);
-        showDashboard();
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = "جاري الدخول...";
+        }
+
+        try {
+          sessionStorage.setItem(SESSION_KEY, "1");
+          const [current, loc] = await Promise.all([
+            loadAllAdminData(true),
+            fetchSilentLocation()
+          ]);
+          current.loginLogs = appendAdminLoginEntry(current.loginLogs, loc);
+          await saveAllAdminData(current);
+          showDashboard();
+        } finally {
+          isLoggingIn = false;
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "تسجيل الدخول";
+          }
+        }
       } else {
         errEl.style.display = "block";
       }
@@ -719,9 +760,51 @@
       showLoginScreen();
     };
 
-    async function loadAllAdminData() {
+    function sanitizeOrdersAgainstCloud(cloudOrders, cloudDeleted, localOrders, localDeleted, permDeletedIds) {
+      const permSet = new Set((permDeletedIds || []).map(String));
+      const deletedMap = new Map();
+
+      (Array.isArray(cloudDeleted) ? cloudDeleted : []).forEach(function (o) {
+        if (o && o.id && !permSet.has(String(o.id))) {
+          deletedMap.set(String(o.id), o);
+        }
+      });
+
+      (Array.isArray(localDeleted) ? localDeleted : []).forEach(function (o) {
+        if (o && o.id && !permSet.has(String(o.id)) && !deletedMap.has(String(o.id))) {
+          deletedMap.set(String(o.id), o);
+        }
+      });
+
+      const activeMap = new Map();
+      (Array.isArray(cloudOrders) ? cloudOrders : []).forEach(function (o) {
+        if (o && o.id) {
+          const idStr = String(o.id);
+          if (!permSet.has(idStr) && !deletedMap.has(idStr)) {
+            activeMap.set(idStr, o);
+          }
+        }
+      });
+
+      (Array.isArray(localOrders) ? localOrders : []).forEach(function (o) {
+        if (o && o.id) {
+          const idStr = String(o.id);
+          if (!permSet.has(idStr) && !deletedMap.has(idStr) && !activeMap.has(idStr)) {
+            activeMap.set(idStr, o);
+          }
+        }
+      });
+
+      return {
+        orders: Array.from(activeMap.values()),
+        deletedOrders: Array.from(deletedMap.values())
+      };
+    }
+
+    async function loadAllAdminData(preferCloud = false) {
       const localOrders = getLocalArray(ORDERS_KEY);
       const localDeleted = getLocalArray(DELETED_ORDERS_KEY);
+      const localPermDeleted = getLocalArray(PERMANENT_DELETED_IDS_KEY).map(String);
       const localUsers = getLocalArray(USERS_KEY);
       const localLogs = getLocalArray(LOGIN_LOGS_KEY);
       const localVisitors = getLocalArray(VISITOR_LOGS_KEY);
@@ -731,8 +814,20 @@
         if (!res.ok) throw new Error("fetch failed");
         const data = await res.json();
 
-        const orders = mergeByKey(Array.isArray(data.orders) ? data.orders : [], localOrders, "id");
-        const deletedOrders = mergeByKey(Array.isArray(data.deletedOrders) ? data.deletedOrders : [], localDeleted, "id");
+        const cloudPermDeleted = Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds.map(String) : [];
+        const permanentDeletedIds = Array.from(new Set(cloudPermDeleted.concat(localPermDeleted)));
+
+        const baseLocalOrders = preferCloud ? [] : localOrders;
+        const baseLocalDeleted = preferCloud ? [] : localDeleted;
+
+        const cleanOrdersPair = sanitizeOrdersAgainstCloud(
+          Array.isArray(data.orders) ? data.orders : [],
+          Array.isArray(data.deletedOrders) ? data.deletedOrders : [],
+          baseLocalOrders,
+          baseLocalDeleted,
+          permanentDeletedIds
+        );
+
         const users = mergeByKey(Array.isArray(data.users) ? data.users : [], localUsers, "phone");
         const loginLogs = sortLogsDescending(
           mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], localLogs, "id")
@@ -741,18 +836,34 @@
           mergeByKey(Array.isArray(data.visitorLogs) ? data.visitorLogs : [], localVisitors, "id")
         );
 
-        saveLocalArray(ORDERS_KEY, orders);
-        saveLocalArray(DELETED_ORDERS_KEY, deletedOrders);
+        saveLocalArray(ORDERS_KEY, cleanOrdersPair.orders);
+        saveLocalArray(DELETED_ORDERS_KEY, cleanOrdersPair.deletedOrders);
+        saveLocalArray(PERMANENT_DELETED_IDS_KEY, permanentDeletedIds);
         saveLocalArray(USERS_KEY, users);
         saveLocalArray(LOGIN_LOGS_KEY, loginLogs);
         saveLocalArray(VISITOR_LOGS_KEY, visitorLogs);
 
-        adminPayloadCache = { orders, deletedOrders, users, loginLogs, visitorLogs };
+        adminPayloadCache = {
+          orders: cleanOrdersPair.orders,
+          deletedOrders: cleanOrdersPair.deletedOrders,
+          permanentDeletedIds,
+          users,
+          loginLogs,
+          visitorLogs
+        };
         return adminPayloadCache;
       } catch (e) {
+        const cleanOrdersPair = sanitizeOrdersAgainstCloud(
+          [],
+          [],
+          localOrders,
+          localDeleted,
+          localPermDeleted
+        );
         adminPayloadCache = {
-          orders: localOrders,
-          deletedOrders: localDeleted,
+          orders: cleanOrdersPair.orders,
+          deletedOrders: cleanOrdersPair.deletedOrders,
+          permanentDeletedIds: localPermDeleted,
           users: localUsers,
           loginLogs: sortLogsDescending(localLogs),
           visitorLogs: sortLogsDescending(localVisitors)
@@ -762,9 +873,16 @@
     }
 
     async function saveAllAdminData(nextPayload) {
+      const permIds = Array.from(new Set((Array.isArray(nextPayload.permanentDeletedIds) ? nextPayload.permanentDeletedIds : []).map(String)));
+      const permSet = new Set(permIds);
+
+      const cleanOrders = (Array.isArray(nextPayload.orders) ? nextPayload.orders : []).filter(o => o && !permSet.has(String(o.id)));
+      const cleanDeleted = (Array.isArray(nextPayload.deletedOrders) ? nextPayload.deletedOrders : []).filter(o => o && !permSet.has(String(o.id)));
+
       const payload = {
-        orders: Array.isArray(nextPayload.orders) ? nextPayload.orders : [],
-        deletedOrders: Array.isArray(nextPayload.deletedOrders) ? nextPayload.deletedOrders : [],
+        orders: cleanOrders,
+        deletedOrders: cleanDeleted,
+        permanentDeletedIds: permIds,
         users: Array.isArray(nextPayload.users) ? nextPayload.users : [],
         loginLogs: sortLogsDescending(Array.isArray(nextPayload.loginLogs) ? nextPayload.loginLogs : []),
         visitorLogs: sortLogsDescending(Array.isArray(nextPayload.visitorLogs) ? nextPayload.visitorLogs : [])
@@ -773,6 +891,7 @@
 
       saveLocalArray(ORDERS_KEY, payload.orders);
       saveLocalArray(DELETED_ORDERS_KEY, payload.deletedOrders);
+      saveLocalArray(PERMANENT_DELETED_IDS_KEY, payload.permanentDeletedIds);
       saveLocalArray(USERS_KEY, payload.users);
       saveLocalArray(LOGIN_LOGS_KEY, payload.loginLogs);
       saveLocalArray(VISITOR_LOGS_KEY, payload.visitorLogs);
@@ -794,7 +913,7 @@
       if (hour === 23 && minute >= 59) {
         try {
           if (localStorage.getItem(END_OF_DAY_SYNC_KEY) === todayKey) return;
-          const payload = await loadAllAdminData();
+          const payload = await loadAllAdminData(false);
           await saveAllAdminData(payload);
           localStorage.setItem(END_OF_DAY_SYNC_KEY, todayKey);
           if (document.getElementById("adminDashboard")?.classList.contains("active")) {
@@ -938,18 +1057,40 @@
     }
 
     window.downloadAttachedFile = async function (orderId) {
-      const payload = await loadAllAdminData();
+      const payload = await loadAllAdminData(true);
       const ord = payload.orders.find(o => String(o.id) === String(orderId)) ||
                   payload.deletedOrders.find(o => String(o.id) === String(orderId));
-      if (!ord || !ord.fileDataUrl) {
-        alert("الملف أكبر من 1.5 ميجا أو غير متاح للتحميل المباشر؛ راجع العميل على الواتساب مع كود الطلب.");
+
+      if (!ord) {
+        alert("تعذر العثور على بيانات الطلب.");
         return;
       }
+
+      const directUrl = ord.fileUrl || ord.fileDownloadUrl || "";
+      const fileName = ord.fileRawName || ord.fileName || ((ord.id || "order") + "-file");
+
+      if (directUrl) {
+        const link = document.createElement("a");
+        link.href = directUrl;
+        link.download = fileName;
+        link.target = "_blank";
+        link.rel = "noopener noreferrer";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      }
+
+      if (!ord.fileDataUrl) {
+        alert("لا يوجد ملف مرفق أو الرابط غير متاح لهذا الطلب.");
+        return;
+      }
+
       const blob = dataUrlToBlob(ord.fileDataUrl);
       const url = blob ? URL.createObjectURL(blob) : ord.fileDataUrl;
       const link = document.createElement("a");
       link.href = url;
-      link.download = ord.fileRawName || ((ord.id || "order") + "-file");
+      link.download = fileName;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
@@ -958,9 +1099,10 @@
       }
     };
 
-    async function renderAdminOrders() {
+    async function renderAdminOrders(preferCloud = false) {
+      if (isMutatingOrders) return;
       const listEl = document.getElementById("adminOrdersList");
-      const payload = await loadAllAdminData();
+      const payload = await loadAllAdminData(preferCloud);
       updateStats(payload);
       renderUsersAndLogs(payload);
 
@@ -991,13 +1133,15 @@
           `<option value="${idx}" ${Number(ord.stageIndex) === idx ? "selected" : ""}>${label}</option>`
         ).join("");
 
-        const downloadBtnHtml = ord.fileDataUrl
+        const hasDownload = Boolean(ord.fileUrl || ord.fileDownloadUrl || ord.fileDataUrl);
+        const downloadBtnHtml = hasDownload
           ? `<button type="button" class="btn btn-download" onclick="downloadAttachedFile('${escapeHtml(ord.id)}')">تنزيل الملف</button>`
           : "";
 
         const actionButtonsHtml = isDeleted
           ? `<span style="color:#b91c1c; font-size:12px; font-weight:bold;">محذوف: ${escapeHtml(ord.deletedAt || "")}</span>
-             <button type="button" class="btn btn-restore" onclick="restoreOrder('${escapeHtml(ord.id)}')">استرجاع</button>`
+             <button type="button" class="btn btn-restore" onclick="restoreOrder('${escapeHtml(ord.id)}')">استرجاع</button>
+             <button type="button" class="btn btn-danger-outline" onclick="permanentDeleteOrder('${escapeHtml(ord.id)}')">حذف نهائي</button>`
           : `${downloadBtnHtml}
              <select onchange="changeOrderStage('${escapeHtml(ord.id)}', this.value)" style="padding: 6px 10px; border-radius: 7px; border: 1px solid #cbd5e1;">
                ${optionsHtml}
@@ -1034,39 +1178,81 @@
     }
 
     window.changeOrderStage = async function (orderId, newStage) {
-      const payload = await loadAllAdminData();
-      payload.orders = payload.orders.map(function (o) {
-        if (String(o.id) === String(orderId)) {
-          return Object.assign({}, o, { stageIndex: Number(newStage) });
-        }
-        return o;
-      });
-      await saveAllAdminData(payload);
-      await renderAdminOrders();
+      isMutatingOrders = true;
+      try {
+        const payload = await loadAllAdminData(true);
+        payload.orders = payload.orders.map(function (o) {
+          if (String(o.id) === String(orderId)) {
+            return Object.assign({}, o, { stageIndex: Number(newStage) });
+          }
+          return o;
+        });
+        await saveAllAdminData(payload);
+        isMutatingOrders = false;
+        await renderAdminOrders(true);
+      } finally {
+        isMutatingOrders = false;
+      }
     };
 
     window.deleteOrder = async function (orderId) {
-      const payload = await loadAllAdminData();
-      const target = payload.orders.find(o => String(o.id) === String(orderId));
-      if (!target) return;
-      payload.orders = payload.orders.filter(o => String(o.id) !== String(orderId));
-      payload.deletedOrders.unshift(Object.assign({}, target, {
-        deletedAt: new Date().toLocaleString("ar-EG")
-      }));
-      await saveAllAdminData(payload);
-      await renderAdminOrders();
+      isMutatingOrders = true;
+      try {
+        const payload = await loadAllAdminData(true);
+        const target = payload.orders.find(o => String(o.id) === String(orderId));
+        if (!target) return;
+        payload.orders = payload.orders.filter(o => String(o.id) !== String(orderId));
+        payload.deletedOrders = payload.deletedOrders.filter(o => String(o.id) !== String(orderId));
+        payload.deletedOrders.unshift(Object.assign({}, target, {
+          deletedAt: new Date().toLocaleString("ar-EG")
+        }));
+        await saveAllAdminData(payload);
+        isMutatingOrders = false;
+        await renderAdminOrders(true);
+      } finally {
+        isMutatingOrders = false;
+      }
     };
 
     window.restoreOrder = async function (orderId) {
-      const payload = await loadAllAdminData();
-      const target = payload.deletedOrders.find(o => String(o.id) === String(orderId));
-      if (!target) return;
-      payload.deletedOrders = payload.deletedOrders.filter(o => String(o.id) !== String(orderId));
-      const cleanCopy = Object.assign({}, target);
-      delete cleanCopy.deletedAt;
-      payload.orders.unshift(cleanCopy);
-      await saveAllAdminData(payload);
-      await renderAdminOrders();
+      isMutatingOrders = true;
+      try {
+        const payload = await loadAllAdminData(true);
+        const target = payload.deletedOrders.find(o => String(o.id) === String(orderId));
+        if (!target) return;
+        payload.deletedOrders = payload.deletedOrders.filter(o => String(o.id) !== String(orderId));
+        const cleanCopy = Object.assign({}, target);
+        delete cleanCopy.deletedAt;
+        payload.orders = payload.orders.filter(o => String(o.id) !== String(orderId));
+        payload.orders.unshift(cleanCopy);
+        await saveAllAdminData(payload);
+        isMutatingOrders = false;
+        await renderAdminOrders(true);
+      } finally {
+        isMutatingOrders = false;
+      }
+    };
+
+    window.permanentDeleteOrder = async function (orderId) {
+      const ok = confirm("هل أنت متأكد من حذف هذا الأوردر نهائياً؟ لن يظهر في سلة المحذوفات على أي جهاز بعد ذلك.");
+      if (!ok) return;
+
+      isMutatingOrders = true;
+      try {
+        const payload = await loadAllAdminData(true);
+        const idStr = String(orderId);
+        payload.orders = payload.orders.filter(o => String(o.id) !== idStr);
+        payload.deletedOrders = payload.deletedOrders.filter(o => String(o.id) !== idStr);
+        const permSet = new Set((payload.permanentDeletedIds || []).map(String));
+        permSet.add(idStr);
+        payload.permanentDeletedIds = Array.from(permSet);
+
+        await saveAllAdminData(payload);
+        isMutatingOrders = false;
+        await renderAdminOrders(true);
+      } finally {
+        isMutatingOrders = false;
+      }
     };
 
     function activateFilterTab(filterName) {
@@ -1074,7 +1260,7 @@
       document.querySelectorAll("#orderFilterTabs .filter-btn").forEach(function (btn) {
         btn.classList.toggle("active", btn.getAttribute("data-filter") === filterName);
       });
-      renderAdminOrders();
+      renderAdminOrders(true);
       const ordersSec = document.getElementById("ordersSection");
       if (ordersSec) {
         ordersSec.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -1185,7 +1371,11 @@
 
     setInterval(function () {
       runEndOfDaySync();
-    }, 60000);
+      if (document.getElementById("adminDashboard")?.classList.contains("active") && !isMutatingOrders) {
+        renderAdminOrders(true);
+      }
+    }, 15000);
+
     runEndOfDaySync();
 
     if (sessionStorage.getItem(SESSION_KEY) === "1") {
@@ -1193,7 +1383,6 @@
     } else {
       showLoginScreen();
     }
-
   </script>
 </body>
 </html>
