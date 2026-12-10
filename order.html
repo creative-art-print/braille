@@ -609,11 +609,20 @@
       line-height: 1.8;
     }
 
+    .order-status-result-card.not-found {
+      background: #fef2f2;
+      border-color: #fecaca;
+    }
+
     .order-status-result-title {
       font-size: 16px;
       font-weight: bold;
       color: #1d4ed8;
       margin-bottom: 6px;
+    }
+
+    .order-status-result-card.not-found .order-status-result-title {
+      color: #dc2626;
     }
 
     .order-status-result-sub {
@@ -1284,14 +1293,21 @@
         savePendingOrders(remaining);
       }
 
-      function mergeOrdersLists(primaryList, secondaryList) {
+      function mergeOrdersLists(primaryList, secondaryList, excludedIds) {
+        const blocked = excludedIds || new Set();
         const map = new Map();
         (Array.isArray(primaryList) ? primaryList : []).forEach(function (o) {
-          if (o && o.id) map.set(String(o.id), o);
+          if (!o || !o.id) return;
+          const sid = String(o.id);
+          if (blocked.has(sid)) return;
+          map.set(sid, o);
         });
         (Array.isArray(secondaryList) ? secondaryList : []).forEach(function (o) {
-          if (o && o.id && !map.has(String(o.id))) {
-            map.set(String(o.id), o);
+          if (!o || !o.id) return;
+          const sid = String(o.id);
+          if (blocked.has(sid)) return;
+          if (!map.has(sid)) {
+            map.set(sid, o);
           }
         });
         return Array.from(map.values());
@@ -1300,20 +1316,31 @@
       async function fetchOrders() {
         const localOrders = getLocalOrders();
         const pendingOrders = getPendingOrders();
-        const combinedLocal = mergeOrdersLists(pendingOrders, localOrders);
 
         try {
-          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, 7000);
+          const cacheBuster = (NPOINT_URL.indexOf("?") === -1 ? "?" : "&") + "_t=" + Date.now();
+          const res = await fetchWithTimeout(NPOINT_URL + cacheBuster, { cache: "no-store" }, 7000);
           if (!res.ok) throw new Error("fetch failed");
           const data = await res.json();
           const cloudOrders = Array.isArray(data.orders) ? data.orders : [];
-          const merged = mergeOrdersLists(cloudOrders, combinedLocal);
-          if (merged.length) {
-            saveLocalOrders(merged);
-          }
+          const permDeleted = new Set(
+            (Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds : []).map(String)
+          );
+          const trashedIds = new Set(
+            (Array.isArray(data.deletedOrders) ? data.deletedOrders : [])
+              .filter(o => o && o.id)
+              .map(o => String(o.id))
+          );
+          const excluded = new Set([...permDeleted, ...trashedIds]);
+
+          const validPending = pendingOrders.filter(o => o && o.id && !excluded.has(String(o.id)));
+          savePendingOrders(validPending);
+
+          const merged = mergeOrdersLists(cloudOrders, validPending, excluded);
+          saveLocalOrders(merged);
           return merged;
         } catch (e) {
-          return combinedLocal;
+          return mergeOrdersLists(pendingOrders, localOrders, new Set());
         }
       }
 
@@ -1328,8 +1355,9 @@
       async function saveOrders(orders, newlyCreatedOrder) {
         const pendingQueue = getPendingOrders();
         const baseLocal = mergeOrdersLists(
-          mergeOrdersLists(newlyCreatedOrder ? [newlyCreatedOrder] : [], pendingQueue),
-          orders
+          mergeOrdersLists(newlyCreatedOrder ? [newlyCreatedOrder] : [], pendingQueue, new Set()),
+          orders,
+          new Set()
         );
         saveLocalOrders(baseLocal);
 
@@ -1395,30 +1423,43 @@
         }).join("");
       }
 
-      function drawTrackerOrder(activeOrder, allMatched) {
+      function drawTrackerOrder(activeOrder, allMatched, isNotFoundState) {
         const metaEl = document.getElementById("orderMetaText");
         const badgeEl = document.getElementById("currentStageBadge");
         const customBadgeEl = document.getElementById("customStageBadge");
+        const resultCardEl = document.getElementById("orderStatusResultCard");
         const resultTitleEl = document.getElementById("orderStatusResultTitle");
         const resultSubEl = document.getElementById("orderStatusResultSub");
         if (!metaEl) return;
 
         if (!activeOrder) {
           if (matchedListEl) matchedListEl.innerHTML = "";
-          metaEl.textContent = "ابحث بكود الطلب أو رقم التليفون لمعرفة حالة طلبك";
+          metaEl.textContent = isNotFoundState
+            ? "الطلب غير موجود"
+            : "ابحث بكود الطلب أو رقم التليفون لمعرفة حالة طلبك";
+
           if (badgeEl) {
-            badgeEl.textContent = "الحالة الحالية: تم استلام الطلب";
+            badgeEl.textContent = isNotFoundState
+              ? "الحالة الحالية: غير موجود"
+              : "الحالة الحالية: في انتظار البحث";
             badgeEl.classList.remove("is-custom");
           }
           if (customBadgeEl) {
             customBadgeEl.style.display = "none";
             customBadgeEl.textContent = "";
           }
+          if (resultCardEl) {
+            resultCardEl.classList.toggle("not-found", Boolean(isNotFoundState));
+          }
           if (resultTitleEl) {
-            resultTitleEl.textContent = "حالة الطلب: تم استلام الطلب";
+            resultTitleEl.textContent = isNotFoundState
+              ? "هذا الطلب غير موجود"
+              : "حالة الطلب: ابحث عن طلبك";
           }
           if (resultSubEl) {
-            resultSubEl.textContent = "اكتب كود الطلب أو رقم الهاتف واضغط «تتبع الأوردر» لعرض تفاصيل حالة طلبك.";
+            resultSubEl.textContent = isNotFoundState
+              ? "لم يتم العثور على أي طلب مطابق لهذا الكود أو رقم الهاتف."
+              : "اكتب كود الطلب أو رقم الهاتف واضغط «تتبع الأوردر» لعرض تفاصيل حالة طلبك.";
           }
           return;
         }
@@ -1452,6 +1493,10 @@
           }
         }
 
+        if (resultCardEl) {
+          resultCardEl.classList.remove("not-found");
+        }
+
         if (resultTitleEl) {
           resultTitleEl.textContent = "حالة طلبك: " + finalStatusText;
         }
@@ -1471,7 +1516,7 @@
         const chosen = currentMatchedOrders.find(function (o) { return o.id === orderId; });
         if (!chosen) return;
         localStorage.setItem(LAST_ORDER_ID_KEY, chosen.id);
-        drawTrackerOrder(chosen, currentMatchedOrders);
+        drawTrackerOrder(chosen, currentMatchedOrders, false);
       };
 
       async function findAndRenderOrder(queryText) {
@@ -1487,9 +1532,14 @@
           currentMatchedOrders = [];
           const savedLastId = localStorage.getItem(LAST_ORDER_ID_KEY) || "";
           const lastOrd = savedLastId
-            ? orders.find(function (o) { return o.id === savedLastId; })
+            ? orders.find(function (o) { return String(o.id) === String(savedLastId); })
             : null;
-          drawTrackerOrder(lastOrd || null, lastOrd ? [lastOrd] : []);
+
+          if (!lastOrd && savedLastId) {
+            localStorage.removeItem(LAST_ORDER_ID_KEY);
+          }
+
+          drawTrackerOrder(lastOrd || null, lastOrd ? [lastOrd] : [], false);
           return;
         }
 
@@ -1506,17 +1556,20 @@
 
         if (!matched.length) {
           currentMatchedOrders = [];
+          if (String(localStorage.getItem(LAST_ORDER_ID_KEY) || "").toUpperCase() === upperCode) {
+            localStorage.removeItem(LAST_ORDER_ID_KEY);
+          }
           if (trackFeedback) {
             trackFeedback.textContent = "لم يتم العثور على طلب بهذا الكود أو رقم الهاتف.";
             trackFeedback.style.display = "block";
           }
-          drawTrackerOrder(null, []);
+          drawTrackerOrder(null, [], true);
           return;
         }
 
         currentMatchedOrders = matched;
         localStorage.setItem(LAST_ORDER_ID_KEY, matched[0].id);
-        drawTrackerOrder(matched[0], matched);
+        drawTrackerOrder(matched[0], matched, false);
       }
 
       if (trackBtn) {
@@ -1697,12 +1750,12 @@
             };
 
             addToPendingQueue(newOrder);
-            const currentLocal = mergeOrdersLists([newOrder], getLocalOrders());
+            const currentLocal = mergeOrdersLists([newOrder], getLocalOrders(), new Set());
             saveLocalOrders(currentLocal);
 
             localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
             currentMatchedOrders = [newOrder];
-            drawTrackerOrder(newOrder, currentMatchedOrders);
+            drawTrackerOrder(newOrder, currentMatchedOrders, false);
             renderReceiptAndWhatsappButtons(newOrder);
 
             wizardForm.reset();
