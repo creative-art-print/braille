@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة تحكم الأدمن - Creative Art</title>
+  <title>لوحة الأدمن - Creative Art</title>
   <style>
     :root {
       --primary: #1d4ed8;
@@ -16,7 +16,6 @@
       --border: #e2e8f0;
       --danger: #dc2626;
       --success: #15803d;
-      --warn: #b45309;
     }
 
     body {
@@ -91,38 +90,113 @@
       font-size: 18px;
     }
 
-    .admin-container {
-      max-width: 1240px;
-      margin: 26px auto 48px;
+    .admin-gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(11, 22, 51, 0.72);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 9999;
+    }
+
+    .admin-gate-overlay.hidden {
+      display: none;
+    }
+
+    .admin-gate-card {
+      width: 100%;
+      max-width: 420px;
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 26px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.3);
+      text-align: right;
+    }
+
+    .admin-gate-card h2 {
+      margin: 0 0 8px 0;
+      font-size: 21px;
+      color: var(--ink);
+    }
+
+    .admin-gate-card p {
+      margin: 0 0 16px 0;
+      font-size: 13.5px;
+      color: var(--muted);
+      line-height: 1.7;
+    }
+
+    .gate-field {
+      margin-bottom: 14px;
+    }
+
+    .gate-field label {
+      display: block;
+      font-weight: bold;
+      font-size: 13.5px;
+      margin-bottom: 6px;
+    }
+
+    .gate-field input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 15px;
+      box-sizing: border-box;
+      font-family: inherit;
+    }
+
+    .gate-field input:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
+    }
+
+    .gate-error {
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .admin-wrap {
+      max-width: 1260px;
+      margin: 24px auto 50px;
       padding: 0 18px;
     }
 
-    .admin-header-card {
+    .admin-top-banner {
       background: linear-gradient(135deg, #0f172a, #1e3a8a);
       color: #ffffff;
-      padding: 24px 28px;
       border-radius: 20px;
+      padding: 22px 26px;
       margin-bottom: 20px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 16px;
-      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
+      gap: 14px;
+      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
     }
 
-    .admin-header-card h1 {
+    .admin-top-banner h1 {
       margin: 0 0 6px 0;
-      font-size: clamp(22px, 3vw, 30px);
+      font-size: clamp(22px, 3vw, 28px);
     }
 
-    .admin-header-card p {
+    .admin-top-banner p {
       margin: 0;
+      font-size: 13.5px;
       color: #dbeafe;
-      font-size: 14px;
     }
 
-    .header-actions {
+    .banner-btns {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
@@ -142,7 +216,7 @@
       justify-content: center;
       gap: 6px;
       white-space: nowrap;
-      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
+      transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
@@ -183,34 +257,34 @@
       color: #1e293b;
     }
 
-    .stats-grid {
+    .stats-row {
       display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 12px;
       margin-bottom: 20px;
     }
 
-    .stat-card {
+    .stat-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 18px;
-      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
+      padding: 16px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
     }
 
-    .stat-label {
-      font-size: 13px;
+    .stat-box .label {
+      font-size: 12.5px;
       color: var(--muted);
       margin-bottom: 6px;
     }
 
-    .stat-value {
-      font-size: 26px;
+    .stat-box .num {
+      font-size: 24px;
       font-weight: 800;
       color: var(--ink);
     }
 
-    .panel-card {
+    .section-box {
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: 20px;
@@ -219,66 +293,53 @@
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
     }
 
-    .tabs-bar {
+    .section-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .section-head h2 {
+      margin: 0;
+      font-size: 19px;
+      color: var(--ink);
+    }
+
+    .filters-bar {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
-      margin-bottom: 18px;
-      border-bottom: 1px solid var(--border);
-      padding-bottom: 12px;
+      margin-bottom: 14px;
     }
 
-    .tab-btn {
-      padding: 9px 16px;
-      border-radius: 10px;
-      border: 1px solid var(--border);
-      background: var(--surface-soft);
-      color: var(--muted);
-      font-weight: bold;
-      font-size: 13.5px;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .tab-btn.active {
-      background: #eff6ff;
-      color: var(--primary);
-      border-color: var(--primary);
-    }
-
-    .toolbar-row {
-      display: flex;
-      gap: 12px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-      align-items: center;
-    }
-
-    .toolbar-row input,
-    .toolbar-row select {
-      padding: 10px 14px;
+    .filters-bar input,
+    .filters-bar select {
+      padding: 10px 13px;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      font-size: 14px;
+      font-size: 13.5px;
       font-family: inherit;
       background: #ffffff;
     }
 
-    .toolbar-row input {
+    .filters-bar input {
       flex: 1;
       min-width: 220px;
     }
 
-    .status-banner {
+    .notice-bar {
       display: none;
-      padding: 11px 14px;
-      border-radius: 12px;
+      padding: 10px 14px;
+      border-radius: 10px;
       font-size: 13.5px;
       font-weight: bold;
       margin-bottom: 14px;
     }
 
-    .table-wrap {
+    .table-responsive {
       width: 100%;
       overflow-x: auto;
       border: 1px solid var(--border);
@@ -288,12 +349,12 @@
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 860px;
+      min-width: 900px;
       background: #ffffff;
     }
 
     th, td {
-      padding: 12px 12px;
+      padding: 11px 12px;
       border-bottom: 1px solid var(--border);
       text-align: right;
       font-size: 13px;
@@ -302,8 +363,8 @@
 
     th {
       background: #f8fafc;
-      color: var(--ink);
       font-weight: 800;
+      color: var(--ink);
       white-space: nowrap;
     }
 
@@ -311,19 +372,19 @@
       border-bottom: none;
     }
 
-    .order-code-pill {
+    .code-tag {
       display: inline-block;
       background: #eff6ff;
       color: var(--primary);
       border: 1px dashed var(--primary);
-      padding: 4px 9px;
+      padding: 3px 8px;
       border-radius: 8px;
       font-weight: bold;
       font-size: 12.5px;
       margin-bottom: 4px;
     }
 
-    .stage-badge {
+    .badge-stage {
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
@@ -334,20 +395,20 @@
       margin-bottom: 6px;
     }
 
-    .stage-badge.custom {
+    .badge-stage.custom {
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #fcd34d;
     }
 
-    .controls-stack {
+    .stage-box {
       display: grid;
       gap: 6px;
-      min-width: 190px;
+      min-width: 195px;
     }
 
-    .controls-stack select,
-    .controls-stack input {
+    .stage-box select,
+    .stage-box input {
       padding: 7px 9px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -357,36 +418,37 @@
       box-sizing: border-box;
     }
 
-    .action-btns-row {
+    .row-actions {
       display: flex;
       gap: 6px;
       flex-wrap: wrap;
     }
 
-    .btn-sm {
+    .btn-xs {
       padding: 6px 10px;
       font-size: 12px;
       border-radius: 8px;
     }
 
-    .empty-state {
+    .empty-msg {
       text-align: center;
-      padding: 32px 16px;
+      padding: 26px 14px;
       color: var(--muted);
-      font-size: 14px;
+      font-size: 13.5px;
     }
 
-    .tab-pane {
-      display: none;
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
     }
 
-    .tab-pane.active {
-      display: block;
-    }
-
-    @media (max-width: 900px) {
-      .stats-grid {
+    @media (max-width: 1050px) {
+      .stats-row {
         grid-template-columns: repeat(2, 1fr);
+      }
+      .two-col-grid {
+        grid-template-columns: 1fr;
       }
     }
 
@@ -406,7 +468,7 @@
     }
 
     @media (max-width: 520px) {
-      .stats-grid {
+      .stats-row {
         grid-template-columns: 1fr;
       }
     }
@@ -429,115 +491,123 @@
     </nav>
   </header>
 
-  <main class="admin-container">
-    <section class="admin-header-card">
+  <!-- شاشة دخول الأدمن -->
+  <div class="admin-gate-overlay" id="adminGateOverlay">
+    <form class="admin-gate-card" id="adminGateForm">
+      <h2>دخول الأدمن</h2>
+      <p>أدخل اسم المستخدم وكلمة السر لفتح لوحة التحكم وتسجيل الدخول في السجل.</p>
+      <div class="gate-field">
+        <label for="gateUser">اسم المستخدم</label>
+        <input type="text" id="gateUser" placeholder="اكتب اسم المستخدم..." />
+      </div>
+      <div class="gate-field">
+        <label for="gatePassword">كلمة السر</label>
+        <input type="password" id="gatePassword" placeholder="اكتب كلمة السر..." />
+      </div>
+      <div class="gate-error" id="gateError">اسم المستخدم أو كلمة السر غير صحيحة.</div>
+      <div class="row-actions" style="justify-content: space-between;">
+        <button type="submit" class="btn btn-primary">دخول</button>
+        <a href="login.html" class="btn btn-secondary">تسجيل الدخول</a>
+      </div>
+    </form>
+  </div>
+
+  <main class="admin-wrap" id="adminMainContent">
+    <section class="admin-top-banner">
       <div>
         <h1>لوحة تحكم الأدمن — Creative Art</h1>
-        <p id="lastSyncLabel">جاري تحميل البيانات ومزامنتها مع السحابة...</p>
+        <p id="syncStatusText">جاري مزامنة البيانات مع السحابة...</p>
       </div>
-      <div class="header-actions">
-        <button type="button" class="btn btn-light" id="refreshCloudBtn">تحديث وسحب من السحابة</button>
-        <a href="order.html" class="btn btn-primary">فتح صفحة الطلبات</a>
-      </div>
-    </section>
-
-    <section class="stats-grid">
-      <div class="stat-card">
-        <div class="stat-label">إجمالي الطلبات النشطة</div>
-        <div class="stat-value" id="statActiveOrders">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">قيد التجهيز / التوصيل</div>
-        <div class="stat-value" id="statInProgress">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">سلة المحذوفات</div>
-        <div class="stat-value" id="statDeletedOrders">0</div>
-      </div>
-      <div class="stat-card">
-        <div class="stat-label">سجل الزيارات</div>
-        <div class="stat-value" id="statVisitors">0</div>
+      <div class="banner-btns">
+        <button type="button" class="btn btn-light" id="refreshOrdersBtn">تحديث وسحب الأوردرات</button>
+        <button type="button" class="btn btn-secondary" id="lockAdminBtn">قفل اللوحة</button>
+        <a href="order.html" class="btn btn-primary">صفحة الأوردرات</a>
       </div>
     </section>
 
-    <section class="panel-card">
-      <div class="tabs-bar">
-        <button type="button" class="tab-btn active" data-tab="ordersTab">الطلبات النشطة</button>
-        <button type="button" class="tab-btn" data-tab="trashTab">سلة المحذوفات</button>
-        <button type="button" class="tab-btn" data-tab="visitorsTab">سجل الزيارات</button>
-        <button type="button" class="tab-btn" data-tab="usersTab">المستخدمون وسجل الدخول</button>
+    <section class="stats-row">
+      <div class="stat-box">
+        <div class="label">إجمالي الأوردرات</div>
+        <div class="num" id="countTotalOrders">0</div>
       </div>
-
-      <div class="status-banner" id="adminStatusBanner"></div>
-
-      <div class="tab-pane active" id="ordersTab">
-        <div class="toolbar-row">
-          <input type="text" id="orderSearchInput" placeholder="ابحث بكود الطلب (ORD-...) أو الاسم أو رقم التليفون..." />
-          <select id="stageFilterSelect">
-            <option value="ALL">كل الحالات</option>
-            <option value="0">تم استلام الطلب</option>
-            <option value="1">قيد التجهيز</option>
-            <option value="2">خرج للتوصيل</option>
-            <option value="3">تم التوصيل</option>
-            <option value="CUSTOM">حالة مخصصة</option>
-          </select>
-        </div>
-
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الكود والتاريخ</th>
-                <th>بيانات العميل</th>
-                <th>الطلب والكمية</th>
-                <th>التفاصيل والملف</th>
-                <th>الجهاز والموقع</th>
-                <th>الحالة والتحكم</th>
-              </tr>
-            </thead>
-            <tbody id="activeOrdersTbody"></tbody>
-          </table>
-        </div>
+      <div class="stat-box">
+        <div class="label">قيد التجهيز / التوصيل</div>
+        <div class="num" id="countActiveWork">0</div>
       </div>
-
-      <div class="tab-pane" id="trashTab">
-        <div class="toolbar-row">
-          <button type="button" class="btn btn-danger btn-sm" id="emptyTrashBtn">إفراغ سلة المحذوفات نهائياً</button>
-        </div>
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الكود والتاريخ</th>
-                <th>العميل</th>
-                <th>الطلب</th>
-                <th>الإجراءات</th>
-              </tr>
-            </thead>
-            <tbody id="deletedOrdersTbody"></tbody>
-          </table>
-        </div>
+      <div class="stat-box">
+        <div class="label">سلة المحذوفات</div>
+        <div class="num" id="countTrash">0</div>
       </div>
-
-      <div class="tab-pane" id="visitorsTab">
-        <div class="table-wrap">
-          <table>
-            <thead>
-              <tr>
-                <th>الوقت</th>
-                <th>الصفحة</th>
-                <th>الجهاز</th>
-                <th>الموقع</th>
-              </tr>
-            </thead>
-            <tbody id="visitorsTbody"></tbody>
-          </table>
-        </div>
+      <div class="stat-box">
+        <div class="label">المستخدمون</div>
+        <div class="num" id="countUsers">0</div>
       </div>
+      <div class="stat-box">
+        <div class="label">الزيارات</div>
+        <div class="num" id="countVisitors">0</div>
+      </div>
+    </section>
 
-      <div class="tab-pane" id="usersTab">
-        <h3 style="margin-top:0; font-size:16px;">المستخدمون المسجلون</h3>
-        <div class="table-wrap" style="margin-bottom:20px;">
+    <div class="notice-bar" id="adminNoticeBar"></div>
+
+    <section class="section-box" id="ordersSection">
+      <div class="section-head">
+        <h2>الأوردرات والطلبات</h2>
+      </div>
+      <div class="filters-bar">
+        <input type="text" id="searchOrdersInput" placeholder="ابحث بكود الطلب (ORD-...) أو الاسم أو رقم التليفون أو العنوان..." />
+        <select id="filterStageSelect">
+          <option value="ALL">كل الحالات</option>
+          <option value="0">تم استلام الطلب</option>
+          <option value="1">قيد التجهيز</option>
+          <option value="2">خرج للتوصيل</option>
+          <option value="3">تم التوصيل</option>
+          <option value="CUSTOM">حالة مخصصة</option>
+        </select>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>الكود والتاريخ</th>
+              <th>بيانات العميل</th>
+              <th>الطلب والكمية</th>
+              <th>التفاصيل والملف</th>
+              <th>الجهاز والموقع</th>
+              <th>الحالة والتحكم</th>
+            </tr>
+          </thead>
+          <tbody id="ordersTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="section-box" id="trashSection">
+      <div class="section-head">
+        <h2>سلة المحذوفات</h2>
+        <button type="button" class="btn btn-danger btn-xs" id="clearTrashBtn">إفراغ سلة المحذوفات نهائياً</button>
+      </div>
+      <div class="table-responsive">
+        <table>
+          <thead>
+            <tr>
+              <th>الكود والتاريخ</th>
+              <th>العميل</th>
+              <th>الطلب</th>
+              <th>الإجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="trashTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="two-col-grid">
+      <section class="section-box" id="usersSection">
+        <div class="section-head">
+          <h2>المستخدمون وسجل تسجيل الدخول</h2>
+        </div>
+        <div class="table-responsive" style="margin-bottom: 14px;">
           <table>
             <thead>
               <tr>
@@ -546,25 +616,42 @@
                 <th>الدور</th>
               </tr>
             </thead>
-            <tbody id="usersTbody"></tbody>
+            <tbody id="usersTableBody"></tbody>
           </table>
         </div>
-
-        <h3 style="margin-top:0; font-size:16px;">سجل تسجيل الدخول</h3>
-        <div class="table-wrap">
+        <div class="table-responsive">
           <table>
             <thead>
               <tr>
-                <th>الوقت</th>
+                <th>وقت الدخول</th>
                 <th>المستخدم / الهاتف</th>
                 <th>الجهاز</th>
               </tr>
             </thead>
-            <tbody id="loginLogsTbody"></tbody>
+            <tbody id="loginLogsTableBody"></tbody>
           </table>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <section class="section-box" id="visitorsSection">
+        <div class="section-head">
+          <h2>سجل الزيارات</h2>
+        </div>
+        <div class="table-responsive">
+          <table>
+            <thead>
+              <tr>
+                <th>وقت الزيارة</th>
+                <th>الصفحة</th>
+                <th>الجهاز</th>
+                <th>الموقع</th>
+              </tr>
+            </thead>
+            <tbody id="visitorsTableBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
   </main>
 
   <script>
@@ -577,6 +664,9 @@
       const USERS_KEY = "creativeArtUsers";
       const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
       const VISITOR_LOGS_KEY = "creativeArtVisitorLogs";
+      const ADMIN_SESSION_KEY = "creativeArtAdminVerifiedSession";
+      const ADMIN_USERNAME = "mohamed creative";
+      const ADMIN_PASSWORD = "Mohamed#1234 Art";
       const REQUEST_TIMEOUT_MS = 6000;
 
       const ORDER_STAGES = [
@@ -586,7 +676,7 @@
         "تم التوصيل"
       ];
 
-      let adminPayloadCache = {
+      let adminData = {
         orders: [],
         deletedOrders: [],
         permanentDeletedIds: [],
@@ -594,23 +684,97 @@
         loginLogs: [],
         visitorLogs: []
       };
-      let rawCloudObj = {};
-      let isSavingCloud = false;
+      let cloudRaw = {};
+      let isSyncing = false;
 
-      const bannerEl = document.getElementById("adminStatusBanner");
-      const lastSyncEl = document.getElementById("lastSyncLabel");
-      const refreshBtn = document.getElementById("refreshCloudBtn");
-      const searchInput = document.getElementById("orderSearchInput");
-      const stageFilterSelect = document.getElementById("stageFilterSelect");
-      const emptyTrashBtn = document.getElementById("emptyTrashBtn");
+      const gateOverlay = document.getElementById("adminGateOverlay");
+      const gateForm = document.getElementById("adminGateForm");
+      const gateUser = document.getElementById("gateUser");
+      const gatePassword = document.getElementById("gatePassword");
+      const gateError = document.getElementById("gateError");
+      const lockAdminBtn = document.getElementById("lockAdminBtn");
+      const refreshOrdersBtn = document.getElementById("refreshOrdersBtn");
+      const searchOrdersInput = document.getElementById("searchOrdersInput");
+      const filterStageSelect = document.getElementById("filterStageSelect");
+      const clearTrashBtn = document.getElementById("clearTrashBtn");
+      const noticeBar = document.getElementById("adminNoticeBar");
+      const syncStatusText = document.getElementById("syncStatusText");
 
-      function showBanner(msg, isOk) {
-        if (!bannerEl) return;
-        bannerEl.style.display = "block";
-        bannerEl.style.background = isOk ? "#ecfdf5" : "#fef2f2";
-        bannerEl.style.color = isOk ? "#15803d" : "#b91c1c";
-        bannerEl.style.border = isOk ? "1px solid #86efac" : "1px solid #fecaca";
-        bannerEl.textContent = msg;
+      function normalizeUser(val) {
+        return String(val || "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function isAdminVerified() {
+        return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
+      }
+
+      function setAdminVerified(verified, usernameUsed) {
+        if (verified) {
+          sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
+          if (gateOverlay) gateOverlay.classList.add("hidden");
+          if (gateError) gateError.style.display = "none";
+          recordAdminLoginEntry(usernameUsed);
+        } else {
+          sessionStorage.removeItem(ADMIN_SESSION_KEY);
+          if (gateUser) gateUser.value = "";
+          if (gatePassword) gatePassword.value = "";
+          if (gateOverlay) gateOverlay.classList.remove("hidden");
+        }
+      }
+
+      function recordAdminLoginEntry(usernameUsed) {
+        const ua = navigator.userAgent || "";
+        const deviceName = /Mobile|Android|iPhone/i.test(ua)
+          ? (/iPhone/i.test(ua) ? "iPhone" : "Android / هاتف")
+          : "كمبيوتر / لابتوب";
+        const now = new Date();
+        const labelUser = usernameUsed ? "أدمن (" + usernameUsed + ")" : "دخول لوحة الأدمن";
+        const entry = {
+          id: "ADM-LOG-" + now.getTime(),
+          timestamp: now.getTime(),
+          phone: usernameUsed || ADMIN_USERNAME,
+          user: labelUser,
+          device: deviceName,
+          loggedAt: now.toLocaleString("ar-EG")
+        };
+        const currentLogs = safeReadArray(LOGIN_LOGS_KEY);
+        const updatedLogs = [entry].concat(currentLogs).slice(0, 200);
+        saveLocalArray(LOGIN_LOGS_KEY, updatedLogs);
+        adminData = Object.assign({}, adminData, { loginLogs: sortLogsDescending(updatedLogs) });
+        renderUsersAndLogs(adminData);
+        syncSnapshotToCloud(adminData);
+      }
+
+      if (gateForm) {
+        gateForm.addEventListener("submit", function (e) {
+          e.preventDefault();
+          const u = normalizeUser(gateUser ? gateUser.value : "");
+          const p = String(gatePassword ? gatePassword.value : "").trim();
+          const userOk = u === normalizeUser(ADMIN_USERNAME);
+          const passOk = p === ADMIN_PASSWORD;
+
+          if (userOk && passOk) {
+            setAdminVerified(true, ADMIN_USERNAME);
+            refreshFromCloudAndRender(true);
+          } else {
+            if (gateError) gateError.style.display = "block";
+          }
+        });
+      }
+
+      if (lockAdminBtn) {
+        lockAdminBtn.addEventListener("click", function () {
+          setAdminVerified(false);
+        });
+      }
+
+      function showNotice(msg, ok) {
+        if (!noticeBar) return;
+        noticeBar.style.display = "block";
+        noticeBar.style.background = ok ? "#ecfdf5" : "#fef2f2";
+        noticeBar.style.color = ok ? "#15803d" : "#b91c1c";
+        noticeBar.style.border = ok ? "1px solid #86efac" : "1px solid #fecaca";
+        noticeBar.textContent = msg;
       }
 
       function escapeHtml(str) {
@@ -643,9 +807,7 @@
         if (directCustom) return directCustom;
         const rawStage = String(orderObj.stage || orderObj.status || "").trim();
         const cleaned = rawStage.replace(/^\d+\.\s*/, "").trim();
-        if (cleaned && ORDER_STAGES.indexOf(cleaned) === -1) {
-          return cleaned;
-        }
+        if (cleaned && ORDER_STAGES.indexOf(cleaned) === -1) return cleaned;
         return "";
       }
 
@@ -732,7 +894,7 @@
       async function loadAllAdminData(preferCloud) {
         const snapshot = readLocalSnapshot();
         if (!preferCloud) {
-          adminPayloadCache = snapshot;
+          adminData = snapshot;
           return snapshot;
         }
 
@@ -741,29 +903,25 @@
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
           if (!data || typeof data !== "object") {
-            adminPayloadCache = snapshot;
+            adminData = snapshot;
             return snapshot;
           }
-          rawCloudObj = data;
+          cloudRaw = data;
 
           const cloudPerm = Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds.map(String) : [];
           const permanentDeletedIds = Array.from(new Set(cloudPerm.concat(snapshot.permanentDeletedIds)));
           const permSet = new Set(permanentDeletedIds);
 
-          const localDeletedMap = new Map(
-            (snapshot.deletedOrders || []).map(o => [String(o.id), o])
-          );
+          const localDeletedMap = new Map((snapshot.deletedOrders || []).map(o => [String(o.id), o]));
           (Array.isArray(data.deletedOrders) ? data.deletedOrders : []).forEach(o => {
             if (o && o.id && !permSet.has(String(o.id)) && !localDeletedMap.has(String(o.id))) {
               localDeletedMap.set(String(o.id), o);
             }
           });
 
-          const localOrdersMap = new Map(
-            (snapshot.orders || []).map(o => [String(o.id), o])
-          );
-
+          const localOrdersMap = new Map((snapshot.orders || []).map(o => [String(o.id), o]));
           const mergedOrdersMap = new Map();
+
           (Array.isArray(data.orders) ? data.orders : []).forEach(cloudOrd => {
             if (!cloudOrd || !cloudOrd.id) return;
             const idStr = String(cloudOrd.id);
@@ -780,30 +938,25 @@
             }
           });
 
-          const mergedSnapshot = {
+          const mergedSnap = {
             orders: Array.from(mergedOrdersMap.values()),
             deletedOrders: Array.from(localDeletedMap.values()),
             permanentDeletedIds,
             users: mergeByKey(Array.isArray(data.users) ? data.users : [], snapshot.users, "phone"),
-            loginLogs: sortLogsDescending(
-              mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], snapshot.loginLogs, "id")
-            ),
-            visitorLogs: sortLogsDescending(
-              mergeByKey(Array.isArray(data.visitorLogs) ? data.visitorLogs : [], snapshot.visitorLogs, "id")
-            )
+            loginLogs: sortLogsDescending(mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], snapshot.loginLogs, "id")),
+            visitorLogs: sortLogsDescending(mergeByKey(Array.isArray(data.visitorLogs) ? data.visitorLogs : [], snapshot.visitorLogs, "id"))
           };
 
-          persistSnapshotLocally(mergedSnapshot);
-          adminPayloadCache = mergedSnapshot;
-
-          if (lastSyncEl) {
-            lastSyncEl.textContent = "تمت المزامنة مع السحابة — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+          persistSnapshotLocally(mergedSnap);
+          adminData = mergedSnap;
+          if (syncStatusText) {
+            syncStatusText.textContent = "متصل بالسحابة — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
           }
-          return mergedSnapshot;
+          return mergedSnap;
         } catch (err) {
-          adminPayloadCache = snapshot;
-          if (lastSyncEl) {
-            lastSyncEl.textContent = "عرض البيانات المحفوظة محلياً (تعذر الاتصال بالسحابة حالياً)";
+          adminData = snapshot;
+          if (syncStatusText) {
+            syncStatusText.textContent = "عرض البيانات المحفوظة محلياً (تعذر الاتصال بالسحابة حالياً)";
           }
           return snapshot;
         }
@@ -811,20 +964,20 @@
 
       async function syncSnapshotToCloud(snap) {
         persistSnapshotLocally(snap);
-        adminPayloadCache = snap;
+        adminData = snap;
 
-        if (isSavingCloud) return false;
-        isSavingCloud = true;
+        if (isSyncing) return false;
+        isSyncing = true;
 
         try {
-          let latestCloud = Object.assign({}, rawCloudObj);
+          let latestCloud = Object.assign({}, cloudRaw);
           try {
             const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
             if (getRes.ok) {
               const fetched = await getRes.json();
               if (fetched && typeof fetched === "object") {
                 latestCloud = fetched;
-                rawCloudObj = fetched;
+                cloudRaw = fetched;
               }
             }
           } catch (e) {}
@@ -846,80 +999,68 @@
 
           if (!res.ok) throw new Error("HTTP " + res.status);
           saveLocalArray(PENDING_ORDERS_KEY, []);
-          showBanner("تم حفظ التعديلات ومزامنتها على السحابة بنجاح.", true);
+          showNotice("تم حفظ التعديلات ومزامنتها على السحابة بنجاح.", true);
           return true;
         } catch (err) {
-          showBanner("تم حفظ التعديل محلياً؛ تعذر رفعه للسحابة الآن (" + (err.message || "خطأ شبكة") + ").", false);
+          showNotice("تم حفظ التعديل محلياً؛ تعذر رفعه للسحابة الآن (" + (err.message || "خطأ شبكة") + ").", false);
           return false;
         } finally {
-          isSavingCloud = false;
+          isSyncing = false;
         }
       }
 
       function renderStats(snap) {
-        const activeCount = snap.orders.length;
-        const inProgressCount = snap.orders.filter(o => {
-          const idx = resolveOrderStageIndex(o);
-          return idx === 1 || idx === 2 || Boolean(getCustomStageText(o));
-        }).length;
-        const trashCount = snap.deletedOrders.length;
-        const visitorsCount = snap.visitorLogs.length;
-
-        document.getElementById("statActiveOrders").textContent = String(activeCount);
-        document.getElementById("statInProgress").textContent = String(inProgressCount);
-        document.getElementById("statDeletedOrders").textContent = String(trashCount);
-        document.getElementById("statVisitors").textContent = String(visitorsCount);
+        document.getElementById("countTotalOrders").textContent = String(snap.orders.length);
+        document.getElementById("countActiveWork").textContent = String(
+          snap.orders.filter(o => {
+            const idx = resolveOrderStageIndex(o);
+            return idx === 1 || idx === 2 || Boolean(getCustomStageText(o));
+          }).length
+        );
+        document.getElementById("countTrash").textContent = String(snap.deletedOrders.length);
+        document.getElementById("countUsers").textContent = String(snap.users.length);
+        document.getElementById("countVisitors").textContent = String(snap.visitorLogs.length);
       }
 
-      function renderActiveOrders(snap) {
-        const tbody = document.getElementById("activeOrdersTbody");
+      function renderOrders(snap) {
+        const tbody = document.getElementById("ordersTableBody");
         if (!tbody) return;
 
-        const q = String(searchInput?.value || "").trim().toLowerCase();
-        const filterVal = stageFilterSelect ? stageFilterSelect.value : "ALL";
+        const q = String(searchOrdersInput?.value || "").trim().toLowerCase();
+        const fVal = filterStageSelect ? filterStageSelect.value : "ALL";
 
-        const filtered = snap.orders.filter(o => {
+        const list = snap.orders.filter(o => {
           const customText = getCustomStageText(o);
           const idx = resolveOrderStageIndex(o);
 
-          if (filterVal === "CUSTOM" && !customText) return false;
-          if (filterVal !== "ALL" && filterVal !== "CUSTOM" && (customText || idx !== Number(filterVal))) {
-            return false;
-          }
+          if (fVal === "CUSTOM" && !customText) return false;
+          if (fVal !== "ALL" && fVal !== "CUSTOM" && (customText || idx !== Number(fVal))) return false;
 
           if (!q) return true;
-          const hay = [
-            o.id,
-            o.customerName,
-            o.phone,
-            o.secondPhone,
-            o.address,
-            o.service,
-            customText
-          ].join(" ").toLowerCase();
+          const hay = [o.id, o.customerName, o.phone, o.secondPhone, o.address, o.service, customText].join(" ").toLowerCase();
           return hay.indexOf(q) !== -1;
         });
 
-        if (!filtered.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">لا توجد طلبات مطابقة للعرض حالياً.</td></tr>';
+        if (!list.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-msg">لا توجد أوردرات مطابقة للعرض حالياً.</td></tr>';
           return;
         }
 
-        tbody.innerHTML = filtered.map(o => {
+        tbody.innerHTML = list.map(o => {
           const customText = getCustomStageText(o);
           const idx = resolveOrderStageIndex(o);
-          const displayBadge = customText || ORDER_STAGES[idx] || ORDER_STAGES[0];
+          const badgeText = customText || ORDER_STAGES[idx] || ORDER_STAGES[0];
           const safeId = escapeHtml(o.id);
 
           return (
-            '<tr data-order-id="' + safeId + '">' +
+            '<tr data-id="' + safeId + '">' +
               '<td>' +
-                '<div class="order-code-pill">' + safeId + '</div><br />' +
+                '<div class="code-tag">' + safeId + '</div><br />' +
                 '<span style="color:#64748b; font-size:12px;">' + escapeHtml(o.createdAt || "-") + '</span>' +
               '</td>' +
               '<td>' +
                 '<strong>' + escapeHtml(o.customerName || "-") + '</strong><br />' +
-                '<span>هاتف: ' + escapeHtml(o.phone || "-") + '</span><br />' +
+                '<span>تليفون: ' + escapeHtml(o.phone || "-") + '</span><br />' +
                 '<span style="color:#64748b; font-size:12px;">آخر: ' + escapeHtml(o.secondPhone || "-") + '</span><br />' +
                 '<span style="color:#475569; font-size:12px;">' + escapeHtml(o.address || "-") + '</span>' +
               '</td>' +
@@ -928,7 +1069,7 @@
                 '<span>الكمية: ' + escapeHtml(o.qty || 1) + '</span>' +
               '</td>' +
               '<td>' +
-                '<div style="max-width:220px; word-break:break-word;">' + escapeHtml(o.notes || "لا توجد ملاحظات") + '</div>' +
+                '<div style="max-width:210px; word-break:break-word;">' + escapeHtml(o.notes || "لا توجد ملاحظات") + '</div>' +
                 '<div style="color:#1d4ed8; font-size:12px; margin-top:4px;">ملف: ' + escapeHtml(o.fileName || "لا يوجد") + '</div>' +
               '</td>' +
               '<td>' +
@@ -936,17 +1077,17 @@
                 '<div style="color:#64748b; font-size:12px;">' + escapeHtml((o.country || "-") + " - " + (o.city || "-")) + '</div>' +
               '</td>' +
               '<td>' +
-                '<div class="controls-stack">' +
-                  '<span class="stage-badge ' + (customText ? "custom" : "") + '">' + escapeHtml(displayBadge) + '</span>' +
-                  '<select class="stage-select" data-id="' + safeId + '">' +
+                '<div class="stage-box">' +
+                  '<span class="badge-stage ' + (customText ? "custom" : "") + '">' + escapeHtml(badgeText) + '</span>' +
+                  '<select class="ord-stage-select">' +
                     ORDER_STAGES.map((st, sIdx) => (
                       '<option value="' + sIdx + '" ' + (!customText && idx === sIdx ? "selected" : "") + '>' + st + '</option>'
                     )).join("") +
                   '</select>' +
-                  '<input type="text" class="custom-stage-input" data-id="' + safeId + '" placeholder="حالة مخصصة (اختياري)..." value="' + escapeHtml(customText) + '" />' +
-                  '<div class="action-btns-row">' +
-                    '<button type="button" class="btn btn-primary btn-sm save-stage-btn" data-id="' + safeId + '">حفظ الحالة</button>' +
-                    '<button type="button" class="btn btn-danger btn-sm move-trash-btn" data-id="' + safeId + '">حذف</button>' +
+                  '<input type="text" class="ord-custom-input" placeholder="حالة مخصصة (اختياري)..." value="' + escapeHtml(customText) + '" />' +
+                  '<div class="row-actions">' +
+                    '<button type="button" class="btn btn-primary btn-xs save-ord-btn" data-id="' + safeId + '">حفظ</button>' +
+                    '<button type="button" class="btn btn-danger btn-xs del-ord-btn" data-id="' + safeId + '">حذف</button>' +
                   '</div>' +
                 '</div>' +
               '</td>' +
@@ -954,46 +1095,43 @@
           );
         }).join("");
 
-        tbody.querySelectorAll(".save-stage-btn").forEach(btn => {
+        tbody.querySelectorAll(".save-ord-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-id");
-            const row = tbody.querySelector('tr[data-order-id="' + CSS.escape(id) + '"]');
-            const selectEl = row ? row.querySelector(".stage-select") : null;
-            const customEl = row ? row.querySelector(".custom-stage-input") : null;
+            const tr = tbody.querySelector('tr[data-id="' + CSS.escape(id) + '"]');
+            const sIdx = Number(tr?.querySelector(".ord-stage-select")?.value || 0);
+            const cText = String(tr?.querySelector(".ord-custom-input")?.value || "").trim();
+            const baseLabel = ORDER_STAGES[sIdx] || ORDER_STAGES[0];
 
-            const newStageIndex = Number(selectEl ? selectEl.value : 0);
-            const newCustomStage = String(customEl ? customEl.value : "").trim();
-            const baseStageName = ORDER_STAGES[newStageIndex] || ORDER_STAGES[0];
-
-            const nextOrders = adminPayloadCache.orders.map(item => {
+            const nextOrders = adminData.orders.map(item => {
               if (String(item.id) !== String(id)) return item;
               return Object.assign({}, item, {
-                stageIndex: newStageIndex,
-                stage: newCustomStage || baseStageName,
-                status: newCustomStage || baseStageName,
-                customStage: newCustomStage,
+                stageIndex: sIdx,
+                stage: cText || baseLabel,
+                status: cText || baseLabel,
+                customStage: cText,
                 updatedAt: new Date().toLocaleString("ar-EG")
               });
             });
 
-            const nextSnap = Object.assign({}, adminPayloadCache, { orders: nextOrders });
+            const nextSnap = Object.assign({}, adminData, { orders: nextOrders });
             renderAll(nextSnap);
             await syncSnapshotToCloud(nextSnap);
           });
         });
 
-        tbody.querySelectorAll(".move-trash-btn").forEach(btn => {
+        tbody.querySelectorAll(".del-ord-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-id");
-            const target = adminPayloadCache.orders.find(o => String(o.id) === String(id));
+            const target = adminData.orders.find(o => String(o.id) === String(id));
             if (!target) return;
 
-            const remaining = adminPayloadCache.orders.filter(o => String(o.id) !== String(id));
+            const remaining = adminData.orders.filter(o => String(o.id) !== String(id));
             const nextDeleted = [Object.assign({}, target, { deletedAt: new Date().toLocaleString("ar-EG") })].concat(
-              adminPayloadCache.deletedOrders.filter(o => String(o.id) !== String(id))
+              adminData.deletedOrders.filter(o => String(o.id) !== String(id))
             );
 
-            const nextSnap = Object.assign({}, adminPayloadCache, {
+            const nextSnap = Object.assign({}, adminData, {
               orders: remaining,
               deletedOrders: nextDeleted
             });
@@ -1004,11 +1142,11 @@
       }
 
       function renderTrash(snap) {
-        const tbody = document.getElementById("deletedOrdersTbody");
+        const tbody = document.getElementById("trashTableBody");
         if (!tbody) return;
 
         if (!snap.deletedOrders.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="empty-state">سلة المحذوفات فارغة.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">سلة المحذوفات فارغة.</td></tr>';
           return;
         }
 
@@ -1016,166 +1154,148 @@
           const safeId = escapeHtml(o.id);
           return (
             '<tr>' +
-              '<td><div class="order-code-pill">' + safeId + '</div><br /><span style="font-size:12px; color:#64748b;">' + escapeHtml(o.deletedAt || o.createdAt || "-") + '</span></td>' +
+              '<td><div class="code-tag">' + safeId + '</div><br /><span style="font-size:12px; color:#64748b;">' + escapeHtml(o.deletedAt || o.createdAt || "-") + '</span></td>' +
               '<td><strong>' + escapeHtml(o.customerName || "-") + '</strong><br /><span>' + escapeHtml(o.phone || "-") + '</span></td>' +
               '<td>' + escapeHtml((o.service || "-") + " × " + (o.qty || 1)) + '</td>' +
               '<td>' +
-                '<div class="action-btns-row">' +
-                  '<button type="button" class="btn btn-success btn-sm restore-order-btn" data-id="' + safeId + '">استعادة</button>' +
-                  '<button type="button" class="btn btn-danger btn-sm perm-delete-btn" data-id="' + safeId + '">حذف نهائي</button>' +
+                '<div class="row-actions">' +
+                  '<button type="button" class="btn btn-success btn-xs restore-btn" data-id="' + safeId + '">استعادة</button>' +
+                  '<button type="button" class="btn btn-danger btn-xs perm-btn" data-id="' + safeId + '">حذف نهائي</button>' +
                 '</div>' +
               '</td>' +
             '</tr>'
           );
         }).join("");
 
-        tbody.querySelectorAll(".restore-order-btn").forEach(btn => {
+        tbody.querySelectorAll(".restore-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-id");
-            const target = adminPayloadCache.deletedOrders.find(o => String(o.id) === String(id));
+            const target = adminData.deletedOrders.find(o => String(o.id) === String(id));
             if (!target) return;
+            const restored = Object.assign({}, target);
+            delete restored.deletedAt;
 
-            const restoredObj = Object.assign({}, target);
-            delete restoredObj.deletedAt;
-
-            const nextDeleted = adminPayloadCache.deletedOrders.filter(o => String(o.id) !== String(id));
-            const nextOrders = mergeByKey([restoredObj], adminPayloadCache.orders, "id");
-
-            const nextSnap = Object.assign({}, adminPayloadCache, {
-              orders: nextOrders,
-              deletedOrders: nextDeleted
+            const nextSnap = Object.assign({}, adminData, {
+              orders: mergeByKey([restored], adminData.orders, "id"),
+              deletedOrders: adminData.deletedOrders.filter(o => String(o.id) !== String(id))
             });
             renderAll(nextSnap);
             await syncSnapshotToCloud(nextSnap);
           });
         });
 
-        tbody.querySelectorAll(".perm-delete-btn").forEach(btn => {
+        tbody.querySelectorAll(".perm-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = String(btn.getAttribute("data-id"));
-            const nextDeleted = adminPayloadCache.deletedOrders.filter(o => String(o.id) !== id);
-            const nextOrders = adminPayloadCache.orders.filter(o => String(o.id) !== id);
-            const nextPermIds = Array.from(new Set(adminPayloadCache.permanentDeletedIds.concat(id)));
-
-            const nextSnap = Object.assign({}, adminPayloadCache, {
-              orders: nextOrders,
-              deletedOrders: nextDeleted,
-              permanentDeletedIds: nextPermIds
+            const nextSnap = Object.assign({}, adminData, {
+              orders: adminData.orders.filter(o => String(o.id) !== id),
+              deletedOrders: adminData.deletedOrders.filter(o => String(o.id) !== id),
+              permanentDeletedIds: Array.from(new Set(adminData.permanentDeletedIds.concat(id)))
             });
             renderAll(nextSnap);
             await syncSnapshotToCloud(nextSnap);
           });
         });
-      }
-
-      function renderVisitors(snap) {
-        const tbody = document.getElementById("visitorsTbody");
-        if (!tbody) return;
-        if (!snap.visitorLogs.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="empty-state">لا توجد زيارات مسجلة بعد.</td></tr>';
-          return;
-        }
-        tbody.innerHTML = snap.visitorLogs.slice(0, 100).map(v => (
-          '<tr>' +
-            '<td>' + escapeHtml(v.visitedAt || "-") + '</td>' +
-            '<td>' + escapeHtml(v.page || "-") + '</td>' +
-            '<td>' + escapeHtml(v.device || "-") + '</td>' +
-            '<td>' + escapeHtml((v.country || "-") + " - " + (v.city || "-")) + '</td>' +
-          '</tr>'
-        )).join("");
       }
 
       function renderUsersAndLogs(snap) {
-        const usersTbody = document.getElementById("usersTbody");
-        const logsTbody = document.getElementById("loginLogsTbody");
+        const usersBody = document.getElementById("usersTableBody");
+        const logsBody = document.getElementById("loginLogsTableBody");
 
-        if (usersTbody) {
-          if (!snap.users.length) {
-            usersTbody.innerHTML = '<tr><td colspan="3" class="empty-state">لا يوجد مستخدمون مسجلون.</td></tr>';
-          } else {
-            usersTbody.innerHTML = snap.users.map(u => (
-              '<tr>' +
-                '<td>' + escapeHtml(u.name || "-") + '</td>' +
-                '<td>' + escapeHtml(u.phone || "-") + '</td>' +
-                '<td>' + escapeHtml(u.role || "مستخدم") + '</td>' +
-              '</tr>'
-            )).join("");
-          }
+        if (usersBody) {
+          usersBody.innerHTML = !snap.users.length
+            ? '<tr><td colspan="3" class="empty-msg">لا يوجد مستخدمون مسجلون.</td></tr>'
+            : snap.users.map(u => (
+                '<tr>' +
+                  '<td>' + escapeHtml(u.name || "-") + '</td>' +
+                  '<td>' + escapeHtml(u.phone || "-") + '</td>' +
+                  '<td>' + escapeHtml(u.role || "مستخدم") + '</td>' +
+                '</tr>'
+              )).join("");
         }
 
-        if (logsTbody) {
-          if (!snap.loginLogs.length) {
-            logsTbody.innerHTML = '<tr><td colspan="3" class="empty-state">لا توجد سجلات دخول.</td></tr>';
-          } else {
-            logsTbody.innerHTML = snap.loginLogs.slice(0, 100).map(l => (
+        if (logsBody) {
+          logsBody.innerHTML = !snap.loginLogs.length
+            ? '<tr><td colspan="3" class="empty-msg">لا توجد سجلات دخول.</td></tr>'
+            : snap.loginLogs.slice(0, 60).map(l => (
+                '<tr>' +
+                  '<td>' + escapeHtml(l.loggedAt || l.time || "-") + '</td>' +
+                  '<td>' + escapeHtml(l.user || l.phone || "-") + '</td>' +
+                  '<td>' + escapeHtml(l.device || "-") + '</td>' +
+                '</tr>'
+              )).join("");
+        }
+      }
+
+      function renderVisitors(snap) {
+        const body = document.getElementById("visitorsTableBody");
+        if (!body) return;
+        body.innerHTML = !snap.visitorLogs.length
+          ? '<tr><td colspan="4" class="empty-msg">لا توجد زيارات مسجلة بعد.</td></tr>'
+          : snap.visitorLogs.slice(0, 80).map(v => (
               '<tr>' +
-                '<td>' + escapeHtml(l.loggedAt || l.time || "-") + '</td>' +
-                '<td>' + escapeHtml(l.phone || l.user || "-") + '</td>' +
-                '<td>' + escapeHtml(l.device || "-") + '</td>' +
+                '<td>' + escapeHtml(v.visitedAt || "-") + '</td>' +
+                '<td>' + escapeHtml(v.page || "-") + '</td>' +
+                '<td>' + escapeHtml(v.device || "-") + '</td>' +
+                '<td>' + escapeHtml((v.country || "-") + " - " + (v.city || "-")) + '</td>' +
               '</tr>'
             )).join("");
-          }
-        }
       }
 
       function renderAll(snap) {
         renderStats(snap);
-        renderActiveOrders(snap);
+        renderOrders(snap);
         renderTrash(snap);
-        renderVisitors(snap);
         renderUsersAndLogs(snap);
+        renderVisitors(snap);
       }
 
-      document.querySelectorAll(".tab-btn").forEach(btn => {
-        btn.addEventListener("click", () => {
-          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
-          document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
-          btn.classList.add("active");
-          const targetPane = document.getElementById(btn.getAttribute("data-tab"));
-          if (targetPane) targetPane.classList.add("active");
-        });
-      });
+      async function refreshFromCloudAndRender(preferCloud) {
+        const snap = await loadAllAdminData(preferCloud);
+        renderAll(snap);
+      }
 
-      if (refreshBtn) {
-        refreshBtn.addEventListener("click", async () => {
-          refreshBtn.disabled = true;
+      if (refreshOrdersBtn) {
+        refreshOrdersBtn.addEventListener("click", async () => {
+          refreshOrdersBtn.disabled = true;
           try {
-            const snap = await loadAllAdminData(true);
-            renderAll(snap);
-            showBanner("تم تحديث القائمة وسحب أحدث البيانات من السحابة.", true);
+            await refreshFromCloudAndRender(true);
+            showNotice("تم تحديث القائمة وسحب أحدث الأوردرات من السحابة.", true);
           } finally {
-            refreshBtn.disabled = false;
+            refreshOrdersBtn.disabled = false;
           }
         });
       }
 
-      if (searchInput) {
-        searchInput.addEventListener("input", () => renderActiveOrders(adminPayloadCache));
+      if (searchOrdersInput) {
+        searchOrdersInput.addEventListener("input", () => renderOrders(adminData));
       }
 
-      if (stageFilterSelect) {
-        stageFilterSelect.addEventListener("change", () => renderActiveOrders(adminPayloadCache));
+      if (filterStageSelect) {
+        filterStageSelect.addEventListener("change", () => renderOrders(adminData));
       }
 
-      if (emptyTrashBtn) {
-        emptyTrashBtn.addEventListener("click", async () => {
-          if (!adminPayloadCache.deletedOrders.length) return;
-          const deletedIds = adminPayloadCache.deletedOrders.map(o => String(o.id));
-          const nextPermIds = Array.from(new Set(adminPayloadCache.permanentDeletedIds.concat(deletedIds)));
-          const nextSnap = Object.assign({}, adminPayloadCache, {
+      if (clearTrashBtn) {
+        clearTrashBtn.addEventListener("click", async () => {
+          if (!adminData.deletedOrders.length) return;
+          const ids = adminData.deletedOrders.map(o => String(o.id));
+          const nextSnap = Object.assign({}, adminData, {
             deletedOrders: [],
-            permanentDeletedIds: nextPermIds
+            permanentDeletedIds: Array.from(new Set(adminData.permanentDeletedIds.concat(ids)))
           });
           renderAll(nextSnap);
           await syncSnapshotToCloud(nextSnap);
         });
       }
 
-      (async function initAdmin() {
-        const localSnap = await loadAllAdminData(false);
-        renderAll(localSnap);
-        const cloudSnap = await loadAllAdminData(true);
-        renderAll(cloudSnap);
+      (async function init() {
+        if (isAdminVerified()) {
+          if (gateOverlay) gateOverlay.classList.add("hidden");
+        } else {
+          if (gateOverlay) gateOverlay.classList.remove("hidden");
+        }
+        await refreshFromCloudAndRender(false);
+        await refreshFromCloudAndRender(true);
       })();
     })();
   </script>
