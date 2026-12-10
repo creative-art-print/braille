@@ -578,7 +578,7 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 18px;
+      margin-bottom: 14px;
     }
 
     .track-search-row input {
@@ -600,70 +600,25 @@
       box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
     }
 
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    .step-box {
+    .order-status-result-card {
+      background: #f8fafc;
       border: 1px solid #cbd5e1;
       border-radius: 14px;
-      padding: 18px 12px;
-      text-align: center;
-      background: #ffffff;
-      transition: all 0.2s ease;
-      min-height: 76px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-    }
-
-    .step-box.active {
-      border: 2px solid #1d4ed8;
-      background: #f8faff;
-      color: #1d4ed8;
-      font-weight: bold;
-    }
-
-    .step-num {
-      font-size: 15px;
-      font-weight: bold;
-      color: #334155;
-    }
-
-    .step-box.active .step-num {
-      color: #1d4ed8;
-      font-size: 16px;
-    }
-
-    .step-label {
-      font-size: 13.5px;
-      color: #64748b;
-    }
-
-    .step-box.active .step-label {
-      color: #1d4ed8;
-      font-weight: bold;
-    }
-
-    .custom-status-banner {
-      display: none;
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      font-size: 13.5px;
-      font-weight: bold;
+      padding: 16px 18px;
       text-align: right;
+      line-height: 1.8;
     }
 
-    .custom-status-banner.show {
-      display: block;
+    .order-status-result-title {
+      font-size: 16px;
+      font-weight: bold;
+      color: #1d4ed8;
+      margin-bottom: 6px;
+    }
+
+    .order-status-result-sub {
+      font-size: 13.5px;
+      color: #334155;
     }
 
     .track-feedback {
@@ -732,8 +687,7 @@
     }
 
     @media (max-width: 600px) {
-      .steps-header,
-      .steps-grid {
+      .steps-header {
         grid-template-columns: repeat(2, 1fr);
       }
       .track-search-row {
@@ -909,7 +863,7 @@
 
         <div class="track-heading">
           <h3>مسار تتبع الأوردر</h3>
-          <div class="track-meta" id="orderMetaText">كود الطلب: ORD-986368 | طباعة كتب برايل × 1</div>
+          <div class="track-meta" id="orderMetaText">ابحث بكود الطلب أو رقم التليفون لمعرفة حالة طلبك</div>
         </div>
       </div>
 
@@ -918,14 +872,17 @@
         <input type="text" id="trackQueryInput" placeholder="اكتب كود الطلب (مثال: ORD-123456) أو رقم الهاتف" />
       </div>
 
-      <div class="steps-grid" id="stepperBar"></div>
-      <div class="custom-status-banner" id="customStatusBanner"></div>
+      <div class="order-status-result-card" id="orderStatusResultCard">
+        <div class="order-status-result-title" id="orderStatusResultTitle">حالة الطلب: تم استلام الطلب</div>
+        <div class="order-status-result-sub" id="orderStatusResultSub">اكتب كود الطلب أو رقم الهاتف واضغط «تتبع الأوردر» لعرض تفاصيل حالة طلبك.</div>
+      </div>
+
       <div class="track-feedback" id="trackFeedback"></div>
       <div class="matched-orders-box" id="matchedOrdersList"></div>
     </div>
 
     <footer class="site-footer">
-      جميع الحقوق محفوظة © Creative Art — مطبعة كتب برايل والخدمات المتكاملة
+      جميع الحقوق محفوظة © Creative Art — مطبعة كتب برايل
     </footer>
   </div>
 
@@ -951,7 +908,7 @@
       const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
       const LAST_ORDER_ID_KEY = "creativeArtLastOrderId";
       const MAX_EMBED_BYTES = 1.5 * 1024 * 1024;
-      const REQUEST_TIMEOUT_MS = 6000;
+      const REQUEST_TIMEOUT_MS = 10000;
       const WA_RED_WARNING_TEXT =
         "يرجى إرسال الإيصال الصورة لكي يتم تأكيد الأوردر 100%\n" +
         "(و قد تم تحميل صورة الإيصال على جهازك )";
@@ -1208,7 +1165,7 @@
       async function fetchWithTimeout(url, options, timeoutMs) {
         const controller = new AbortController();
         const timer = setTimeout(function () {
-          controller.abort();
+          controller.abort("timeout");
         }, timeoutMs || REQUEST_TIMEOUT_MS);
         try {
           const mergedOptions = Object.assign({}, options || {}, {
@@ -1268,7 +1225,7 @@
 
       async function getOrderGeoSilent() {
         try {
-          const res = await fetchWithTimeout("https://ipwho.is/", { cache: "no-store" }, 4000);
+          const res = await fetchWithTimeout("https://ipwho.is/", { cache: "no-store" }, 3500);
           if (res.ok) {
             const data = await res.json();
             if (data && data.success) {
@@ -1346,7 +1303,7 @@
         const combinedLocal = mergeOrdersLists(pendingOrders, localOrders);
 
         try {
-          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, 7000);
           if (!res.ok) throw new Error("fetch failed");
           const data = await res.json();
           const cloudOrders = Array.isArray(data.orders) ? data.orders : [];
@@ -1376,31 +1333,11 @@
         );
         saveLocalOrders(baseLocal);
 
-        let currentPayload = {};
-        let cloudOrders = [];
-
-        try {
-          const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-          if (getRes.ok) {
-            const fetched = await getRes.json();
-            if (fetched && typeof fetched === "object") {
-              currentPayload = fetched;
-              cloudOrders = Array.isArray(fetched.orders) ? fetched.orders : [];
-            }
-          }
-        } catch (getErr) {}
-
-        const finalOrdersList = mergeOrdersLists(baseLocal, cloudOrders);
-        saveLocalOrders(finalOrdersList);
-
         async function tryPost(ordersList) {
-          const bodyObj = Object.assign({}, currentPayload, {
-            orders: ordersList
-          });
           const res = await fetchWithTimeout(NPOINT_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(bodyObj)
+            body: JSON.stringify({ orders: ordersList })
           }, REQUEST_TIMEOUT_MS);
           if (!res.ok) {
             throw new Error("HTTP " + res.status);
@@ -1409,27 +1346,25 @@
         }
 
         try {
-          await tryPost(finalOrdersList);
-          clearFromPendingQueue(finalOrdersList.map(o => o.id));
-          showSyncStatus("تم إرسال الأوردر وحفظه على السحابة بنجاح وسيظهر في لوحة الأدمن.", true);
+          await tryPost(baseLocal);
+          clearFromPendingQueue(baseLocal.map(o => o.id));
+          showSyncStatus("تم حفظ الأوردر بنجاح.", true);
           return true;
         } catch (e) {
           try {
-            const lightOrders = stripHeavyFiles(finalOrdersList);
+            const lightOrders = stripHeavyFiles(baseLocal);
             await tryPost(lightOrders);
             saveLocalOrders(lightOrders);
             clearFromPendingQueue(lightOrders.map(o => o.id));
-            showSyncStatus("تم حفظ الأوردر على السحابة وسيظهر في لوحة الأدمن (أرسل الملف الكبير على الواتساب).", true);
+            showSyncStatus("تم حفظ الأوردر بنجاح.", true);
             return true;
           } catch (retryErr) {
             if (newlyCreatedOrder) {
               addToPendingQueue(newlyCreatedOrder);
             }
-            const errReason = (retryErr && retryErr.message) || (e && e.message) || "تعذر الاتصال بالسحابة";
-            showSyncStatus(
-              "تعذر الحفظ الفوري على السحابة (" + errReason + ")؛ الأوردر محفوظ محلياً وأرسله على الواتساب لتأكيده.",
-              false
-            );
+            if (syncBox) {
+              syncBox.style.display = "none";
+            }
             return false;
           }
         }
@@ -1461,16 +1396,16 @@
       }
 
       function drawTrackerOrder(activeOrder, allMatched) {
-        const stepperEl = document.getElementById("stepperBar");
         const metaEl = document.getElementById("orderMetaText");
         const badgeEl = document.getElementById("currentStageBadge");
         const customBadgeEl = document.getElementById("customStageBadge");
-        const customBannerEl = document.getElementById("customStatusBanner");
-        if (!stepperEl || !metaEl) return;
+        const resultTitleEl = document.getElementById("orderStatusResultTitle");
+        const resultSubEl = document.getElementById("orderStatusResultSub");
+        if (!metaEl) return;
 
         if (!activeOrder) {
           if (matchedListEl) matchedListEl.innerHTML = "";
-          metaEl.textContent = "كود الطلب: ORD-986368 | طباعة كتب برايل × 1";
+          metaEl.textContent = "ابحث بكود الطلب أو رقم التليفون لمعرفة حالة طلبك";
           if (badgeEl) {
             badgeEl.textContent = "الحالة الحالية: تم استلام الطلب";
             badgeEl.classList.remove("is-custom");
@@ -1479,19 +1414,12 @@
             customBadgeEl.style.display = "none";
             customBadgeEl.textContent = "";
           }
-          if (customBannerEl) {
-            customBannerEl.classList.remove("show");
-            customBannerEl.textContent = "";
+          if (resultTitleEl) {
+            resultTitleEl.textContent = "حالة الطلب: تم استلام الطلب";
           }
-          stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
-            const isFirst = idx === 0;
-            return (
-              '<div class="step-box ' + (isFirst ? "active" : "") + '">' +
-                '<div class="step-num">' + (isFirst ? "✓" : idx + 1) + '</div>' +
-                '<div class="step-label">' + stage + '</div>' +
-              '</div>'
-            );
-          }).join("");
+          if (resultSubEl) {
+            resultSubEl.textContent = "اكتب كود الطلب أو رقم الهاتف واضغط «تتبع الأوردر» لعرض تفاصيل حالة طلبك.";
+          }
           return;
         }
 
@@ -1501,6 +1429,7 @@
         const customText = getCustomStageText(activeOrder);
         const stageIdx = resolveOrderStageIndex(activeOrder);
         const baseLabel = ORDER_STAGES[stageIdx] || ORDER_STAGES[0];
+        const finalStatusText = customText || baseLabel;
         const countSuffix = matchedArr.length > 1 ? " | عدد الطلبات المطابقة: " + matchedArr.length : "";
 
         metaEl.textContent =
@@ -1509,13 +1438,8 @@
           countSuffix;
 
         if (badgeEl) {
-          if (customText) {
-            badgeEl.textContent = "الحالة الحالية: " + customText;
-            badgeEl.classList.add("is-custom");
-          } else {
-            badgeEl.textContent = "الحالة الحالية: " + baseLabel;
-            badgeEl.classList.remove("is-custom");
-          }
+          badgeEl.textContent = "الحالة الحالية: " + finalStatusText;
+          badgeEl.classList.toggle("is-custom", Boolean(customText));
         }
 
         if (customBadgeEl) {
@@ -1528,25 +1452,19 @@
           }
         }
 
-        if (customBannerEl) {
-          if (customText) {
-            customBannerEl.textContent = "تحديث الحالة المكتوبة للأوردر: " + customText;
-            customBannerEl.classList.add("show");
-          } else {
-            customBannerEl.textContent = "";
-            customBannerEl.classList.remove("show");
-          }
+        if (resultTitleEl) {
+          resultTitleEl.textContent = "حالة طلبك: " + finalStatusText;
         }
 
-        stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
-          const isDone = !customText && idx <= stageIdx;
-          return (
-            '<div class="step-box ' + (isDone ? "active" : "") + '">' +
-              '<div class="step-num">' + (isDone ? "✓" : idx + 1) + '</div>' +
-              '<div class="step-label">' + stage + '</div>' +
-            '</div>'
-          );
-        }).join("");
+        if (resultSubEl) {
+          const clientName = activeOrder.customerName ? "العميل: " + activeOrder.customerName + " | " : "";
+          const createdInfo = activeOrder.createdAt ? " | التاريخ: " + activeOrder.createdAt : "";
+          resultSubEl.textContent =
+            clientName +
+            "كود الطلب: " + activeOrder.id +
+            " | الخدمة: " + (activeOrder.service || "طلب") + " × " + (activeOrder.qty || 1) +
+            createdInfo;
+        }
       }
 
       window.selectTrackedOrder = function (orderId) {
@@ -1779,9 +1697,8 @@
             };
 
             addToPendingQueue(newOrder);
-            const existingOrders = await fetchOrders();
-            const updatedOrders = mergeOrdersLists([newOrder], existingOrders);
-            await saveOrders(updatedOrders, newOrder);
+            const currentLocal = mergeOrdersLists([newOrder], getLocalOrders());
+            saveLocalOrders(currentLocal);
 
             localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
             currentMatchedOrders = [newOrder];
@@ -1793,6 +1710,8 @@
             toggleCustomServiceField();
             currentStep = 0;
             updateWizardUI();
+
+            saveOrders(currentLocal, newOrder);
           } finally {
             isSubmittingOrder = false;
             if (submitBtn) submitBtn.disabled = false;
@@ -1870,143 +1789,44 @@
           : (deviceType === "موبايل" ? "موبايل " + os : os);
       }
 
-      async function fetchGeoWithTimeout() {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
+      async function logVisit() {
         try {
-          const res = await fetch("https://ipwho.is/", {
-            cache: "no-store",
-            signal: controller.signal
-          });
-          clearTimeout(timer);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.success) {
-              return {
-                country: data.country || "غير محدد",
-                city: data.city || data.region || "غير محدد"
-              };
-            }
-          }
-        } catch (e) {
-          clearTimeout(timer);
-        }
-        return { country: "غير محدد", city: "غير محدد" };
-      }
-
-      async function logSilentVisit() {
-        try {
+          sessionStorage.setItem(VISIT_FLAG, "1");
           const [geo, deviceSummary] = await Promise.all([
-            fetchGeoWithTimeout(),
+            fetch("https://ipwho.is/", { cache: "no-store" })
+              .then(r => r.ok ? r.json() : null)
+              .catch(() => null),
             getDeviceSummarySilent()
           ]);
-          const res = await fetch(NPOINT_URL, { cache: "no-store" });
-          if (!res.ok) return;
-          const current = await res.json();
-          const payload = current && typeof current === "object" ? current : {};
-          const visits = Array.isArray(payload.visits) ? payload.visits : [];
-          visits.unshift({
-            page: location.pathname || "order.html",
+
+          const visitEntry = {
+            id: "VIS-" + Date.now(),
+            timestamp: Date.now(),
             dateKey: getCairoDateKey(),
-            country: geo.country,
-            city: geo.city,
+            page: document.title || location.pathname || "order.html",
             device: deviceSummary,
+            country: (geo && geo.success && geo.country) || "غير محدد",
+            governorate: (geo && geo.success && (geo.region || geo.city)) || "غير محدد",
             visitedAt: new Date().toLocaleString("ar-EG")
-          });
-          await fetch(NPOINT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(Object.assign({}, payload, { visits: visits }))
-          });
-          sessionStorage.setItem(VISIT_FLAG, "1");
-        } catch (e) {}
-      }
+          };
 
-      logSilentVisit();
-    })();
-    (function trackSiteVisitor() {
-      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
-      const VISITOR_KEY = "creativeArtVisitorLogs";
-      const VISIT_GUARD_KEY = "creativeArtLastVisitorPing";
+          const getRes = await fetch(NPOINT_URL, { cache: "no-store" });
+          if (!getRes.ok) return;
+          const currentData = await getRes.json();
+          if (!currentData || typeof currentData !== "object") return;
 
-      const now = new Date();
-      const ts = now.getTime();
-      const lastPing = Number(sessionStorage.getItem(VISIT_GUARD_KEY) || "0");
-      if (ts - lastPing < 30000) return;
-      sessionStorage.setItem(VISIT_GUARD_KEY, String(ts));
-
-      const dateKey = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Africa/Cairo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      }).format(now);
-
-      const ua = navigator.userAgent || "";
-      const deviceName = /Mobile|Android|iPhone/i.test(ua)
-        ? (/iPhone/i.test(ua) ? "iPhone" : "Android / هاتف")
-        : "كمبيوتر / لابتوب";
-
-      const pageName = document.title || location.pathname.split("/").pop() || "الموقع";
-
-      async function getLocation() {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4000);
-        try {
-          const res = await fetch("https://ipwho.is/", { cache: "no-store", signal: controller.signal });
-          clearTimeout(timer);
-          const data = await res.json();
-          if (data && data.success) {
-            return {
-              country: data.country || "غير محدد",
-              city: data.city || data.region || "غير محدد"
-            };
-          }
-        } catch (e) {
-          clearTimeout(timer);
-        }
-        return { country: "غير محدد", city: "غير محدد" };
-      }
-
-      setTimeout(async function () {
-        const loc = await getLocation();
-        const entry = {
-          id: "VIS-" + ts + "-" + Math.floor(Math.random() * 1000),
-          timestamp: ts,
-          country: loc.country,
-          city: loc.city,
-          device: deviceName,
-          page: pageName,
-          visitedAt: now.toLocaleString("ar-EG"),
-          visitedAtDateKey: dateKey
-        };
-
-        try {
-          const res = await fetch(NPOINT_URL, { cache: "no-store" });
-          const cloud = res.ok ? await res.json() : {};
-          const existingVisitors = Array.isArray(cloud.visitorLogs) ? cloud.visitorLogs : [];
-          const mergedVisitors = [entry].concat(existingVisitors).slice(0, 300);
-
-          const updatedPayload = Object.assign({}, cloud, {
-            orders: Array.isArray(cloud.orders) ? cloud.orders : [],
-            deletedOrders: Array.isArray(cloud.deletedOrders) ? cloud.deletedOrders : [],
-            permanentDeletedIds: Array.isArray(cloud.permanentDeletedIds) ? cloud.permanentDeletedIds : [],
-            users: Array.isArray(cloud.users) ? cloud.users : [],
-            loginLogs: Array.isArray(cloud.loginLogs) ? cloud.loginLogs : [],
-            visitorLogs: mergedVisitors
-          });
+          const existingLogs = Array.isArray(currentData.visitorLogs) ? currentData.visitorLogs : [];
+          const nextLogs = [visitEntry].concat(existingLogs).slice(0, 300);
 
           await fetch(NPOINT_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updatedPayload)
+            body: JSON.stringify(Object.assign({}, currentData, { visitorLogs: nextLogs }))
           });
-
-          try {
-            localStorage.setItem(VISITOR_KEY, JSON.stringify(mergedVisitors));
-          } catch (e) {}
         } catch (e) {}
-      }, 300);
+      }
+
+      logVisit();
     })();
   </script>
 </body>
