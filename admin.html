@@ -951,8 +951,9 @@
 
       function getCustomStage(ord) {
         if (!ord) return "";
-        const direct = String(ord.customStage || "").trim();
-        if (direct) return direct;
+        if (Object.prototype.hasOwnProperty.call(ord, "customStage")) {
+          return String(ord.customStage || "").trim();
+        }
         const raw = String(ord.stage || ord.status || "").replace(/^\d+\.\s*/, "").trim();
         return raw && ORDER_STAGES.indexOf(raw) === -1 ? raw : "";
       }
@@ -971,8 +972,17 @@
       function normalizeOrderItem(item, index) {
         if (!item || typeof item !== "object") return null;
         const id = item.id || item.orderId || item.code || ("ORD-CLOUD-" + (index + 1));
+        const hasExplicitCustom = Object.prototype.hasOwnProperty.call(item, "customStage");
+        const cleanCustom = hasExplicitCustom
+          ? String(item.customStage || "").trim()
+          : (function () {
+              const raw = String(item.stage || item.status || "").replace(/^\d+\.\s*/, "").trim();
+              return raw && ORDER_STAGES.indexOf(raw) === -1 ? raw : "";
+            })();
+
         return Object.assign({}, item, {
           id: String(id),
+          customStage: cleanCustom,
           customerName: item.customerName || item.name || item.clientName || "-",
           phone: item.phone || item.mobile || item.tel || "-",
           secondPhone: item.secondPhone || item.otherPhone || "-",
@@ -1008,7 +1018,13 @@
             resultMap.set(idStr, norm);
           } else {
             const cOrd = resultMap.get(idStr);
-            resultMap.set(idStr, Object.assign({}, norm, cOrd));
+            const localUpdated = Number(norm.updatedTimestamp || 0);
+            const cloudUpdated = Number(cOrd.updatedTimestamp || 0);
+            if (localUpdated > cloudUpdated) {
+              resultMap.set(idStr, Object.assign({}, cOrd, norm));
+            } else {
+              resultMap.set(idStr, Object.assign({}, norm, cOrd));
+            }
           }
         });
 
@@ -1202,8 +1218,8 @@
           const permSet = new Set((snap.permanentDeletedIds || []).map(String));
           const delSet = new Set((snap.deletedOrders || []).map(o => String(o.id)));
           const latestOrders = mergeOrdersCloudFirst(
-            Array.isArray(latest.orders) ? latest.orders : [],
             snap.orders,
+            Array.isArray(latest.orders) ? latest.orders : [],
             permSet,
             delSet
           );
@@ -1224,6 +1240,7 @@
           });
 
           if (!r.ok) throw new Error("HTTP " + r.status);
+          rawCloud = body;
           writeArr(PENDING_ORDERS_KEY, []);
           showAlert("تم حفظ التعديلات ومزامنتها على السحابة.", true);
           return true;
@@ -1338,6 +1355,7 @@
             const idx = Number(tr?.querySelector(".s-select")?.value || 0);
             const customVal = String(tr?.querySelector(".s-custom")?.value || "").trim();
             const baseVal = ORDER_STAGES[idx] || ORDER_STAGES[0];
+            const nowTs = Date.now();
 
             const nextOrders = state.orders.map(item => {
               if (String(item.id) !== String(id)) return item;
@@ -1346,7 +1364,8 @@
                 stage: customVal || baseVal,
                 status: customVal || baseVal,
                 customStage: customVal,
-                updatedAt: new Date().toLocaleString("ar-EG")
+                updatedAt: new Date().toLocaleString("ar-EG"),
+                updatedTimestamp: nowTs
               });
             });
 
