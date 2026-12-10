@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>طلب أوردر وتتبع الحالة - Creative Art</title>
+  <title>لوحة تحكم الأدمن - Creative Art</title>
   <style>
     :root {
       --primary: #1d4ed8;
@@ -14,26 +14,9 @@
       --ink: #0f172a;
       --muted: #475569;
       --border: #e2e8f0;
-    }
-
-    @keyframes fadeSlideUp {
-      from {
-        opacity: 0;
-        transform: translateY(18px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes floatSlow {
-      0%, 100% {
-        transform: translateY(0px);
-      }
-      50% {
-        transform: translateY(-4px);
-      }
+      --danger: #dc2626;
+      --success: #15803d;
+      --warn: #b45309;
     }
 
     body {
@@ -91,18 +74,12 @@
       line-height: 1.4;
       color: #ffffff;
       white-space: nowrap;
-      transition: transform 0.2s ease;
-    }
-
-    .navbar nav ul li:hover {
-      transform: translateY(-2px);
     }
 
     .navbar nav ul li a {
       color: #ffffff;
       text-decoration: none;
       font-weight: 700;
-      transition: color 0.2s ease;
     }
 
     .navbar nav ul li a:hover {
@@ -114,281 +91,91 @@
       font-size: 18px;
     }
 
-    .order-page {
-      max-width: 980px;
-      margin: 30px auto 48px;
+    .admin-container {
+      max-width: 1240px;
+      margin: 26px auto 48px;
       padding: 0 18px;
-      animation: fadeSlideUp 0.65s ease-out both;
     }
 
-    .order-hero-banner {
-      position: relative;
-      overflow: hidden;
-      padding: 30px clamp(20px, 4vw, 40px);
-      border-radius: 22px;
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.9));
+    .admin-header-card {
+      background: linear-gradient(135deg, #0f172a, #1e3a8a);
       color: #ffffff;
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.2);
-      margin-bottom: 24px;
-      text-align: right;
-      --mx: 50%;
-      --my: 50%;
-    }
-
-    .order-hero-banner::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(340px circle at var(--mx) var(--my), rgba(56, 189, 248, 0.2), transparent 70%);
-      pointer-events: none;
-    }
-
-    .order-hero-banner > * {
-      position: relative;
-      z-index: 1;
-    }
-
-    .order-hero-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .order-hero-banner h1 {
-      margin: 0 0 8px 0;
-      font-size: clamp(24px, 3.5vw, 34px);
-      color: #ffffff;
-    }
-
-    .order-hero-banner p {
-      margin: 0;
-      max-width: 680px;
-      font-size: 15px;
-      line-height: 1.8;
-      color: #e2e8f0;
-    }
-
-    .hero-badge-logo {
-      max-width: 115px;
-      max-height: 75px;
-      object-fit: contain;
-      background: #ffffff;
-      padding: 6px;
-      border-radius: 12px;
-      animation: floatSlow 4.2s ease-in-out infinite;
-    }
-
-    .wizard-card, .tracker-card, .receipt-card {
-      position: relative;
-      overflow: hidden;
-      background: var(--surface);
-      padding: 28px;
+      padding: 24px 28px;
       border-radius: 20px;
-      border: 1px solid var(--border);
-      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.08);
-      margin-bottom: 24px;
-      --mx: 50%;
-      --my: 50%;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.18);
     }
 
-    .wizard-card::before, .tracker-card::before, .receipt-card::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(280px circle at var(--mx) var(--my), rgba(29, 78, 216, 0.08), transparent 70%);
-      pointer-events: none;
+    .admin-header-card h1 {
+      margin: 0 0 6px 0;
+      font-size: clamp(22px, 3vw, 30px);
     }
 
-    .wizard-card > *, .tracker-card > *, .receipt-card > * {
-      position: relative;
-      z-index: 1;
+    .admin-header-card p {
+      margin: 0;
+      color: #dbeafe;
+      font-size: 14px;
     }
 
-    .wizard-card h2 {
-      margin-top: 0;
-      margin-bottom: 18px;
-      text-align: center;
-      color: var(--ink);
-      font-size: clamp(20px, 2.8vw, 26px);
-    }
-
-    .steps-header {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
+    .header-actions {
+      display: flex;
       gap: 10px;
-      margin-bottom: 24px;
-      text-align: center;
-    }
-
-    .step-pill {
-      padding: 11px 8px;
-      border-radius: 12px;
-      background: #f1f5f9;
-      color: #64748b;
-      font-size: 13px;
-      border: 1px solid #e2e8f0;
-      transition: all 0.2s ease;
-    }
-
-    .step-pill.active {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border-color: #1d4ed8;
-      font-weight: bold;
-      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.14);
-    }
-
-    .step-pill.done {
-      background: #ecfdf5;
-      color: #15803d;
-      border-color: #15803d;
-    }
-
-    .step-panel {
-      display: none;
-    }
-
-    .step-panel.active {
-      display: block;
-      animation: fadeSlideUp 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: flex;
-      align-items: center;
       flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 7px;
-      font-weight: bold;
-      color: var(--ink);
-    }
-
-    .whatsapp-note-badge {
-      font-weight: bold;
-      font-size: 13px;
-      color: #9a3412;
-      background: #ffedd5;
-      border: 1px solid #fdba74;
-      padding: 3px 10px;
-      border-radius: 999px;
-      line-height: 1.4;
-    }
-
-    .optional-badge {
-      font-weight: normal;
-      font-size: 12px;
-      color: #64748b;
-      background: #f1f5f9;
-      padding: 2px 8px;
-      border-radius: 999px;
-      margin-right: 6px;
-    }
-
-    .form-group input,
-    .form-group select,
-    .form-group textarea {
-      width: 100%;
-      padding: 12px 14px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 15px;
-      box-sizing: border-box;
-      font-family: inherit;
-      background: #ffffff;
-      transition: border-color 0.2s ease, box-shadow 0.2s ease;
-    }
-
-    .form-group input:focus,
-    .form-group select:focus,
-    .form-group textarea:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
-    }
-
-    .file-box {
-      background: #f8fafc;
-      border: 1.5px dashed #94a3b8;
-      padding: 14px;
-      border-radius: 12px;
-    }
-
-    .file-limit-red {
-      margin-top: 8px;
-      font-size: 13px;
-      font-weight: bold;
-      color: #dc2626;
-      line-height: 1.6;
-    }
-
-    .file-meta {
-      margin-top: 8px;
-      font-size: 13px;
-      color: #334155;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .clear-file-btn {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
-      padding: 5px 11px;
-      border-radius: 8px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-    }
-
-    .wizard-actions {
-      display: flex;
-      justify-content: space-between;
-      gap: 12px;
-      margin-top: 22px;
     }
 
     .btn {
-      padding: 12px 22px;
+      padding: 10px 16px;
       border: none;
       border-radius: 10px;
-      font-size: 14.5px;
+      font-size: 13.5px;
       font-weight: bold;
       cursor: pointer;
-      text-decoration: none;
-      display: inline-block;
       font-family: inherit;
-      text-align: center;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       white-space: nowrap;
-      transition: transform 0.2s ease, opacity 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+      transition: transform 0.15s ease, opacity 0.15s ease, background 0.15s ease;
     }
 
     .btn:hover:not(:disabled) {
-      transform: translateY(-2px);
+      transform: translateY(-1px);
     }
 
     .btn:disabled {
-      background: #94a3b8;
+      opacity: 0.6;
       cursor: not-allowed;
     }
 
     .btn-primary {
-      background: #1d4ed8;
-      color: #fff;
-      box-shadow: 0 8px 18px rgba(29, 78, 216, 0.22);
+      background: var(--primary);
+      color: #ffffff;
     }
 
     .btn-primary:hover:not(:disabled) {
-      background: #1e40af;
+      background: var(--primary-dark);
+    }
+
+    .btn-light {
+      background: #ffffff;
+      color: #0f172a;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: #ffffff;
     }
 
     .btn-secondary {
@@ -396,362 +183,231 @@
       color: #1e293b;
     }
 
-    .btn-whatsapp {
-      background: #22c55e;
-      color: #fff;
-      width: 100%;
-      box-sizing: border-box;
-      box-shadow: 0 10px 20px rgba(34, 197, 94, 0.25);
-    }
-
-    .btn-whatsapp:hover:not(:disabled) {
-      background: #16a34a;
-    }
-
-    .summary-box {
-      background: #f8fafc;
-      border: 1px solid #e2e8f0;
-      border-radius: 12px;
-      padding: 18px;
-      line-height: 1.9;
-      font-size: 14px;
-    }
-
-    .confirm-warning-box {
-      margin-top: 12px;
-      padding-top: 10px;
-      border-top: 1px dashed #fecaca;
-      color: #dc2626;
-      line-height: 1.7;
-    }
-
-    .confirm-warning-title {
-      font-size: 17px;
-      font-weight: bold;
-      color: #dc2626;
-    }
-
-    .confirm-warning-body {
-      font-size: 13.5px;
-      font-weight: 400;
-      color: #dc2626;
-    }
-
-    .step-error {
-      color: #dc2626;
-      font-size: 14px;
-      margin-top: 10px;
-      display: none;
-      font-weight: bold;
-    }
-
-    .sync-status {
-      margin-top: 12px;
-      font-size: 13px;
-      font-weight: bold;
-      padding: 9px 12px;
-      border-radius: 10px;
-      display: none;
-    }
-
-    .receipt-card {
-      display: none;
-      border: 2px solid #1d4ed8;
-    }
-
-    .receipt-card.show {
-      display: block;
-      animation: fadeSlideUp 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
-    .code-badge {
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px dashed #1d4ed8;
-      padding: 10px 18px;
-      border-radius: 10px;
-      font-size: 20px;
-      font-weight: bold;
-      display: inline-block;
-      margin: 8px 0 14px;
-    }
-
-    .receipt-preview-box {
-      margin-top: 14px;
-      text-align: center;
-      background: #f8fafc;
-      padding: 14px;
-      border-radius: 12px;
-      border: 1px solid #e2e8f0;
-    }
-
-    .receipt-preview-box img {
-      max-width: 100%;
-      height: auto;
-      border-radius: 10px;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-    }
-
-    .receipt-actions-stack {
+    .stats-grid {
       display: grid;
-      gap: 12px;
-      margin-top: 14px;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 14px;
+      margin-bottom: 20px;
     }
 
-    .wa-slot {
-      background: #fef2f2;
-      border: 1px solid #fecaca;
-      border-radius: 12px;
-      padding: 12px;
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.05);
     }
 
-    .wa-red-note {
-      margin-top: 8px;
-      color: #dc2626;
+    .stat-label {
       font-size: 13px;
-      font-weight: bold;
-      text-align: center;
-      line-height: 1.65;
-      white-space: pre-line;
+      color: var(--muted);
+      margin-bottom: 6px;
     }
 
-    .action-note {
-      margin-top: 12px;
-      font-size: 13px;
-      color: #1e3a8a;
-      background: #eff6ff;
-      padding: 11px 14px;
-      border-radius: 10px;
-      border: 1px solid #bfdbfe;
-      line-height: 1.7;
+    .stat-value {
+      font-size: 26px;
+      font-weight: 800;
+      color: var(--ink);
     }
 
-    .track-top {
+    .panel-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 22px;
+      margin-bottom: 20px;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    }
+
+    .tabs-bar {
       display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 18px;
-    }
-
-    .track-badges {
-      display: flex;
-      align-items: center;
       gap: 10px;
       flex-wrap: wrap;
+      margin-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
     }
 
-    .status-badge {
-      background: #eef2ff;
-      color: #1d4ed8;
-      padding: 7px 14px;
-      border-radius: 999px;
-      font-size: 13px;
+    .tab-btn {
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface-soft);
+      color: var(--muted);
       font-weight: bold;
+      font-size: 13.5px;
+      cursor: pointer;
+      font-family: inherit;
+    }
+
+    .tab-btn.active {
+      background: #eff6ff;
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+
+    .toolbar-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+
+    .toolbar-row input,
+    .toolbar-row select {
+      padding: 10px 14px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: inherit;
+      background: #ffffff;
+    }
+
+    .toolbar-row input {
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .status-banner {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 13.5px;
+      font-weight: bold;
+      margin-bottom: 14px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      background: #ffffff;
+    }
+
+    th, td {
+      padding: 12px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: right;
+      font-size: 13px;
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      color: var(--ink);
+      font-weight: 800;
       white-space: nowrap;
     }
 
-    .status-badge.is-custom {
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .order-code-pill {
+      display: inline-block;
+      background: #eff6ff;
+      color: var(--primary);
+      border: 1px dashed var(--primary);
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-weight: bold;
+      font-size: 12.5px;
+      margin-bottom: 4px;
+    }
+
+    .stage-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: bold;
+      background: #eef2ff;
+      color: var(--primary);
+      margin-bottom: 6px;
+    }
+
+    .stage-badge.custom {
       background: #fef3c7;
       color: #92400e;
       border: 1px solid #fcd34d;
     }
 
-    .track-heading {
-      text-align: right;
+    .controls-stack {
+      display: grid;
+      gap: 6px;
+      min-width: 190px;
     }
 
-    .track-heading h3 {
-      margin: 0 0 4px 0;
-      font-size: 20px;
-      font-weight: bold;
-      color: var(--ink);
-    }
-
-    .track-meta {
-      font-size: 13.5px;
-      color: #64748b;
-    }
-
-    .track-search-row {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      margin-bottom: 18px;
-    }
-
-    .track-search-row input {
-      flex: 1;
-      min-width: 210px;
-      padding: 12px 16px;
+    .controls-stack select,
+    .controls-stack input {
+      padding: 7px 9px;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 14px;
+      border-radius: 8px;
+      font-size: 12.5px;
       font-family: inherit;
-      text-align: right;
-      background: #ffffff;
+      width: 100%;
       box-sizing: border-box;
     }
 
-    .track-search-row input:focus {
-      outline: none;
-      border-color: #2563eb;
-      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12);
-    }
-
-    .steps-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 14px;
-    }
-
-    .step-box {
-      border: 1px solid #cbd5e1;
-      border-radius: 14px;
-      padding: 18px 12px;
-      text-align: center;
-      background: #ffffff;
-      transition: all 0.2s ease;
-      min-height: 76px;
+    .action-btns-row {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
       gap: 6px;
+      flex-wrap: wrap;
     }
 
-    .step-box.active {
-      border: 2px solid #1d4ed8;
-      background: #f8faff;
-      color: #1d4ed8;
-      font-weight: bold;
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 12px;
+      border-radius: 8px;
     }
 
-    .step-num {
-      font-size: 15px;
-      font-weight: bold;
-      color: #334155;
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+      font-size: 14px;
     }
 
-    .step-box.active .step-num {
-      color: #1d4ed8;
-      font-size: 16px;
-    }
-
-    .step-label {
-      font-size: 13.5px;
-      color: #64748b;
-    }
-
-    .step-box.active .step-label {
-      color: #1d4ed8;
-      font-weight: bold;
-    }
-
-    .custom-status-banner {
+    .tab-pane {
       display: none;
-      margin-top: 14px;
-      padding: 10px 14px;
-      border-radius: 10px;
-      background: #fffbeb;
-      border: 1px solid #fde68a;
-      color: #92400e;
-      font-size: 13.5px;
-      font-weight: bold;
-      text-align: right;
     }
 
-    .custom-status-banner.show {
+    .tab-pane.active {
       display: block;
     }
 
-    .track-feedback {
-      font-size: 13px;
-      margin-top: 12px;
-      color: #dc2626;
-      display: none;
-      font-weight: bold;
-      text-align: right;
-    }
-
-    .matched-orders-box {
-      display: grid;
-      gap: 8px;
-      margin-top: 14px;
-    }
-
-    .matched-order-item {
-      background: #f8fafc;
-      border: 1px solid #cbd5e1;
-      border-radius: 12px;
-      padding: 11px 14px;
-      cursor: pointer;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 8px;
-      font-size: 13px;
-      transition: all 0.15s ease;
-    }
-
-    .matched-order-item.active {
-      background: #eff6ff;
-      border-color: #1d4ed8;
-      font-weight: bold;
-    }
-
-    .site-footer {
-      text-align: center;
-      color: #475569;
-      font-size: 13px;
-      margin-top: 12px;
-      padding-bottom: 24px;
+    @media (max-width: 900px) {
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
     }
 
     @media (max-width: 768px) {
       header.navbar {
-        flex-wrap: wrap !important;
-        gap: 10px !important;
-        padding: 10px 14px !important;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
       }
       .navbar nav ul {
-        gap: 14px !important;
-        padding: 0 14px 0 0 !important;
+        gap: 14px;
+        padding: 0 14px 0 0;
       }
       .navbar nav ul li {
-        font-size: 14px !important;
-      }
-      .navbar nav ul li::marker {
-        font-size: 15px !important;
-      }
-      .track-top {
-        flex-direction: column-reverse;
+        font-size: 14px;
       }
     }
 
-    @media (max-width: 600px) {
-      .steps-header,
-      .steps-grid {
-        grid-template-columns: repeat(2, 1fr);
-      }
-      .track-search-row {
-        flex-direction: column;
-      }
-      .track-search-row .btn {
-        width: 100%;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .order-page,
-      .hero-badge-logo,
-      .step-panel.active,
-      .receipt-card.show,
-      .btn {
-        animation: none !important;
-        transition: none !important;
+    @media (max-width: 520px) {
+      .stats-grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
@@ -773,188 +429,156 @@
     </nav>
   </header>
 
-  <div class="order-page">
-    <section class="order-hero-banner" id="orderBannerCard">
-      <div class="order-hero-top">
-        <div>
-          <h1>اطلب أوردرك وتابع حالته خطوة بخطوة</h1>
-          <p>
-            سجّل بيانات طلبك في طباعة كتب برايل، التصميم، أو خدمات الكمبيوتر بسهولة، وهيظهر لك كود تتبع وإيصال جاهز للإرسال على الواتساب.
-          </p>
-        </div>
-        <img src="logo.png" alt="Creative Art Logo" class="hero-badge-logo" onerror="this.style.display='none'" />
+  <main class="admin-container">
+    <section class="admin-header-card">
+      <div>
+        <h1>لوحة تحكم الأدمن — Creative Art</h1>
+        <p id="lastSyncLabel">جاري تحميل البيانات ومزامنتها مع السحابة...</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-light" id="refreshCloudBtn">تحديث وسحب من السحابة</button>
+        <a href="order.html" class="btn btn-primary">فتح صفحة الطلبات</a>
       </div>
     </section>
 
-    <div class="wizard-card" id="orderWizardCard">
-      <h2>بيانات الأوردر الجديد</h2>
+    <section class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">إجمالي الطلبات النشطة</div>
+        <div class="stat-value" id="statActiveOrders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">قيد التجهيز / التوصيل</div>
+        <div class="stat-value" id="statInProgress">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">سلة المحذوفات</div>
+        <div class="stat-value" id="statDeletedOrders">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">سجل الزيارات</div>
+        <div class="stat-value" id="statVisitors">0</div>
+      </div>
+    </section>
 
-      <div class="steps-header" id="stepsHeader">
-        <div class="step-pill active">1. بيانات العميل</div>
-        <div class="step-pill">2. نوع الطلب</div>
-        <div class="step-pill">3. التفاصيل</div>
-        <div class="step-pill">4. تأكيد الأوردر</div>
+    <section class="panel-card">
+      <div class="tabs-bar">
+        <button type="button" class="tab-btn active" data-tab="ordersTab">الطلبات النشطة</button>
+        <button type="button" class="tab-btn" data-tab="trashTab">سلة المحذوفات</button>
+        <button type="button" class="tab-btn" data-tab="visitorsTab">سجل الزيارات</button>
+        <button type="button" class="tab-btn" data-tab="usersTab">المستخدمون وسجل الدخول</button>
       </div>
 
-      <form id="orderWizardForm">
-        <div class="step-panel active" data-step="0">
-          <div class="form-group">
-            <label for="ordName">الاسم الكامل</label>
-            <input type="text" id="ordName" placeholder="اكتب اسمك" />
-          </div>
-          <div class="form-group">
-            <label for="ordPhone">
-              <span>رقم التليفون</span>
-              <span class="whatsapp-note-badge">برجاء أن يكون على هذا الرقم واتساب</span>
-            </label>
-            <input type="tel" id="ordPhone" placeholder="مثال: 01012345678" />
-          </div>
-          <div class="form-group">
-            <label for="ordSecondPhone">رقم تليفون آخر / أرضي</label>
-            <input type="tel" id="ordSecondPhone" placeholder="مثال: 011xxxxxxxx أو 023xxxxxxx" />
-          </div>
-          <div class="form-group">
-            <label for="ordAddress">العنوان</label>
-            <input type="text" id="ordAddress" placeholder="المحافظة / المدينة / العنوان بالتفصيل" />
-          </div>
+      <div class="status-banner" id="adminStatusBanner"></div>
+
+      <div class="tab-pane active" id="ordersTab">
+        <div class="toolbar-row">
+          <input type="text" id="orderSearchInput" placeholder="ابحث بكود الطلب (ORD-...) أو الاسم أو رقم التليفون..." />
+          <select id="stageFilterSelect">
+            <option value="ALL">كل الحالات</option>
+            <option value="0">تم استلام الطلب</option>
+            <option value="1">قيد التجهيز</option>
+            <option value="2">خرج للتوصيل</option>
+            <option value="3">تم التوصيل</option>
+            <option value="CUSTOM">حالة مخصصة</option>
+          </select>
         </div>
 
-        <div class="step-panel" data-step="1">
-          <div class="form-group">
-            <label for="ordService">نوع الأوردر / الخدمة</label>
-            <select id="ordService">
-              <option value="طباعة كتب برايل">طباعة كتب برايل</option>
-              <option value="تصميم جرافيك">تصميم جرافيك</option>
-              <option value="طباعة ومطبوعات">طباعة ومطبوعات</option>
-              <option value="هوية بصرية / لوجو">هوية بصرية / لوجو</option>
-              <option value="خدمات كمبيوتر">خدمات كمبيوتر</option>
-              <option value="طلب خاص">طلب خاص (أخرى)</option>
-            </select>
-          </div>
-
-          <div class="form-group" id="customServiceGroup" style="display: none;">
-            <label for="ordCustomService">اكتب نوع الطلب الذي تريده</label>
-            <input type="text" id="ordCustomService" placeholder="مثال: تصميم بنر، تغليف منتج، بوستر..." />
-          </div>
-
-          <div class="form-group">
-            <label for="ordQty">الكمية</label>
-            <input type="number" id="ordQty" min="1" value="1" />
-          </div>
-        </div>
-
-        <div class="step-panel" data-step="2">
-          <div class="form-group">
-            <label for="ordNotes">تفاصيل وملاحظات الطلب</label>
-            <textarea id="ordNotes" rows="4" placeholder="اكتب المقاسات أو الألوان أو أي تفاصيل محتاجها في الأوردر..."></textarea>
-          </div>
-
-          <div class="form-group">
-            <label for="ordFile">
-              إضافة ملف للتصميم أو الطلب
-              <span class="optional-badge">اختياري</span>
-            </label>
-            <div class="file-box">
-              <input type="file" id="ordFile" accept="image/*,.pdf,.ai,.psd,.cdr,.eps,.svg,.rar,.zip" />
-              <div class="file-limit-red">
-                تحميل الملف كــ حد أقصى 1.5MB إذا كان الملف اكبر من 1.5MB يرجى إرساله مع الإيصال
-              </div>
-              <div class="file-meta">
-                <span id="selectedFileName">لم يتم اختيار ملف (اختياري)</span>
-                <button type="button" class="clear-file-btn" id="clearFileBtn" style="display: none;">إزالة الملف</button>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="step-panel" data-step="3">
-          <div class="summary-box" id="orderSummary"></div>
-        </div>
-
-        <div class="step-error" id="stepError">من فضلك أكمل البيانات المطلوبة في هذه الخطوة أولاً.</div>
-        <div class="sync-status" id="syncStatusBox"></div>
-
-        <div class="wizard-actions">
-          <button type="button" class="btn btn-secondary" id="prevBtn" style="visibility: hidden;">السابق</button>
-          <button type="button" class="btn btn-primary" id="nextBtn">التالي</button>
-          <button type="submit" class="btn btn-primary" id="submitOrderBtn" style="display: none;">تأكيد وإرسال الأوردر</button>
-        </div>
-      </form>
-    </div>
-
-    <div class="receipt-card" id="orderReceiptCard">
-      <h3 style="margin-top: 0; color: #1d4ed8; line-height: 1.7;">
-        تم تأكيد الأوردر — رقم الواتساب: 01125674811
-      </h3>
-      <div>
-        <span>كود الطلب:</span>
-        <div class="code-badge" id="receiptOrderCode"></div>
-      </div>
-      <div id="receiptDetails" style="font-size: 14px; line-height: 1.8; color: #334155;"></div>
-      <div class="receipt-preview-box">
-        <img id="receiptImagePreview" alt="صورة إيصال الأوردر" />
-      </div>
-      <div class="receipt-actions-stack" id="receiptWaButtons"></div>
-      <div class="action-note">
-        واتساب الويب لا يرفق الصور تلقائياً من المتصفح؛ عند الضغط على زر الواتساب سيتم تحميل صورة الإيصال تلقائياً ثم فتح الواتساب لإرسال الرسالة وإرفاق الصورة.
-      </div>
-    </div>
-
-    <div class="tracker-card" id="orderTrackerBox">
-      <div class="track-top">
-        <div class="track-badges">
-          <span class="status-badge" id="currentStageBadge">الحالة الحالية: تم استلام الطلب</span>
-          <span class="status-badge is-custom" id="customStageBadge" style="display: none;"></span>
-        </div>
-
-        <div class="track-heading">
-          <h3>مسار تتبع الأوردر</h3>
-          <div class="track-meta" id="orderMetaText">كود الطلب: ORD-986368 | طباعة كتب برايل × 1</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الكود والتاريخ</th>
+                <th>بيانات العميل</th>
+                <th>الطلب والكمية</th>
+                <th>التفاصيل والملف</th>
+                <th>الجهاز والموقع</th>
+                <th>الحالة والتحكم</th>
+              </tr>
+            </thead>
+            <tbody id="activeOrdersTbody"></tbody>
+          </table>
         </div>
       </div>
 
-      <div class="track-search-row">
-        <button type="button" class="btn btn-primary" id="trackSearchBtn">تتبع الأوردر</button>
-        <input type="text" id="trackQueryInput" placeholder="اكتب كود الطلب (مثال: ORD-123456) أو رقم الهاتف" />
+      <div class="tab-pane" id="trashTab">
+        <div class="toolbar-row">
+          <button type="button" class="btn btn-danger btn-sm" id="emptyTrashBtn">إفراغ سلة المحذوفات نهائياً</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الكود والتاريخ</th>
+                <th>العميل</th>
+                <th>الطلب</th>
+                <th>الإجراءات</th>
+              </tr>
+            </thead>
+            <tbody id="deletedOrdersTbody"></tbody>
+          </table>
+        </div>
       </div>
 
-      <div class="steps-grid" id="stepperBar"></div>
-      <div class="custom-status-banner" id="customStatusBanner"></div>
-      <div class="track-feedback" id="trackFeedback"></div>
-      <div class="matched-orders-box" id="matchedOrdersList"></div>
-    </div>
+      <div class="tab-pane" id="visitorsTab">
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>الصفحة</th>
+                <th>الجهاز</th>
+                <th>الموقع</th>
+              </tr>
+            </thead>
+            <tbody id="visitorsTbody"></tbody>
+          </table>
+        </div>
+      </div>
 
-    <footer class="site-footer">
-      جميع الحقوق محفوظة © Creative Art — مطبعة كتب برايل والخدمات المتكاملة
-    </footer>
-  </div>
+      <div class="tab-pane" id="usersTab">
+        <h3 style="margin-top:0; font-size:16px;">المستخدمون المسجلون</h3>
+        <div class="table-wrap" style="margin-bottom:20px;">
+          <table>
+            <thead>
+              <tr>
+                <th>الاسم</th>
+                <th>الهاتف</th>
+                <th>الدور</th>
+              </tr>
+            </thead>
+            <tbody id="usersTbody"></tbody>
+          </table>
+        </div>
 
-  <script>
-    (function () {
-      const spotlightTargets = document.querySelectorAll("#orderBannerCard, .wizard-card, .receipt-card, .tracker-card");
-      spotlightTargets.forEach((el) => {
-        el.addEventListener("pointermove", (e) => {
-          const rect = el.getBoundingClientRect();
-          const x = ((e.clientX - rect.left) / rect.width) * 100;
-          const y = ((e.clientY - rect.top) / rect.height) * 100;
-          el.style.setProperty("--mx", x.toFixed(1) + "%");
-          el.style.setProperty("--my", y.toFixed(1) + "%");
-        });
-      });
-    })();
-  </script>
+        <h3 style="margin-top:0; font-size:16px;">سجل تسجيل الدخول</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>الوقت</th>
+                <th>المستخدم / الهاتف</th>
+                <th>الجهاز</th>
+              </tr>
+            </thead>
+            <tbody id="loginLogsTbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
 
   <script>
     (function () {
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const ORDERS_KEY = "creativeArtOrders";
       const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
-      const LAST_ORDER_ID_KEY = "creativeArtLastOrderId";
-      const MAX_EMBED_BYTES = 1.5 * 1024 * 1024;
+      const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
+      const PERMANENT_DELETED_IDS_KEY = "creativeArtPermanentDeletedOrderIds";
+      const USERS_KEY = "creativeArtUsers";
+      const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
+      const VISITOR_LOGS_KEY = "creativeArtVisitorLogs";
       const REQUEST_TIMEOUT_MS = 6000;
-      const WA_RED_WARNING_TEXT =
-        "يرجى إرسال الإيصال الصورة لكي يتم تأكيد الأوردر 100%\n" +
-        "(و قد تم تحميل صورة الإيصال على جهازك )";
+
       const ORDER_STAGES = [
         "تم استلام الطلب",
         "قيد التجهيز",
@@ -962,40 +586,55 @@
         "تم التوصيل"
       ];
 
-      let currentStep = 0;
-      let lastConfirmedOrder = null;
-      let lastReceiptDataUrl = "";
-      let selectedFileData = null;
-      let currentMatchedOrders = [];
-      let isSubmittingOrder = false;
+      let adminPayloadCache = {
+        orders: [],
+        deletedOrders: [],
+        permanentDeletedIds: [],
+        users: [],
+        loginLogs: [],
+        visitorLogs: []
+      };
+      let rawCloudObj = {};
+      let isSavingCloud = false;
 
-      const wizardForm = document.getElementById("orderWizardForm");
-      const panels = Array.from(document.querySelectorAll(".step-panel"));
-      const pills = Array.from(document.querySelectorAll(".step-pill"));
-      const prevBtn = document.getElementById("prevBtn");
-      const nextBtn = document.getElementById("nextBtn");
-      const submitBtn = document.getElementById("submitOrderBtn");
-      const errorEl = document.getElementById("stepError");
-      const syncBox = document.getElementById("syncStatusBox");
-      const serviceSelect = document.getElementById("ordService");
-      const customServiceGroup = document.getElementById("customServiceGroup");
-      const customServiceInput = document.getElementById("ordCustomService");
-      const fileInput = document.getElementById("ordFile");
-      const selectedFileNameEl = document.getElementById("selectedFileName");
-      const clearFileBtn = document.getElementById("clearFileBtn");
-      const trackInput = document.getElementById("trackQueryInput");
-      const trackBtn = document.getElementById("trackSearchBtn");
-      const trackFeedback = document.getElementById("trackFeedback");
-      const matchedListEl = document.getElementById("matchedOrdersList");
+      const bannerEl = document.getElementById("adminStatusBanner");
+      const lastSyncEl = document.getElementById("lastSyncLabel");
+      const refreshBtn = document.getElementById("refreshCloudBtn");
+      const searchInput = document.getElementById("orderSearchInput");
+      const stageFilterSelect = document.getElementById("stageFilterSelect");
+      const emptyTrashBtn = document.getElementById("emptyTrashBtn");
 
-      function normalizePhone(val) {
-        let digits = String(val || "").replace(/\D/g, "");
-        if (digits.startsWith("0020")) {
-          digits = "0" + digits.slice(4);
-        } else if (digits.startsWith("20") && digits.length >= 11) {
-          digits = "0" + digits.slice(2);
+      function showBanner(msg, isOk) {
+        if (!bannerEl) return;
+        bannerEl.style.display = "block";
+        bannerEl.style.background = isOk ? "#ecfdf5" : "#fef2f2";
+        bannerEl.style.color = isOk ? "#15803d" : "#b91c1c";
+        bannerEl.style.border = isOk ? "1px solid #86efac" : "1px solid #fecaca";
+        bannerEl.textContent = msg;
+      }
+
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function safeReadArray(key) {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) {
+          return [];
         }
-        return digits;
+      }
+
+      function saveLocalArray(key, arr) {
+        try {
+          localStorage.setItem(key, JSON.stringify(Array.isArray(arr) ? arr : []));
+        } catch (e) {}
       }
 
       function getCustomStageText(orderObj) {
@@ -1021,990 +660,523 @@
         return 0;
       }
 
-      function showSyncStatus(msg, ok) {
-        if (!syncBox) return;
-        syncBox.style.display = "block";
-        syncBox.style.background = ok ? "#ecfdf5" : "#fef2f2";
-        syncBox.style.color = ok ? "#15803d" : "#b91c1c";
-        syncBox.style.border = ok ? "1px solid #86efac" : "1px solid #fecaca";
-        syncBox.textContent = msg;
+      function mergeByKey(primaryArr, secondaryArr, keyField) {
+        const map = new Map();
+        (Array.isArray(primaryArr) ? primaryArr : []).forEach(item => {
+          if (!item) return;
+          const k = item[keyField] != null ? String(item[keyField]) : JSON.stringify(item);
+          if (k) map.set(k, item);
+        });
+        (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(item => {
+          if (!item) return;
+          const k = item[keyField] != null ? String(item[keyField]) : JSON.stringify(item);
+          if (k && !map.has(k)) map.set(k, item);
+        });
+        return Array.from(map.values());
       }
 
-      function formatFileSize(bytes) {
-        if (!bytes && bytes !== 0) return "";
-        if (bytes < 1024) return bytes + " بايت";
-        if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
-        if (bytes < 1024 * 1024 * 1024) return (bytes / (1024 * 1024)).toFixed(1) + " MB";
-        return (bytes / (1024 * 1024 * 1024)).toFixed(2) + " GB";
-      }
-
-      function readFileAsDataUrl(file) {
-        return new Promise(function (resolve) {
-          if (!file || file.size > MAX_EMBED_BYTES) {
-            resolve("");
-            return;
-          }
-          const reader = new FileReader();
-          reader.onload = function () {
-            resolve(typeof reader.result === "string" ? reader.result : "");
-          };
-          reader.onerror = function () {
-            resolve("");
-          };
-          reader.readAsDataURL(file);
+      function sortLogsDescending(logs) {
+        return (Array.isArray(logs) ? logs.slice() : []).sort((a, b) => {
+          const ta = Number(a && a.timestamp) || 0;
+          const tb = Number(b && b.timestamp) || 0;
+          return tb - ta;
         });
       }
 
-      function resetSelectedFile() {
-        selectedFileData = null;
-        if (fileInput) fileInput.value = "";
-        if (selectedFileNameEl) selectedFileNameEl.textContent = "لم يتم اختيار ملف (اختياري)";
-        if (clearFileBtn) clearFileBtn.style.display = "none";
+      function readLocalSnapshot() {
+        const orders = safeReadArray(ORDERS_KEY);
+        const pendingOrders = safeReadArray(PENDING_ORDERS_KEY);
+        const deletedOrders = safeReadArray(DELETED_ORDERS_KEY);
+        const permanentDeletedIds = safeReadArray(PERMANENT_DELETED_IDS_KEY).map(String);
+        const users = safeReadArray(USERS_KEY);
+        const loginLogs = sortLogsDescending(safeReadArray(LOGIN_LOGS_KEY));
+        const visitorLogs = sortLogsDescending(safeReadArray(VISITOR_LOGS_KEY));
+
+        const permSet = new Set(permanentDeletedIds);
+        const mergedOrders = mergeByKey(pendingOrders, orders, "id").filter(
+          o => o && o.id && !permSet.has(String(o.id))
+        );
+        const cleanDeleted = deletedOrders.filter(
+          o => o && o.id && !permSet.has(String(o.id))
+        );
+
+        return {
+          orders: mergedOrders,
+          deletedOrders: cleanDeleted,
+          permanentDeletedIds,
+          users,
+          loginLogs,
+          visitorLogs
+        };
       }
 
-      if (fileInput) {
-        fileInput.addEventListener("change", async function () {
-          const file = fileInput.files && fileInput.files[0];
-          if (!file) {
-            resetSelectedFile();
-            return;
-          }
-          const canEmbed = file.size <= MAX_EMBED_BYTES;
-          const dataUrl = canEmbed ? await readFileAsDataUrl(file) : "";
-          selectedFileData = {
-            name: file.name,
-            sizeText: formatFileSize(file.size),
-            isLarge: !canEmbed,
-            fileDataUrl: dataUrl
-          };
-          const noteSuffix = canEmbed ? "" : " - أكبر من 1.5MB (أرسله على الواتساب مع الإيصال)";
-          selectedFileNameEl.textContent = file.name + " (" + selectedFileData.sizeText + ")" + noteSuffix;
-          if (clearFileBtn) clearFileBtn.style.display = "inline-block";
-        });
-      }
-
-      if (clearFileBtn) {
-        clearFileBtn.addEventListener("click", resetSelectedFile);
-      }
-
-      function toggleCustomServiceField() {
-        const isCustom = serviceSelect && serviceSelect.value === "طلب خاص";
-        if (customServiceGroup) {
-          customServiceGroup.style.display = isCustom ? "block" : "none";
-        }
-        if (!isCustom && customServiceInput) {
-          customServiceInput.value = "";
-        }
-      }
-
-      if (serviceSelect) {
-        serviceSelect.addEventListener("change", toggleCustomServiceField);
-      }
-
-      function getSelectedServiceText() {
-        if (!serviceSelect) return "طلب";
-        if (serviceSelect.value === "طلب خاص") {
-          return (customServiceInput && customServiceInput.value.trim()) || "طلب خاص";
-        }
-        return serviceSelect.value;
-      }
-
-      function generateOrderCode() {
-        return "ORD-" + Date.now().toString().slice(-6);
-      }
-
-      function buildSummary() {
-        const summaryEl = document.getElementById("orderSummary");
-        if (!summaryEl) return;
-
-        const nameVal = (document.getElementById("ordName")?.value || "").trim();
-        const phoneVal = (document.getElementById("ordPhone")?.value || "").trim();
-        const secondPhoneVal = (document.getElementById("ordSecondPhone")?.value || "").trim();
-        const addressVal = (document.getElementById("ordAddress")?.value || "").trim();
-        const serviceVal = getSelectedServiceText();
-        const qtyVal = document.getElementById("ordQty")?.value || 1;
-        const notesVal = (document.getElementById("ordNotes")?.value || "").trim() || "لا توجد ملاحظات";
-        const fileText = selectedFileData
-          ? selectedFileData.name + " (" + selectedFileData.sizeText + ")" + (selectedFileData.isLarge ? " — يُرسل على الواتساب مع الإيصال" : "")
-          : "لم يتم إرفاق ملف";
-
-        summaryEl.innerHTML =
-          "<div><strong>الاسم:</strong> " + nameVal + "</div>" +
-          "<div><strong>رقم التليفون:</strong> " + phoneVal + "</div>" +
-          "<div><strong>رقم تليفون آخر / أرضي:</strong> " + (secondPhoneVal || "-") + "</div>" +
-          "<div><strong>العنوان:</strong> " + addressVal + "</div>" +
-          "<div><strong>نوع الأوردر:</strong> " + serviceVal + "</div>" +
-          "<div><strong>الكمية:</strong> " + qtyVal + "</div>" +
-          "<div><strong>التفاصيل:</strong> " + notesVal + "</div>" +
-          "<div><strong>الملف المرفق:</strong> " + fileText + "</div>" +
-          '<div class="confirm-warning-box">' +
-            '<span class="confirm-warning-title">تنبيه:</span> ' +
-            '<span class="confirm-warning-body">برجاء مراجعة جميع البيانات بدقة؛ لأن لا  يمكن التعديل على الطلب ( الأوردر ) بعد تأكيده .</span>' +
-          "</div>";
-      }
-
-      function updateWizardUI() {
-        if (errorEl) errorEl.style.display = "none";
-
-        panels.forEach(function (panel, idx) {
-          panel.classList.toggle("active", idx === currentStep);
-        });
-
-        pills.forEach(function (pill, idx) {
-          pill.classList.remove("active", "done");
-          if (idx < currentStep) pill.classList.add("done");
-          if (idx === currentStep) pill.classList.add("active");
-        });
-
-        if (prevBtn) prevBtn.style.visibility = currentStep === 0 ? "hidden" : "visible";
-        if (nextBtn) nextBtn.style.display = currentStep === panels.length - 1 ? "none" : "inline-block";
-        if (submitBtn) submitBtn.style.display = currentStep === panels.length - 1 ? "inline-block" : "none";
-
-        if (currentStep === 1) {
-          toggleCustomServiceField();
-        }
-
-        if (currentStep === 3) {
-          buildSummary();
-        }
-      }
-
-      function validateCurrentStep() {
-        if (currentStep === 0) {
-          const nameVal = (document.getElementById("ordName")?.value || "").trim();
-          const phoneVal = (document.getElementById("ordPhone")?.value || "").trim();
-          const addressVal = (document.getElementById("ordAddress")?.value || "").trim();
-          if (!nameVal || !phoneVal || !addressVal) return false;
-        }
-        if (currentStep === 1) {
-          const qtyVal = Number(document.getElementById("ordQty")?.value || 1);
-          if (!qtyVal || qtyVal < 1) return false;
-        }
-        return true;
-      }
-
-      if (nextBtn) {
-        nextBtn.addEventListener("click", function () {
-          if (!validateCurrentStep()) {
-            if (errorEl) errorEl.style.display = "block";
-            return;
-          }
-          if (currentStep < panels.length - 1) {
-            currentStep++;
-            updateWizardUI();
-          }
-        });
-      }
-
-      if (prevBtn) {
-        prevBtn.addEventListener("click", function () {
-          if (currentStep > 0) {
-            currentStep--;
-            updateWizardUI();
-          }
-        });
+      function persistSnapshotLocally(snap) {
+        saveLocalArray(ORDERS_KEY, snap.orders);
+        saveLocalArray(DELETED_ORDERS_KEY, snap.deletedOrders);
+        saveLocalArray(PERMANENT_DELETED_IDS_KEY, snap.permanentDeletedIds);
+        saveLocalArray(USERS_KEY, snap.users);
+        saveLocalArray(LOGIN_LOGS_KEY, snap.loginLogs);
+        saveLocalArray(VISITOR_LOGS_KEY, snap.visitorLogs);
       }
 
       async function fetchWithTimeout(url, options, timeoutMs) {
         const controller = new AbortController();
-        const timer = setTimeout(function () {
-          controller.abort();
-        }, timeoutMs || REQUEST_TIMEOUT_MS);
+        const timer = setTimeout(() => controller.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
         try {
-          const mergedOptions = Object.assign({}, options || {}, {
-            signal: controller.signal
-          });
-          return await fetch(url, mergedOptions);
+          return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
         } finally {
           clearTimeout(timer);
         }
       }
 
-      async function getDeviceInfoSilent() {
-        const ua = navigator.userAgent || "";
-        let os = "كمبيوتر / غير محدد";
-        let deviceType = "كمبيوتر";
-        let deviceModel = "";
-
-        if (/iPhone/i.test(ua)) {
-          os = "iOS";
-          deviceType = "موبايل";
-          deviceModel = "iPhone";
-        } else if (/iPad/i.test(ua)) {
-          os = "iPadOS";
-          deviceType = "تابلت";
-          deviceModel = "iPad";
-        } else if (/Android/i.test(ua)) {
-          os = "Android";
-          deviceType = "موبايل";
-          const match = ua.match(/Android[^;)]*;\s*([^;)]+)\s+Build/i);
-          if (match && match[1]) {
-            deviceModel = match[1].trim();
-          }
-        } else if (/Windows/i.test(ua)) {
-          os = "Windows";
-          deviceType = "كمبيوتر";
-        } else if (/Macintosh|Mac OS X/i.test(ua)) {
-          os = "macOS";
-          deviceType = "كمبيوتر";
+      async function loadAllAdminData(preferCloud) {
+        const snapshot = readLocalSnapshot();
+        if (!preferCloud) {
+          adminPayloadCache = snapshot;
+          return snapshot;
         }
-
-        if (!deviceModel && navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
-          try {
-            const hints = await navigator.userAgentData.getHighEntropyValues(["model", "platform"]);
-            if (hints && hints.model) {
-              deviceModel = hints.model.trim();
-            }
-            if (hints && hints.platform && os === "كمبيوتر / غير محدد") {
-              os = hints.platform;
-            }
-          } catch (e) {}
-        }
-
-        return deviceModel
-          ? deviceModel + " (" + os + ")"
-          : (deviceType === "موبايل" ? "موبايل " + os : os);
-      }
-
-      async function getOrderGeoSilent() {
-        try {
-          const res = await fetchWithTimeout("https://ipwho.is/", { cache: "no-store" }, 4000);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.success) {
-              return {
-                country: data.country || "غير محدد",
-                city: data.city || data.region || "غير محدد"
-              };
-            }
-          }
-        } catch (e) {}
-        return { country: "غير محدد", city: "غير محدد" };
-      }
-
-      function getLocalOrders() {
-        try {
-          const data = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
-          return Array.isArray(data) ? data : [];
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function saveLocalOrders(orders) {
-        try {
-          localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
-        } catch (e) {}
-      }
-
-      function getPendingOrders() {
-        try {
-          const data = JSON.parse(localStorage.getItem(PENDING_ORDERS_KEY) || "[]");
-          return Array.isArray(data) ? data : [];
-        } catch (e) {
-          return [];
-        }
-      }
-
-      function savePendingOrders(orders) {
-        try {
-          localStorage.setItem(PENDING_ORDERS_KEY, JSON.stringify(orders));
-        } catch (e) {}
-      }
-
-      function addToPendingQueue(orderObj) {
-        if (!orderObj || !orderObj.id) return;
-        const current = getPendingOrders();
-        const withoutDup = current.filter(item => String(item.id) !== String(orderObj.id));
-        withoutDup.unshift(orderObj);
-        savePendingOrders(withoutDup);
-      }
-
-      function clearFromPendingQueue(orderIds) {
-        const idSet = new Set((Array.isArray(orderIds) ? orderIds : []).map(String));
-        if (!idSet.size) return;
-        const remaining = getPendingOrders().filter(item => !idSet.has(String(item.id)));
-        savePendingOrders(remaining);
-      }
-
-      function mergeOrdersLists(primaryList, secondaryList) {
-        const map = new Map();
-        (Array.isArray(primaryList) ? primaryList : []).forEach(function (o) {
-          if (o && o.id) map.set(String(o.id), o);
-        });
-        (Array.isArray(secondaryList) ? secondaryList : []).forEach(function (o) {
-          if (o && o.id && !map.has(String(o.id))) {
-            map.set(String(o.id), o);
-          }
-        });
-        return Array.from(map.values());
-      }
-
-      async function fetchOrders() {
-        const localOrders = getLocalOrders();
-        const pendingOrders = getPendingOrders();
-        const combinedLocal = mergeOrdersLists(pendingOrders, localOrders);
 
         try {
           const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-          if (!res.ok) throw new Error("fetch failed");
+          if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
-          const cloudOrders = Array.isArray(data.orders) ? data.orders : [];
-          const merged = mergeOrdersLists(cloudOrders, combinedLocal);
-          if (merged.length) {
-            saveLocalOrders(merged);
+          if (!data || typeof data !== "object") {
+            adminPayloadCache = snapshot;
+            return snapshot;
           }
-          return merged;
-        } catch (e) {
-          return combinedLocal;
+          rawCloudObj = data;
+
+          const cloudPerm = Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds.map(String) : [];
+          const permanentDeletedIds = Array.from(new Set(cloudPerm.concat(snapshot.permanentDeletedIds)));
+          const permSet = new Set(permanentDeletedIds);
+
+          const localDeletedMap = new Map(
+            (snapshot.deletedOrders || []).map(o => [String(o.id), o])
+          );
+          (Array.isArray(data.deletedOrders) ? data.deletedOrders : []).forEach(o => {
+            if (o && o.id && !permSet.has(String(o.id)) && !localDeletedMap.has(String(o.id))) {
+              localDeletedMap.set(String(o.id), o);
+            }
+          });
+
+          const localOrdersMap = new Map(
+            (snapshot.orders || []).map(o => [String(o.id), o])
+          );
+
+          const mergedOrdersMap = new Map();
+          (Array.isArray(data.orders) ? data.orders : []).forEach(cloudOrd => {
+            if (!cloudOrd || !cloudOrd.id) return;
+            const idStr = String(cloudOrd.id);
+            if (permSet.has(idStr) || localDeletedMap.has(idStr)) return;
+            const localOrd = localOrdersMap.get(idStr);
+            mergedOrdersMap.set(idStr, localOrd ? Object.assign({}, cloudOrd, localOrd) : cloudOrd);
+          });
+
+          (snapshot.orders || []).forEach(localOrd => {
+            if (!localOrd || !localOrd.id) return;
+            const idStr = String(localOrd.id);
+            if (!permSet.has(idStr) && !localDeletedMap.has(idStr) && !mergedOrdersMap.has(idStr)) {
+              mergedOrdersMap.set(idStr, localOrd);
+            }
+          });
+
+          const mergedSnapshot = {
+            orders: Array.from(mergedOrdersMap.values()),
+            deletedOrders: Array.from(localDeletedMap.values()),
+            permanentDeletedIds,
+            users: mergeByKey(Array.isArray(data.users) ? data.users : [], snapshot.users, "phone"),
+            loginLogs: sortLogsDescending(
+              mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], snapshot.loginLogs, "id")
+            ),
+            visitorLogs: sortLogsDescending(
+              mergeByKey(Array.isArray(data.visitorLogs) ? data.visitorLogs : [], snapshot.visitorLogs, "id")
+            )
+          };
+
+          persistSnapshotLocally(mergedSnapshot);
+          adminPayloadCache = mergedSnapshot;
+
+          if (lastSyncEl) {
+            lastSyncEl.textContent = "تمت المزامنة مع السحابة — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+          }
+          return mergedSnapshot;
+        } catch (err) {
+          adminPayloadCache = snapshot;
+          if (lastSyncEl) {
+            lastSyncEl.textContent = "عرض البيانات المحفوظة محلياً (تعذر الاتصال بالسحابة حالياً)";
+          }
+          return snapshot;
         }
       }
 
-      function stripHeavyFiles(orders) {
-        return orders.map(function (ord) {
-          const copy = Object.assign({}, ord);
-          copy.fileDataUrl = "";
-          return copy;
-        });
-      }
+      async function syncSnapshotToCloud(snap) {
+        persistSnapshotLocally(snap);
+        adminPayloadCache = snap;
 
-      async function saveOrders(orders, newlyCreatedOrder) {
-        const pendingQueue = getPendingOrders();
-        const allToPersist = mergeOrdersLists(
-          mergeOrdersLists(newlyCreatedOrder ? [newlyCreatedOrder] : [], pendingQueue),
-          orders
-        );
-        saveLocalOrders(allToPersist);
+        if (isSavingCloud) return false;
+        isSavingCloud = true;
 
-        let currentPayload = {};
         try {
-          const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-          if (getRes.ok) {
-            const fetched = await getRes.json();
-            if (fetched && typeof fetched === "object") {
-              currentPayload = fetched;
+          let latestCloud = Object.assign({}, rawCloudObj);
+          try {
+            const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+            if (getRes.ok) {
+              const fetched = await getRes.json();
+              if (fetched && typeof fetched === "object") {
+                latestCloud = fetched;
+                rawCloudObj = fetched;
+              }
             }
-          }
-        } catch (getErr) {}
+          } catch (e) {}
 
-        const cloudExisting = Array.isArray(currentPayload.orders) ? currentPayload.orders : [];
-        const cloudMerged = mergeOrdersLists(allToPersist, cloudExisting);
-
-        async function tryPost(ordersList) {
-          const bodyObj = Object.assign({}, currentPayload, {
-            orders: ordersList
+          const payload = Object.assign({}, latestCloud, {
+            orders: snap.orders,
+            deletedOrders: snap.deletedOrders,
+            permanentDeletedIds: snap.permanentDeletedIds,
+            users: snap.users,
+            loginLogs: snap.loginLogs,
+            visitorLogs: snap.visitorLogs
           });
+
           const res = await fetchWithTimeout(NPOINT_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(bodyObj)
+            body: JSON.stringify(payload)
           }, REQUEST_TIMEOUT_MS);
-          if (!res.ok) {
-            throw new Error("HTTP " + res.status);
-          }
-          return true;
-        }
 
-        try {
-          await tryPost(cloudMerged);
-          saveLocalOrders(cloudMerged);
-          clearFromPendingQueue(cloudMerged.map(o => o.id));
-          showSyncStatus("تم إرسال الأوردر وحفظه على السحابة بنجاح.", true);
+          if (!res.ok) throw new Error("HTTP " + res.status);
+          saveLocalArray(PENDING_ORDERS_KEY, []);
+          showBanner("تم حفظ التعديلات ومزامنتها على السحابة بنجاح.", true);
           return true;
-        } catch (e) {
-          try {
-            const lightOrders = stripHeavyFiles(cloudMerged);
-            await tryPost(lightOrders);
-            saveLocalOrders(lightOrders);
-            clearFromPendingQueue(lightOrders.map(o => o.id));
-            showSyncStatus("تم حفظ الأوردر على السحابة (أرسل الملف الكبير على الواتساب مع الإيصال).", true);
-            return true;
-          } catch (retryErr) {
-            if (newlyCreatedOrder) {
-              addToPendingQueue(newlyCreatedOrder);
-            }
-            const errReason = (retryErr && retryErr.message) || (e && e.message) || "تعذر الاتصال بالسحابة";
-            showSyncStatus(
-              "تم حفظ الأوردر في قائمة الانتظار الآمنة على جهازك (" + errReason + ")؛ أرسله أيضاً على الواتساب لتأكيده فوراً.",
-              false
-            );
+        } catch (err) {
+          showBanner("تم حفظ التعديل محلياً؛ تعذر رفعه للسحابة الآن (" + (err.message || "خطأ شبكة") + ").", false);
+          return false;
+        } finally {
+          isSavingCloud = false;
+        }
+      }
+
+      function renderStats(snap) {
+        const activeCount = snap.orders.length;
+        const inProgressCount = snap.orders.filter(o => {
+          const idx = resolveOrderStageIndex(o);
+          return idx === 1 || idx === 2 || Boolean(getCustomStageText(o));
+        }).length;
+        const trashCount = snap.deletedOrders.length;
+        const visitorsCount = snap.visitorLogs.length;
+
+        document.getElementById("statActiveOrders").textContent = String(activeCount);
+        document.getElementById("statInProgress").textContent = String(inProgressCount);
+        document.getElementById("statDeletedOrders").textContent = String(trashCount);
+        document.getElementById("statVisitors").textContent = String(visitorsCount);
+      }
+
+      function renderActiveOrders(snap) {
+        const tbody = document.getElementById("activeOrdersTbody");
+        if (!tbody) return;
+
+        const q = String(searchInput?.value || "").trim().toLowerCase();
+        const filterVal = stageFilterSelect ? stageFilterSelect.value : "ALL";
+
+        const filtered = snap.orders.filter(o => {
+          const customText = getCustomStageText(o);
+          const idx = resolveOrderStageIndex(o);
+
+          if (filterVal === "CUSTOM" && !customText) return false;
+          if (filterVal !== "ALL" && filterVal !== "CUSTOM" && (customText || idx !== Number(filterVal))) {
             return false;
           }
-        }
-      }
 
-      function renderMatchedList(ordersList, selectedId) {
-        if (!matchedListEl) return;
-        if (!ordersList || ordersList.length <= 1) {
-          matchedListEl.innerHTML = "";
+          if (!q) return true;
+          const hay = [
+            o.id,
+            o.customerName,
+            o.phone,
+            o.secondPhone,
+            o.address,
+            o.service,
+            customText
+          ].join(" ").toLowerCase();
+          return hay.indexOf(q) !== -1;
+        });
+
+        if (!filtered.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-state">لا توجد طلبات مطابقة للعرض حالياً.</td></tr>';
           return;
         }
 
-        matchedListEl.innerHTML = ordersList.map(function (ord) {
-          const customText = getCustomStageText(ord);
-          const stageIdx = resolveOrderStageIndex(ord);
-          const stageName = customText || ORDER_STAGES[stageIdx] || ORDER_STAGES[0];
-          const isSelected = ord.id === selectedId;
+        tbody.innerHTML = filtered.map(o => {
+          const customText = getCustomStageText(o);
+          const idx = resolveOrderStageIndex(o);
+          const displayBadge = customText || ORDER_STAGES[idx] || ORDER_STAGES[0];
+          const safeId = escapeHtml(o.id);
+
           return (
-            '<div class="matched-order-item ' + (isSelected ? "active" : "") + '" onclick="selectTrackedOrder(\'' + ord.id + '\')">' +
-              '<div>' +
-                '<span>كود: ' + ord.id + '</span>' +
-                '<span> | ' + (ord.service || "طلب") + ' × ' + (ord.qty || 1) + '</span>' +
-                (ord.createdAt ? '<span style="color:#64748b;"> (' + ord.createdAt + ')</span>' : '') +
-              '</div>' +
-              '<span class="status-badge ' + (customText ? "is-custom" : "") + '">' + stageName + '</span>' +
-            '</div>'
+            '<tr data-order-id="' + safeId + '">' +
+              '<td>' +
+                '<div class="order-code-pill">' + safeId + '</div><br />' +
+                '<span style="color:#64748b; font-size:12px;">' + escapeHtml(o.createdAt || "-") + '</span>' +
+              '</td>' +
+              '<td>' +
+                '<strong>' + escapeHtml(o.customerName || "-") + '</strong><br />' +
+                '<span>هاتف: ' + escapeHtml(o.phone || "-") + '</span><br />' +
+                '<span style="color:#64748b; font-size:12px;">آخر: ' + escapeHtml(o.secondPhone || "-") + '</span><br />' +
+                '<span style="color:#475569; font-size:12px;">' + escapeHtml(o.address || "-") + '</span>' +
+              '</td>' +
+              '<td>' +
+                '<strong>' + escapeHtml(o.service || "-") + '</strong><br />' +
+                '<span>الكمية: ' + escapeHtml(o.qty || 1) + '</span>' +
+              '</td>' +
+              '<td>' +
+                '<div style="max-width:220px; word-break:break-word;">' + escapeHtml(o.notes || "لا توجد ملاحظات") + '</div>' +
+                '<div style="color:#1d4ed8; font-size:12px; margin-top:4px;">ملف: ' + escapeHtml(o.fileName || "لا يوجد") + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div>' + escapeHtml(o.device || "-") + '</div>' +
+                '<div style="color:#64748b; font-size:12px;">' + escapeHtml((o.country || "-") + " - " + (o.city || "-")) + '</div>' +
+              '</td>' +
+              '<td>' +
+                '<div class="controls-stack">' +
+                  '<span class="stage-badge ' + (customText ? "custom" : "") + '">' + escapeHtml(displayBadge) + '</span>' +
+                  '<select class="stage-select" data-id="' + safeId + '">' +
+                    ORDER_STAGES.map((st, sIdx) => (
+                      '<option value="' + sIdx + '" ' + (!customText && idx === sIdx ? "selected" : "") + '>' + st + '</option>'
+                    )).join("") +
+                  '</select>' +
+                  '<input type="text" class="custom-stage-input" data-id="' + safeId + '" placeholder="حالة مخصصة (اختياري)..." value="' + escapeHtml(customText) + '" />' +
+                  '<div class="action-btns-row">' +
+                    '<button type="button" class="btn btn-primary btn-sm save-stage-btn" data-id="' + safeId + '">حفظ الحالة</button>' +
+                    '<button type="button" class="btn btn-danger btn-sm move-trash-btn" data-id="' + safeId + '">حذف</button>' +
+                  '</div>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
           );
         }).join("");
-      }
 
-      function drawTrackerOrder(activeOrder, allMatched) {
-        const stepperEl = document.getElementById("stepperBar");
-        const metaEl = document.getElementById("orderMetaText");
-        const badgeEl = document.getElementById("currentStageBadge");
-        const customBadgeEl = document.getElementById("customStageBadge");
-        const customBannerEl = document.getElementById("customStatusBanner");
-        if (!stepperEl || !metaEl) return;
+        tbody.querySelectorAll(".save-stage-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-id");
+            const row = tbody.querySelector('tr[data-order-id="' + CSS.escape(id) + '"]');
+            const selectEl = row ? row.querySelector(".stage-select") : null;
+            const customEl = row ? row.querySelector(".custom-stage-input") : null;
 
-        if (!activeOrder) {
-          if (matchedListEl) matchedListEl.innerHTML = "";
-          metaEl.textContent = "كود الطلب: ORD-986368 | طباعة كتب برايل × 1";
-          if (badgeEl) {
-            badgeEl.textContent = "الحالة الحالية: تم استلام الطلب";
-            badgeEl.classList.remove("is-custom");
-          }
-          if (customBadgeEl) {
-            customBadgeEl.style.display = "none";
-            customBadgeEl.textContent = "";
-          }
-          if (customBannerEl) {
-            customBannerEl.classList.remove("show");
-            customBannerEl.textContent = "";
-          }
-          stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
-            const isFirst = idx === 0;
-            return (
-              '<div class="step-box ' + (isFirst ? "active" : "") + '">' +
-                '<div class="step-num">' + (isFirst ? "✓" : idx + 1) + '</div>' +
-                '<div class="step-label">' + stage + '</div>' +
-              '</div>'
+            const newStageIndex = Number(selectEl ? selectEl.value : 0);
+            const newCustomStage = String(customEl ? customEl.value : "").trim();
+            const baseStageName = ORDER_STAGES[newStageIndex] || ORDER_STAGES[0];
+
+            const nextOrders = adminPayloadCache.orders.map(item => {
+              if (String(item.id) !== String(id)) return item;
+              return Object.assign({}, item, {
+                stageIndex: newStageIndex,
+                stage: newCustomStage || baseStageName,
+                status: newCustomStage || baseStageName,
+                customStage: newCustomStage,
+                updatedAt: new Date().toLocaleString("ar-EG")
+              });
+            });
+
+            const nextSnap = Object.assign({}, adminPayloadCache, { orders: nextOrders });
+            renderAll(nextSnap);
+            await syncSnapshotToCloud(nextSnap);
+          });
+        });
+
+        tbody.querySelectorAll(".move-trash-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-id");
+            const target = adminPayloadCache.orders.find(o => String(o.id) === String(id));
+            if (!target) return;
+
+            const remaining = adminPayloadCache.orders.filter(o => String(o.id) !== String(id));
+            const nextDeleted = [Object.assign({}, target, { deletedAt: new Date().toLocaleString("ar-EG") })].concat(
+              adminPayloadCache.deletedOrders.filter(o => String(o.id) !== String(id))
             );
-          }).join("");
+
+            const nextSnap = Object.assign({}, adminPayloadCache, {
+              orders: remaining,
+              deletedOrders: nextDeleted
+            });
+            renderAll(nextSnap);
+            await syncSnapshotToCloud(nextSnap);
+          });
+        });
+      }
+
+      function renderTrash(snap) {
+        const tbody = document.getElementById("deletedOrdersTbody");
+        if (!tbody) return;
+
+        if (!snap.deletedOrders.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-state">سلة المحذوفات فارغة.</td></tr>';
           return;
         }
 
-        const matchedArr = Array.isArray(allMatched) && allMatched.length ? allMatched : [activeOrder];
-        renderMatchedList(matchedArr, activeOrder.id);
-
-        const customText = getCustomStageText(activeOrder);
-        const stageIdx = resolveOrderStageIndex(activeOrder);
-        const baseLabel = ORDER_STAGES[stageIdx] || ORDER_STAGES[0];
-        const countSuffix = matchedArr.length > 1 ? " | عدد الطلبات المطابقة: " + matchedArr.length : "";
-
-        metaEl.textContent =
-          "كود الطلب: " + activeOrder.id +
-          " | " + (activeOrder.service || "طلب") + " × " + (activeOrder.qty || 1) +
-          countSuffix;
-
-        if (badgeEl) {
-          if (customText) {
-            badgeEl.textContent = "الحالة الحالية: " + customText;
-            badgeEl.classList.add("is-custom");
-          } else {
-            badgeEl.textContent = "الحالة الحالية: " + baseLabel;
-            badgeEl.classList.remove("is-custom");
-          }
-        }
-
-        if (customBadgeEl) {
-          if (customText) {
-            customBadgeEl.style.display = "inline-block";
-            customBadgeEl.textContent = "حالة مخصصة: " + customText;
-          } else {
-            customBadgeEl.style.display = "none";
-            customBadgeEl.textContent = "";
-          }
-        }
-
-        if (customBannerEl) {
-          if (customText) {
-            customBannerEl.textContent = "تحديث الحالة المكتوبة للأوردر: " + customText;
-            customBannerEl.classList.add("show");
-          } else {
-            customBannerEl.textContent = "";
-            customBannerEl.classList.remove("show");
-          }
-        }
-
-        stepperEl.innerHTML = ORDER_STAGES.map(function (stage, idx) {
-          const isDone = !customText && idx <= stageIdx;
+        tbody.innerHTML = snap.deletedOrders.map(o => {
+          const safeId = escapeHtml(o.id);
           return (
-            '<div class="step-box ' + (isDone ? "active" : "") + '">' +
-              '<div class="step-num">' + (isDone ? "✓" : idx + 1) + '</div>' +
-              '<div class="step-label">' + stage + '</div>' +
-            '</div>'
+            '<tr>' +
+              '<td><div class="order-code-pill">' + safeId + '</div><br /><span style="font-size:12px; color:#64748b;">' + escapeHtml(o.deletedAt || o.createdAt || "-") + '</span></td>' +
+              '<td><strong>' + escapeHtml(o.customerName || "-") + '</strong><br /><span>' + escapeHtml(o.phone || "-") + '</span></td>' +
+              '<td>' + escapeHtml((o.service || "-") + " × " + (o.qty || 1)) + '</td>' +
+              '<td>' +
+                '<div class="action-btns-row">' +
+                  '<button type="button" class="btn btn-success btn-sm restore-order-btn" data-id="' + safeId + '">استعادة</button>' +
+                  '<button type="button" class="btn btn-danger btn-sm perm-delete-btn" data-id="' + safeId + '">حذف نهائي</button>' +
+                '</div>' +
+              '</td>' +
+            '</tr>'
           );
         }).join("");
-      }
 
-      window.selectTrackedOrder = function (orderId) {
-        const chosen = currentMatchedOrders.find(function (o) { return o.id === orderId; });
-        if (!chosen) return;
-        localStorage.setItem(LAST_ORDER_ID_KEY, chosen.id);
-        drawTrackerOrder(chosen, currentMatchedOrders);
-      };
+        tbody.querySelectorAll(".restore-order-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const id = btn.getAttribute("data-id");
+            const target = adminPayloadCache.deletedOrders.find(o => String(o.id) === String(id));
+            if (!target) return;
 
-      async function findAndRenderOrder(queryText) {
-        const cleanedQuery = String(queryText || "").trim();
-        const orders = await fetchOrders();
+            const restoredObj = Object.assign({}, target);
+            delete restoredObj.deletedAt;
 
-        if (trackFeedback) {
-          trackFeedback.style.display = "none";
-          trackFeedback.textContent = "";
-        }
+            const nextDeleted = adminPayloadCache.deletedOrders.filter(o => String(o.id) !== String(id));
+            const nextOrders = mergeByKey([restoredObj], adminPayloadCache.orders, "id");
 
-        if (!cleanedQuery) {
-          currentMatchedOrders = [];
-          const savedLastId = localStorage.getItem(LAST_ORDER_ID_KEY) || "";
-          const lastOrd = savedLastId
-            ? orders.find(function (o) { return o.id === savedLastId; })
-            : null;
-          drawTrackerOrder(lastOrd || null, lastOrd ? [lastOrd] : []);
-          return;
-        }
-
-        const upperCode = cleanedQuery.toUpperCase();
-        const cleanPhone = normalizePhone(cleanedQuery);
-
-        const matched = orders.filter(function (o) {
-          const idMatch = String(o.id || "").toUpperCase() === upperCode;
-          const p1 = normalizePhone(o.phone);
-          const p2 = normalizePhone(o.secondPhone);
-          const phoneMatch = cleanPhone.length >= 6 && (p1 === cleanPhone || p2 === cleanPhone);
-          return idMatch || phoneMatch;
-        });
-
-        if (!matched.length) {
-          currentMatchedOrders = [];
-          if (trackFeedback) {
-            trackFeedback.textContent = "لم يتم العثور على طلب بهذا الكود أو رقم الهاتف.";
-            trackFeedback.style.display = "block";
-          }
-          drawTrackerOrder(null, []);
-          return;
-        }
-
-        currentMatchedOrders = matched;
-        localStorage.setItem(LAST_ORDER_ID_KEY, matched[0].id);
-        drawTrackerOrder(matched[0], matched);
-      }
-
-      if (trackBtn) {
-        trackBtn.addEventListener("click", function () {
-          findAndRenderOrder(trackInput ? trackInput.value : "");
-        });
-      }
-
-      if (trackInput) {
-        trackInput.addEventListener("keydown", function (e) {
-          if (e.key === "Enter") {
-            e.preventDefault();
-            findAndRenderOrder(trackInput.value);
-          }
-        });
-      }
-
-      function createReceiptDataUrl(order) {
-        const canvas = document.createElement("canvas");
-        canvas.width = 760;
-        canvas.height = 550;
-        const ctx = canvas.getContext("2d");
-
-        ctx.fillStyle = "#ffffff";
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.strokeStyle = "#1d4ed8";
-        ctx.lineWidth = 6;
-        ctx.strokeRect(18, 18, canvas.width - 36, canvas.height - 36);
-
-        ctx.fillStyle = "#1d4ed8";
-        ctx.fillRect(18, 18, canvas.width - 36, 78);
-
-        ctx.fillStyle = "#ffffff";
-        ctx.font = "bold 26px Tahoma, Arial, sans-serif";
-        ctx.textAlign = "right";
-        ctx.fillText("Creative Art - إيصال تأكيد أوردر", canvas.width - 42, 66);
-
-        ctx.fillStyle = "#0f172a";
-        ctx.font = "bold 20px Tahoma, Arial, sans-serif";
-        ctx.fillText("كود الطلب: " + order.id, canvas.width - 42, 134);
-
-        ctx.font = "17px Tahoma, Arial, sans-serif";
-        const rows = [
-          "الاسم: " + order.customerName,
-          "رقم التليفون: " + order.phone,
-          "رقم تليفون آخر / أرضي: " + (order.secondPhone || "-"),
-          "العنوان: " + order.address,
-          "نوع الأوردر: " + order.service,
-          "الكمية: " + order.qty,
-          "التفاصيل: " + (order.notes || "لا توجد ملاحظات"),
-          "الملف المرفق: " + (order.fileName || "لا يوجد"),
-          "التاريخ: " + order.createdAt
-        ];
-
-        let y = 174;
-        rows.forEach(function (line) {
-          ctx.fillText(line.slice(0, 74), canvas.width - 42, y);
-          y += 34;
-        });
-
-        ctx.fillStyle = "#15803d";
-        ctx.font = "bold 17px Tahoma, Arial, sans-serif";
-        ctx.fillText("الحالة: تم استلام الطلب (في انتظار إرسال الإيصال على الواتساب)", canvas.width - 42, canvas.height - 38);
-
-        return canvas.toDataURL("image/png");
-      }
-
-      function downloadReceiptImage(dataUrl, orderId) {
-        if (!dataUrl) return;
-        const link = document.createElement("a");
-        link.href = dataUrl;
-        link.download = "CreativeArt-Receipt-" + orderId + ".png";
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-
-      function buildWhatsappMessage(order) {
-        return (
-          "مرحباً Creative Art، تم إنشاء أوردر جديد:\n" +
-          "كود الطلب: " + order.id + "\n" +
-          "الاسم: " + order.customerName + "\n" +
-          "التليفون: " + order.phone + "\n" +
-          "رقم تليفون آخر / أرضي: " + (order.secondPhone || "-") + "\n" +
-          "العنوان: " + order.address + "\n" +
-          "النوع: " + order.service + "\n" +
-          "الكمية: " + order.qty + "\n" +
-          "التفاصيل: " + (order.notes || "لا توجد") + "\n" +
-          "الملف المرفق: " + (order.fileName || "لا يوجد")
-        );
-      }
-
-      function renderReceiptAndWhatsappButtons(order) {
-        const receiptCard = document.getElementById("orderReceiptCard");
-        const codeEl = document.getElementById("receiptOrderCode");
-        const detailsEl = document.getElementById("receiptDetails");
-        const previewImg = document.getElementById("receiptImagePreview");
-        const waContainer = document.getElementById("receiptWaButtons");
-        if (!receiptCard || !codeEl || !detailsEl || !waContainer) return;
-
-        lastConfirmedOrder = order;
-        lastReceiptDataUrl = createReceiptDataUrl(order);
-
-        codeEl.textContent = order.id;
-        detailsEl.innerHTML =
-          "<div><strong>الاسم:</strong> " + order.customerName + "</div>" +
-          "<div><strong>رقم التليفون:</strong> " + order.phone + "</div>" +
-          "<div><strong>رقم تليفون آخر / أرضي:</strong> " + (order.secondPhone || "-") + "</div>" +
-          "<div><strong>العنوان:</strong> " + order.address + "</div>" +
-          "<div><strong>نوع الأوردر:</strong> " + order.service + "</div>" +
-          "<div><strong>الكمية:</strong> " + order.qty + "</div>" +
-          "<div><strong>التفاصيل:</strong> " + (order.notes || "لا توجد ملاحظات") + "</div>" +
-          "<div><strong>الملف المرفق:</strong> " + (order.fileName || "لا يوجد") + "</div>";
-
-        if (previewImg) {
-          previewImg.src = lastReceiptDataUrl;
-        }
-
-        const encodedMsg = encodeURIComponent(buildWhatsappMessage(order));
-        const waHref = "https://wa.me/201125674811?text=" + encodedMsg;
-
-        waContainer.innerHTML =
-          '<div class="wa-slot">' +
-            '<a id="waSendReceiptBtn" class="btn btn-whatsapp" href="' + waHref + '" target="_blank" rel="noopener noreferrer">' +
-              "إرسال الإيصال على الواتساب (01125674811)" +
-            "</a>" +
-            '<div class="wa-red-note">' + WA_RED_WARNING_TEXT + "</div>" +
-          "</div>";
-
-        const waBtn = document.getElementById("waSendReceiptBtn");
-        if (waBtn) {
-          waBtn.addEventListener("click", function () {
-            if (lastConfirmedOrder && lastReceiptDataUrl) {
-              downloadReceiptImage(lastReceiptDataUrl, lastConfirmedOrder.id);
-            }
+            const nextSnap = Object.assign({}, adminPayloadCache, {
+              orders: nextOrders,
+              deletedOrders: nextDeleted
+            });
+            renderAll(nextSnap);
+            await syncSnapshotToCloud(nextSnap);
           });
-        }
+        });
 
-        receiptCard.classList.add("show");
-        receiptCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        tbody.querySelectorAll(".perm-delete-btn").forEach(btn => {
+          btn.addEventListener("click", async () => {
+            const id = String(btn.getAttribute("data-id"));
+            const nextDeleted = adminPayloadCache.deletedOrders.filter(o => String(o.id) !== id);
+            const nextOrders = adminPayloadCache.orders.filter(o => String(o.id) !== id);
+            const nextPermIds = Array.from(new Set(adminPayloadCache.permanentDeletedIds.concat(id)));
+
+            const nextSnap = Object.assign({}, adminPayloadCache, {
+              orders: nextOrders,
+              deletedOrders: nextDeleted,
+              permanentDeletedIds: nextPermIds
+            });
+            renderAll(nextSnap);
+            await syncSnapshotToCloud(nextSnap);
+          });
+        });
       }
 
-      if (wizardForm) {
-        wizardForm.addEventListener("submit", async function (e) {
-          e.preventDefault();
-          if (isSubmittingOrder) return;
-          if (!validateCurrentStep()) {
-            if (errorEl) errorEl.style.display = "block";
-            return;
+      function renderVisitors(snap) {
+        const tbody = document.getElementById("visitorsTbody");
+        if (!tbody) return;
+        if (!snap.visitorLogs.length) {
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-state">لا توجد زيارات مسجلة بعد.</td></tr>';
+          return;
+        }
+        tbody.innerHTML = snap.visitorLogs.slice(0, 100).map(v => (
+          '<tr>' +
+            '<td>' + escapeHtml(v.visitedAt || "-") + '</td>' +
+            '<td>' + escapeHtml(v.page || "-") + '</td>' +
+            '<td>' + escapeHtml(v.device || "-") + '</td>' +
+            '<td>' + escapeHtml((v.country || "-") + " - " + (v.city || "-")) + '</td>' +
+          '</tr>'
+        )).join("");
+      }
+
+      function renderUsersAndLogs(snap) {
+        const usersTbody = document.getElementById("usersTbody");
+        const logsTbody = document.getElementById("loginLogsTbody");
+
+        if (usersTbody) {
+          if (!snap.users.length) {
+            usersTbody.innerHTML = '<tr><td colspan="3" class="empty-state">لا يوجد مستخدمون مسجلون.</td></tr>';
+          } else {
+            usersTbody.innerHTML = snap.users.map(u => (
+              '<tr>' +
+                '<td>' + escapeHtml(u.name || "-") + '</td>' +
+                '<td>' + escapeHtml(u.phone || "-") + '</td>' +
+                '<td>' + escapeHtml(u.role || "مستخدم") + '</td>' +
+              '</tr>'
+            )).join("");
           }
+        }
 
-          isSubmittingOrder = true;
-          if (submitBtn) submitBtn.disabled = true;
+        if (logsTbody) {
+          if (!snap.loginLogs.length) {
+            logsTbody.innerHTML = '<tr><td colspan="3" class="empty-state">لا توجد سجلات دخول.</td></tr>';
+          } else {
+            logsTbody.innerHTML = snap.loginLogs.slice(0, 100).map(l => (
+              '<tr>' +
+                '<td>' + escapeHtml(l.loggedAt || l.time || "-") + '</td>' +
+                '<td>' + escapeHtml(l.phone || l.user || "-") + '</td>' +
+                '<td>' + escapeHtml(l.device || "-") + '</td>' +
+              '</tr>'
+            )).join("");
+          }
+        }
+      }
 
+      function renderAll(snap) {
+        renderStats(snap);
+        renderActiveOrders(snap);
+        renderTrash(snap);
+        renderVisitors(snap);
+        renderUsersAndLogs(snap);
+      }
+
+      document.querySelectorAll(".tab-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+          document.querySelectorAll(".tab-pane").forEach(p => p.classList.remove("active"));
+          btn.classList.add("active");
+          const targetPane = document.getElementById(btn.getAttribute("data-tab"));
+          if (targetPane) targetPane.classList.add("active");
+        });
+      });
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", async () => {
+          refreshBtn.disabled = true;
           try {
-            const [geo, deviceSummary] = await Promise.all([
-              getOrderGeoSilent(),
-              getDeviceInfoSilent()
-            ]);
-            const newOrder = {
-              id: generateOrderCode(),
-              customerName: (document.getElementById("ordName")?.value || "").trim(),
-              phone: (document.getElementById("ordPhone")?.value || "").trim(),
-              secondPhone: (document.getElementById("ordSecondPhone")?.value || "").trim() || "-",
-              address: (document.getElementById("ordAddress")?.value || "").trim(),
-              country: geo.country,
-              city: geo.city,
-              device: deviceSummary,
-              service: getSelectedServiceText(),
-              qty: Number(document.getElementById("ordQty")?.value || 1),
-              notes: (document.getElementById("ordNotes")?.value || "").trim(),
-              fileName: selectedFileData ? selectedFileData.name + " (" + selectedFileData.sizeText + ")" : "لا يوجد",
-              fileRawName: selectedFileData ? selectedFileData.name : "",
-              fileDataUrl: selectedFileData && !selectedFileData.isLarge ? selectedFileData.fileDataUrl : "",
-              stageIndex: 0,
-              createdAt: new Date().toLocaleString("ar-EG")
-            };
-
-            addToPendingQueue(newOrder);
-            const existingOrders = await fetchOrders();
-            const updatedOrders = mergeOrdersLists([newOrder], existingOrders);
-            await saveOrders(updatedOrders, newOrder);
-
-            localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
-            currentMatchedOrders = [newOrder];
-            drawTrackerOrder(newOrder, currentMatchedOrders);
-            renderReceiptAndWhatsappButtons(newOrder);
-
-            wizardForm.reset();
-            resetSelectedFile();
-            toggleCustomServiceField();
-            currentStep = 0;
-            updateWizardUI();
+            const snap = await loadAllAdminData(true);
+            renderAll(snap);
+            showBanner("تم تحديث القائمة وسحب أحدث البيانات من السحابة.", true);
           } finally {
-            isSubmittingOrder = false;
-            if (submitBtn) submitBtn.disabled = false;
+            refreshBtn.disabled = false;
           }
         });
       }
 
-      updateWizardUI();
-      findAndRenderOrder("");
-    })();
-  </script>
-
-  <script>
-    (function () {
-      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
-      const VISIT_FLAG = "creativeArtVisitLogged_" + (location.pathname || "/");
-      if (sessionStorage.getItem(VISIT_FLAG)) return;
-
-      function getCairoDateKey() {
-        const parts = new Intl.DateTimeFormat("en-CA", {
-          timeZone: "Africa/Cairo",
-          year: "numeric",
-          month: "2-digit",
-          day: "2-digit"
-        }).formatToParts(new Date());
-        const y = parts.find(p => p.type === "year")?.value || "1970";
-        const m = parts.find(p => p.type === "month")?.value || "01";
-        const d = parts.find(p => p.type === "day")?.value || "01";
-        return y + "-" + m + "-" + d;
+      if (searchInput) {
+        searchInput.addEventListener("input", () => renderActiveOrders(adminPayloadCache));
       }
 
-      async function getDeviceSummarySilent() {
-        const ua = navigator.userAgent || "";
-        let os = "كمبيوتر / غير محدد";
-        let deviceType = "كمبيوتر";
-        let deviceModel = "";
-
-        if (/iPhone/i.test(ua)) {
-          os = "iOS";
-          deviceType = "موبايل";
-          deviceModel = "iPhone";
-        } else if (/iPad/i.test(ua)) {
-          os = "iPadOS";
-          deviceType = "تابلت";
-          deviceModel = "iPad";
-        } else if (/Android/i.test(ua)) {
-          os = "Android";
-          deviceType = "موبايل";
-          const match = ua.match(/Android[^;)]*;\s*([^;)]+)\s+Build/i);
-          if (match && match[1]) {
-            deviceModel = match[1].trim();
-          }
-        } else if (/Windows/i.test(ua)) {
-          os = "Windows";
-          deviceType = "كمبيوتر";
-        } else if (/Macintosh|Mac OS X/i.test(ua)) {
-          os = "macOS";
-          deviceType = "كمبيوتر";
-        }
-
-        if (!deviceModel && navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
-          try {
-            const hints = await navigator.userAgentData.getHighEntropyValues(["model", "platform"]);
-            if (hints && hints.model) {
-              deviceModel = hints.model.trim();
-            }
-            if (hints && hints.platform && os === "كمبيوتر / غير محدد") {
-              os = hints.platform;
-            }
-          } catch (e) {}
-        }
-
-        return deviceModel
-          ? deviceModel + " (" + os + ")"
-          : (deviceType === "موبايل" ? "موبايل " + os : os);
+      if (stageFilterSelect) {
+        stageFilterSelect.addEventListener("change", () => renderActiveOrders(adminPayloadCache));
       }
 
-      async function fetchGeoWithTimeout() {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 5000);
-        try {
-          const res = await fetch("https://ipwho.is/", {
-            cache: "no-store",
-            signal: controller.signal
+      if (emptyTrashBtn) {
+        emptyTrashBtn.addEventListener("click", async () => {
+          if (!adminPayloadCache.deletedOrders.length) return;
+          const deletedIds = adminPayloadCache.deletedOrders.map(o => String(o.id));
+          const nextPermIds = Array.from(new Set(adminPayloadCache.permanentDeletedIds.concat(deletedIds)));
+          const nextSnap = Object.assign({}, adminPayloadCache, {
+            deletedOrders: [],
+            permanentDeletedIds: nextPermIds
           });
-          clearTimeout(timer);
-          if (res.ok) {
-            const data = await res.json();
-            if (data && data.success) {
-              return {
-                country: data.country || "غير محدد",
-                city: data.city || data.region || "غير محدد"
-              };
-            }
-          }
-        } catch (e) {
-          clearTimeout(timer);
-        }
-        return { country: "غير محدد", city: "غير محدد" };
+          renderAll(nextSnap);
+          await syncSnapshotToCloud(nextSnap);
+        });
       }
 
-      async function logSilentVisit() {
-        try {
-          const [geo, deviceSummary] = await Promise.all([
-            fetchGeoWithTimeout(),
-            getDeviceSummarySilent()
-          ]);
-          const res = await fetch(NPOINT_URL, { cache: "no-store" });
-          if (!res.ok) return;
-          const current = await res.json();
-          const payload = current && typeof current === "object" ? current : {};
-          const visits = Array.isArray(payload.visits) ? payload.visits : [];
-          visits.unshift({
-            page: location.pathname || "order.html",
-            dateKey: getCairoDateKey(),
-            country: geo.country,
-            city: geo.city,
-            device: deviceSummary,
-            visitedAt: new Date().toLocaleString("ar-EG")
-          });
-          await fetch(NPOINT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(Object.assign({}, payload, { visits: visits }))
-          });
-          sessionStorage.setItem(VISIT_FLAG, "1");
-        } catch (e) {}
-      }
-
-      logSilentVisit();
-    })();
-    (function trackSiteVisitor() {
-      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
-      const VISITOR_KEY = "creativeArtVisitorLogs";
-      const VISIT_GUARD_KEY = "creativeArtLastVisitorPing";
-
-      const now = new Date();
-      const ts = now.getTime();
-      const lastPing = Number(sessionStorage.getItem(VISIT_GUARD_KEY) || "0");
-      if (ts - lastPing < 30000) return;
-      sessionStorage.setItem(VISIT_GUARD_KEY, String(ts));
-
-      const dateKey = new Intl.DateTimeFormat("en-CA", {
-        timeZone: "Africa/Cairo",
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit"
-      }).format(now);
-
-      const ua = navigator.userAgent || "";
-      const deviceName = /Mobile|Android|iPhone/i.test(ua)
-        ? (/iPhone/i.test(ua) ? "iPhone" : "Android / هاتف")
-        : "كمبيوتر / لابتوب";
-
-      const pageName = document.title || location.pathname.split("/").pop() || "الموقع";
-
-      async function getLocation() {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), 4000);
-        try {
-          const res = await fetch("https://ipwho.is/", { cache: "no-store", signal: controller.signal });
-          clearTimeout(timer);
-          const data = await res.json();
-          if (data && data.success) {
-            return {
-              country: data.country || "غير محدد",
-              city: data.city || data.region || "غير محدد"
-            };
-          }
-        } catch (e) {
-          clearTimeout(timer);
-        }
-        return { country: "غير محدد", city: "غير محدد" };
-      }
-
-      setTimeout(async function () {
-        const loc = await getLocation();
-        const entry = {
-          id: "VIS-" + ts + "-" + Math.floor(Math.random() * 1000),
-          timestamp: ts,
-          country: loc.country,
-          city: loc.city,
-          device: deviceName,
-          page: pageName,
-          visitedAt: now.toLocaleString("ar-EG"),
-          visitedAtDateKey: dateKey
-        };
-
-        try {
-          const res = await fetch(NPOINT_URL, { cache: "no-store" });
-          const cloud = res.ok ? await res.json() : {};
-          const existingVisitors = Array.isArray(cloud.visitorLogs) ? cloud.visitorLogs : [];
-          const mergedVisitors = [entry].concat(existingVisitors).slice(0, 300);
-
-          const updatedPayload = Object.assign({}, cloud, {
-            orders: Array.isArray(cloud.orders) ? cloud.orders : [],
-            deletedOrders: Array.isArray(cloud.deletedOrders) ? cloud.deletedOrders : [],
-            permanentDeletedIds: Array.isArray(cloud.permanentDeletedIds) ? cloud.permanentDeletedIds : [],
-            users: Array.isArray(cloud.users) ? cloud.users : [],
-            loginLogs: Array.isArray(cloud.loginLogs) ? cloud.loginLogs : [],
-            visitorLogs: mergedVisitors
-          });
-
-          await fetch(NPOINT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(updatedPayload)
-          });
-
-          try {
-            localStorage.setItem(VISITOR_KEY, JSON.stringify(mergedVisitors));
-          } catch (e) {}
-        } catch (e) {}
-      }, 300);
+      (async function initAdmin() {
+        const localSnap = await loadAllAdminData(false);
+        renderAll(localSnap);
+        const cloudSnap = await loadAllAdminData(true);
+        renderAll(cloudSnap);
+      })();
     })();
   </script>
 </body>
