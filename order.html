@@ -43,7 +43,6 @@
       color: var(--ink);
     }
 
-    /* السطر العلوي بنفس شكل ولون السطر المعتمد */
     header.navbar {
       display: flex;
       flex-direction: row;
@@ -527,7 +526,6 @@
       line-height: 1.7;
     }
 
-    /* مسار تتبع الأوردر */
     .track-top {
       display: flex;
       justify-content: space-between;
@@ -950,9 +948,10 @@
     (function () {
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const ORDERS_KEY = "creativeArtOrders";
+      const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
       const LAST_ORDER_ID_KEY = "creativeArtLastOrderId";
       const MAX_EMBED_BYTES = 1.5 * 1024 * 1024;
-      const REQUEST_TIMEOUT_MS = 5000;
+      const REQUEST_TIMEOUT_MS = 6000;
       const WA_RED_WARNING_TEXT =
         "يرجى إرسال الإيصال الصورة لكي يتم تأكيد الأوردر 100%\n" +
         "(و قد تم تحميل صورة الإيصال على جهازك )";
@@ -990,7 +989,13 @@
       const matchedListEl = document.getElementById("matchedOrdersList");
 
       function normalizePhone(val) {
-        return String(val || "").replace(/\D/g, "").replace(/^20/, "0");
+        let digits = String(val || "").replace(/\D/g, "");
+        if (digits.startsWith("0020")) {
+          digits = "0" + digits.slice(4);
+        } else if (digits.startsWith("20") && digits.length >= 11) {
+          digits = "0" + digits.slice(2);
+        }
+        return digits;
       }
 
       function getCustomStageText(orderObj) {
@@ -1292,6 +1297,36 @@
         } catch (e) {}
       }
 
+      function getPendingOrders() {
+        try {
+          const data = JSON.parse(localStorage.getItem(PENDING_ORDERS_KEY) || "[]");
+          return Array.isArray(data) ? data : [];
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function savePendingOrders(orders) {
+        try {
+          localStorage.setItem(PENDING_ORDERS_KEY, JSON.stringify(orders));
+        } catch (e) {}
+      }
+
+      function addToPendingQueue(orderObj) {
+        if (!orderObj || !orderObj.id) return;
+        const current = getPendingOrders();
+        const withoutDup = current.filter(item => String(item.id) !== String(orderObj.id));
+        withoutDup.unshift(orderObj);
+        savePendingOrders(withoutDup);
+      }
+
+      function clearFromPendingQueue(orderIds) {
+        const idSet = new Set((Array.isArray(orderIds) ? orderIds : []).map(String));
+        if (!idSet.size) return;
+        const remaining = getPendingOrders().filter(item => !idSet.has(String(item.id)));
+        savePendingOrders(remaining);
+      }
+
       function mergeOrdersLists(primaryList, secondaryList) {
         const map = new Map();
         (Array.isArray(primaryList) ? primaryList : []).forEach(function (o) {
@@ -1307,18 +1342,21 @@
 
       async function fetchOrders() {
         const localOrders = getLocalOrders();
+        const pendingOrders = getPendingOrders();
+        const combinedLocal = mergeOrdersLists(pendingOrders, localOrders);
+
         try {
           const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
           if (!res.ok) throw new Error("fetch failed");
           const data = await res.json();
           const cloudOrders = Array.isArray(data.orders) ? data.orders : [];
-          const merged = mergeOrdersLists(cloudOrders, localOrders);
+          const merged = mergeOrdersLists(cloudOrders, combinedLocal);
           if (merged.length) {
             saveLocalOrders(merged);
           }
           return merged;
         } catch (e) {
-          return localOrders;
+          return combinedLocal;
         }
       }
 
@@ -1330,52 +1368,70 @@
         });
       }
 
-      async function saveOrders(orders) {
-        saveLocalOrders(orders);
+      async function saveOrders(orders, newlyCreatedOrder) {
+        const pendingQueue = getPendingOrders();
+        const baseLocal = mergeOrdersLists(
+          mergeOrdersLists(newlyCreatedOrder ? [newlyCreatedOrder] : [], pendingQueue),
+          orders
+        );
+        saveLocalOrders(baseLocal);
+
         let currentPayload = {};
+        let cloudOrders = [];
+
         try {
           const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
           if (getRes.ok) {
             const fetched = await getRes.json();
             if (fetched && typeof fetched === "object") {
               currentPayload = fetched;
+              cloudOrders = Array.isArray(fetched.orders) ? fetched.orders : [];
             }
           }
         } catch (getErr) {}
 
-        try {
-          const bodyObj = Object.assign({}, currentPayload, {
-            orders: orders
-          });
+        const finalOrdersList = mergeOrdersLists(baseLocal, cloudOrders);
+        saveLocalOrders(finalOrdersList);
 
+        async function tryPost(ordersList) {
+          const bodyObj = Object.assign({}, currentPayload, {
+            orders: ordersList
+          });
           const res = await fetchWithTimeout(NPOINT_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(bodyObj)
           }, REQUEST_TIMEOUT_MS);
-          if (!res.ok) throw new Error("save failed");
-          showSyncStatus("تم إرسال الأوردر وحفظه على السحابة بنجاح.", true);
+          if (!res.ok) {
+            throw new Error("HTTP " + res.status);
+          }
+          return true;
+        }
+
+        try {
+          await tryPost(finalOrdersList);
+          clearFromPendingQueue(finalOrdersList.map(o => o.id));
+          showSyncStatus("تم إرسال الأوردر وحفظه على السحابة بنجاح وسيظهر في لوحة الأدمن.", true);
           return true;
         } catch (e) {
           try {
-            const lightOrders = stripHeavyFiles(orders);
-            const fallbackBody = Object.assign({}, currentPayload, {
-              orders: lightOrders
-            });
-            const retryRes = await fetchWithTimeout(NPOINT_URL, {
-              method: "POST",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify(fallbackBody)
-            }, REQUEST_TIMEOUT_MS);
-            if (retryRes.ok) {
-              saveLocalOrders(lightOrders);
-              showSyncStatus("تم حفظ الأوردر على السحابة (أرسل الملف الكبير على الواتساب مع الإيصال).", true);
-              return true;
+            const lightOrders = stripHeavyFiles(finalOrdersList);
+            await tryPost(lightOrders);
+            saveLocalOrders(lightOrders);
+            clearFromPendingQueue(lightOrders.map(o => o.id));
+            showSyncStatus("تم حفظ الأوردر على السحابة وسيظهر في لوحة الأدمن (أرسل الملف الكبير على الواتساب).", true);
+            return true;
+          } catch (retryErr) {
+            if (newlyCreatedOrder) {
+              addToPendingQueue(newlyCreatedOrder);
             }
-          } catch (retryErr) {}
-
-          showSyncStatus("تم حفظ الأوردر محلياً؛ يمكنك إرساله على الواتساب مباشرة.", false);
-          return false;
+            const errReason = (retryErr && retryErr.message) || (e && e.message) || "تعذر الاتصال بالسحابة";
+            showSyncStatus(
+              "تعذر الحفظ الفوري على السحابة (" + errReason + ")؛ الأوردر محفوظ محلياً وأرسله على الواتساب لتأكيده.",
+              false
+            );
+            return false;
+          }
         }
       }
 
@@ -1524,7 +1580,9 @@
 
         const matched = orders.filter(function (o) {
           const idMatch = String(o.id || "").toUpperCase() === upperCode;
-          const phoneMatch = cleanPhone.length >= 6 && normalizePhone(o.phone) === cleanPhone;
+          const p1 = normalizePhone(o.phone);
+          const p2 = normalizePhone(o.secondPhone);
+          const phoneMatch = cleanPhone.length >= 6 && (p1 === cleanPhone || p2 === cleanPhone);
           return idMatch || phoneMatch;
         });
 
@@ -1720,9 +1778,10 @@
               createdAt: new Date().toLocaleString("ar-EG")
             };
 
+            addToPendingQueue(newOrder);
             const existingOrders = await fetchOrders();
-            existingOrders.unshift(newOrder);
-            await saveOrders(existingOrders);
+            const updatedOrders = mergeOrdersLists([newOrder], existingOrders);
+            await saveOrders(updatedOrders, newOrder);
 
             localStorage.setItem(LAST_ORDER_ID_KEY, newOrder.id);
             currentMatchedOrders = [newOrder];
