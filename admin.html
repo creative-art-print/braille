@@ -139,7 +139,6 @@
       color: var(--ink);
     }
 
-    /* شبكة الكروت العشرة بنفس شكل الكروت البيضاء الملونة من الأعلى */
     .ten-cards {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
@@ -194,7 +193,6 @@
       font-weight: bold;
     }
 
-    /* كل جدول تحت بعضه في قسم مستقل */
     .table-section {
       background: var(--card);
       border: 1px solid var(--line);
@@ -330,7 +328,6 @@
       padding: 20px;
     }
 
-    /* بوابة دخول الأدمن */
     .gate-overlay {
       position: fixed;
       inset: 0;
@@ -453,7 +450,6 @@
       </div>
     </section>
 
-    <!-- 10 كروت كما طلبت -->
     <section class="ten-cards">
       <div class="stat-card" data-jump="ordersSection" data-filter="ALL">
         <div class="s-title">1. إجمالي الطلبات</div>
@@ -508,7 +504,6 @@
 
     <div class="alert-box" id="alertBox"></div>
 
-    <!-- جدول 1: الأوردرات والطلبات -->
     <section class="table-section" id="ordersSection">
       <div class="section-top">
         <h2>الطلبات والأوردرات</h2>
@@ -532,7 +527,7 @@
               <th>العميل</th>
               <th>الطلب والكمية</th>
               <th>التفاصيل والملف</th>
-              <th>الجهاز والموقع</th>
+              <th>نوع الجهاز / الفون والموقع</th>
               <th>الحالة والتحكم</th>
             </tr>
           </thead>
@@ -541,7 +536,6 @@
       </div>
     </section>
 
-    <!-- جدول 2: سلة المحذوفات -->
     <section class="table-section" id="trashSection">
       <div class="section-top">
         <h2>سلة المحذوفات</h2>
@@ -562,7 +556,6 @@
       </div>
     </section>
 
-    <!-- جدول 3: زوار اليوم مع اختيار اليوم -->
     <section class="table-section" id="visitorsSection">
       <div class="section-top">
         <h2 id="visitorsHeading">زوار اليوم</h2>
@@ -578,7 +571,7 @@
             <tr>
               <th>الوقت</th>
               <th>الصفحة</th>
-              <th>نوع الجهاز</th>
+              <th>نوع الجهاز / الفون</th>
               <th>الدولة</th>
               <th>المحافظة</th>
             </tr>
@@ -588,7 +581,6 @@
       </div>
     </section>
 
-    <!-- جدول 4: سجل تسجيلات الدخول مع اختيار اليوم -->
     <section class="table-section" id="loginLogsSection">
       <div class="section-top">
         <h2 id="loginLogsHeading">سجل تسجيلات الدخول</h2>
@@ -604,7 +596,7 @@
             <tr>
               <th>الوقت</th>
               <th>المستخدم / الهاتف</th>
-              <th>نوع الجهاز</th>
+              <th>نوع الجهاز / الفون</th>
               <th>الدولة</th>
               <th>المحافظة</th>
             </tr>
@@ -614,7 +606,6 @@
       </div>
     </section>
 
-    <!-- جدول 5: الحسابات المنشأة مع اختيار اليوم -->
     <section class="table-section" id="accountsSection">
       <div class="section-top">
         <h2 id="accountsHeading">الحسابات المنشأة</h2>
@@ -632,7 +623,7 @@
               <th>الاسم</th>
               <th>الهاتف</th>
               <th>الدور</th>
-              <th>نوع الجهاز</th>
+              <th>نوع الجهاز / الفون</th>
               <th>الدولة</th>
               <th>المحافظة</th>
             </tr>
@@ -676,9 +667,10 @@
       let rawCloud = {};
       let saving = false;
       let currentGeo = { country: "Egypt", governorate: "Giza" };
-      let visitorMode = "DAY"; // "DAY" أو "ALL"
-      let loginMode = "ALL";   // "DAY" أو "ALL"
-      let accountMode = "ALL"; // "DAY" أو "ALL"
+      let currentDeviceLabel = "";
+      let visitorMode = "DAY";
+      let loginMode = "ALL";
+      let accountMode = "ALL";
 
       const gateOverlay = document.getElementById("gateOverlay");
       const gateForm = document.getElementById("gateForm");
@@ -729,14 +721,72 @@
         return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
       }
 
-      function detectDevice() {
-        const ua = navigator.userAgent || "";
-        if (/iPhone/i.test(ua)) return "iPhone";
-        if (/iPad|Tablet/i.test(ua)) return "تابلت / iPad";
-        if (/Android/i.test(ua)) return "Android / هاتف";
-        if (/Mobile/i.test(ua)) return "هاتف محمول";
+      function parseDeviceFromUA(uaString) {
+        const ua = String(uaString || navigator.userAgent || "");
+        if (/iPhone/i.test(ua)) {
+          const iosMatch = ua.match(/iPhone OS (\d+)[_.](\d+)/i);
+          return iosMatch ? "iPhone (iOS " + iosMatch[1] + "." + iosMatch[2] + ")" : "iPhone";
+        }
+        if (/iPad/i.test(ua)) return "iPad / تابلت";
+        if (/Android/i.test(ua)) {
+          const androidMatch = ua.match(/Android\s+([\d.]+);\s*([^;)]+)/i);
+          let rawModel = androidMatch && androidMatch[2] ? androidMatch[2].replace(/Build\/.*$/i, "").trim() : "";
+          if (!rawModel || /^K$/i.test(rawModel) || /^wv$/i.test(rawModel)) {
+            rawModel = "";
+          }
+          let brandPrefix = "";
+          if (/^SM-/i.test(rawModel)) brandPrefix = "Samsung ";
+          else if (/^RMX/i.test(rawModel)) brandPrefix = "Realme ";
+          else if (/^(22|23|24|M2|Redmi|POCO)/i.test(rawModel)) brandPrefix = "Xiaomi / Redmi ";
+          else if (/^CPH/i.test(rawModel)) brandPrefix = "OPPO ";
+          else if (/^V2/i.test(rawModel)) brandPrefix = "Vivo ";
+          else if (/^(X6|KB|CK)/i.test(rawModel)) brandPrefix = "Infinix / Tecno ";
+
+          if (rawModel) {
+            return "هاتف Android — " + brandPrefix + rawModel;
+          }
+          return "هاتف Android";
+        }
+        if (/Windows NT 10\.0/i.test(ua)) return "كمبيوتر / لابتوب (Windows 10/11)";
+        if (/Windows/i.test(ua)) return "كمبيوتر / لابتوب (Windows)";
+        if (/Macintosh|Mac OS X/i.test(ua)) return "كمبيوتر / Mac";
+        if (/Linux/i.test(ua)) return "كمبيوتر / Linux";
         return "كمبيوتر / لابتوب";
       }
+
+      async function detectDeviceDetailed() {
+        if (currentDeviceLabel) return currentDeviceLabel;
+        let label = parseDeviceFromUA(navigator.userAgent);
+        try {
+          if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
+            const hints = await navigator.userAgentData.getHighEntropyValues([
+              "model",
+              "platform",
+              "platformVersion"
+            ]);
+            const model = String(hints && hints.model ? hints.model : "").trim();
+            const platform = String(hints && hints.platform ? hints.platform : "").trim();
+            if (model) {
+              let brandPrefix = "";
+              if (/^SM-/i.test(model)) brandPrefix = "Samsung ";
+              else if (/^RMX/i.test(model)) brandPrefix = "Realme ";
+              else if (/^(22|23|24|M2|Redmi|POCO)/i.test(model)) brandPrefix = "Xiaomi / Redmi ";
+              else if (/^CPH/i.test(model)) brandPrefix = "OPPO ";
+              else if (/^V2/i.test(model)) brandPrefix = "Vivo ";
+              label = (platform ? "هاتف " + platform : "هاتف") + " — " + brandPrefix + model;
+            } else if (platform) {
+              if (/Android/i.test(platform)) label = "هاتف Android";
+              else if (/iOS/i.test(platform)) label = "iPhone / iOS";
+              else if (/Windows/i.test(platform)) label = "كمبيوتر / لابتوب (Windows)";
+              else if (/macOS/i.test(platform)) label = "كمبيوتر / Mac";
+            }
+          }
+        } catch (e) {}
+        currentDeviceLabel = label;
+        return label;
+      }
+
+      currentDeviceLabel = parseDeviceFromUA(navigator.userAgent);
 
       async function detectGeo() {
         try {
@@ -761,9 +811,29 @@
       }
 
       function extractDevice(item) {
-        if (item && hasRealVal(item.device)) return String(item.device).trim();
-        if (item && hasRealVal(item.deviceType)) return String(item.deviceType).trim();
-        return detectDevice();
+        if (!item) return currentDeviceLabel || parseDeviceFromUA();
+        const explicitModel = item.phoneModel || item.deviceModel || item.model || "";
+        const rawDev = hasRealVal(item.device)
+          ? String(item.device).trim()
+          : (hasRealVal(item.deviceType) ? String(item.deviceType).trim() : "");
+
+        if (hasRealVal(explicitModel)) {
+          const mod = String(explicitModel).trim();
+          if (rawDev && rawDev.indexOf(mod) === -1) {
+            return rawDev + " (" + mod + ")";
+          }
+          return mod;
+        }
+
+        if (rawDev) {
+          return rawDev;
+        }
+
+        if (hasRealVal(item.userAgent)) {
+          return parseDeviceFromUA(item.userAgent);
+        }
+
+        return currentDeviceLabel || parseDeviceFromUA();
       }
 
       function extractCountry(item) {
@@ -805,14 +875,14 @@
       }
 
       async function logAdminLogin(uname) {
-        const geo = await detectGeo();
+        const [geo, devLabel] = await Promise.all([detectGeo(), detectDeviceDetailed()]);
         const now = new Date();
         const entry = {
           id: "ADM-" + now.getTime(),
           timestamp: now.getTime(),
           phone: uname || ADMIN_USERNAME,
           user: "أدمن (" + (uname || ADMIN_USERNAME) + ")",
-          device: detectDevice(),
+          device: devLabel,
           country: geo.country,
           governorate: geo.governorate,
           city: geo.governorate,
@@ -1610,7 +1680,7 @@
         if (isVerified() && gateOverlay) {
           gateOverlay.classList.add("hidden");
         }
-        await detectGeo();
+        await Promise.all([detectGeo(), detectDeviceDetailed()]);
         await loadAndRender(false);
         await loadAndRender(true);
       })();
