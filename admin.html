@@ -6,557 +6,516 @@
   <title>لوحة الأدمن - Creative Art</title>
   <style>
     :root {
-      --primary: #1d4ed8;
-      --primary-dark: #1e3a8a;
-      --accent: #38bdf8;
-      --surface: #ffffff;
-      --surface-soft: #f8fafc;
+      --bg: #eef2f7;
+      --card: #ffffff;
       --ink: #0f172a;
-      --muted: #475569;
-      --border: #e2e8f0;
-      --danger: #dc2626;
-      --success: #15803d;
+      --muted: #64748b;
+      --line: #dbe3ee;
+      --navy: #0f172a;
+      --blue: #2563eb;
+      --blue-dark: #1d4ed8;
+      --green: #16a34a;
+      --red: #dc2626;
+      --amber: #d97706;
+    }
+
+    * {
+      box-sizing: border-box;
     }
 
     body {
       margin: 0;
-      background: #f1f5f9;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
       font-family: Tahoma, Arial, sans-serif;
-      color: var(--ink);
     }
 
-    header.navbar {
-      display: flex;
-      flex-direction: row;
-      align-items: center;
-      justify-content: flex-start;
-      gap: 32px;
-      padding: 12px 28px;
-      background: linear-gradient(90deg, #0b1633 0%, #102454 55%, #162f6b 100%);
-      box-shadow: 0 4px 16px rgba(11, 22, 51, 0.25);
-    }
-
-    .brand-mark {
-      display: inline-flex;
-      align-items: center;
-      gap: 10px;
+    .nav-bar {
+      background: var(--navy);
       color: #ffffff;
-      text-decoration: none;
-      font-weight: 800;
-      font-size: 20px;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .brand-mark img {
-      height: 36px;
-      width: auto;
-      max-width: 110px;
-      object-fit: contain;
-      border-radius: 6px;
-      background: #ffffff;
-      padding: 2px;
-    }
-
-    .navbar nav ul {
-      list-style-type: disc;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 22px;
-      margin: 0;
-      padding: 0 24px 0 0;
-    }
-
-    .navbar nav ul li {
-      font-size: 16px;
-      line-height: 1.4;
-      color: #ffffff;
-      white-space: nowrap;
-    }
-
-    .navbar nav ul li a {
-      color: #ffffff;
-      text-decoration: none;
-      font-weight: 700;
-    }
-
-    .navbar nav ul li a:hover {
-      color: #7dd3fc;
-    }
-
-    .navbar nav ul li::marker {
-      color: #38bdf8;
-      font-size: 18px;
-    }
-
-    .admin-gate-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(11, 22, 51, 0.72);
-      backdrop-filter: blur(4px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-      z-index: 9999;
-    }
-
-    .admin-gate-overlay.hidden {
-      display: none;
-    }
-
-    .admin-gate-card {
-      width: 100%;
-      max-width: 420px;
-      background: #ffffff;
-      border-radius: 20px;
-      padding: 26px;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 22px 50px rgba(15, 23, 42, 0.3);
-      text-align: right;
-    }
-
-    .admin-gate-card h2 {
-      margin: 0 0 8px 0;
-      font-size: 21px;
-      color: var(--ink);
-    }
-
-    .admin-gate-card p {
-      margin: 0 0 16px 0;
-      font-size: 13.5px;
-      color: var(--muted);
-      line-height: 1.7;
-    }
-
-    .gate-field {
-      margin-bottom: 14px;
-    }
-
-    .gate-field label {
-      display: block;
-      font-weight: bold;
-      font-size: 13.5px;
-      margin-bottom: 6px;
-    }
-
-    .gate-field input {
-      width: 100%;
-      padding: 11px 13px;
-      border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 15px;
-      box-sizing: border-box;
-      font-family: inherit;
-    }
-
-    .gate-field input:focus {
-      outline: none;
-      border-color: var(--primary);
-      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
-    }
-
-    .gate-error {
-      color: var(--danger);
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 12px;
-      display: none;
-    }
-
-    .admin-wrap {
-      max-width: 1260px;
-      margin: 24px auto 50px;
-      padding: 0 18px;
-    }
-
-    .admin-top-banner {
-      background: linear-gradient(135deg, #0f172a, #1e3a8a);
-      color: #ffffff;
-      border-radius: 20px;
-      padding: 22px 26px;
-      margin-bottom: 20px;
+      padding: 13px 22px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 14px;
-      box-shadow: 0 14px 32px rgba(15, 23, 42, 0.16);
+      gap: 12px;
+      border-bottom: 3px solid var(--blue);
     }
 
-    .admin-top-banner h1 {
-      margin: 0 0 6px 0;
-      font-size: clamp(22px, 3vw, 28px);
+    .nav-brand {
+      font-size: 18px;
+      font-weight: bold;
+      color: #ffffff;
+      text-decoration: none;
     }
 
-    .admin-top-banner p {
-      margin: 0;
-      font-size: 13.5px;
-      color: #dbeafe;
-    }
-
-    .banner-btns {
+    .nav-links {
       display: flex;
-      gap: 10px;
+      gap: 16px;
       flex-wrap: wrap;
     }
 
-    .btn {
-      padding: 10px 16px;
-      border: none;
-      border-radius: 10px;
+    .nav-links a {
+      color: #e2e8f0;
+      text-decoration: none;
       font-size: 13.5px;
       font-weight: bold;
-      cursor: pointer;
+    }
+
+    .nav-links a:hover {
+      color: #93c5fd;
+    }
+
+    .page-wrap {
+      max-width: 1220px;
+      margin: 20px auto 44px;
+      padding: 0 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+    }
+
+    .head-panel {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .head-panel h1 {
+      margin: 0 0 4px 0;
+      font-size: 20px;
+    }
+
+    .head-panel p {
+      margin: 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .btn {
+      padding: 8px 14px;
+      border: none;
+      border-radius: 8px;
       font-family: inherit;
+      font-size: 13px;
+      font-weight: bold;
+      cursor: pointer;
       text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      white-space: nowrap;
-      transition: transform 0.15s ease, background 0.15s ease, opacity 0.15s ease;
     }
 
-    .btn:hover:not(:disabled) {
-      transform: translateY(-1px);
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-blue:hover { background: var(--blue-dark); }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-red { background: var(--red); color: #fff; }
+    .btn-gray { background: #e2e8f0; color: #0f172a; }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
+
+    .actions-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      align-items: center;
     }
 
-    .btn:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
-    }
-
-    .btn-primary {
-      background: var(--primary);
-      color: #ffffff;
-    }
-
-    .btn-primary:hover:not(:disabled) {
-      background: var(--primary-dark);
-    }
-
-    .btn-light {
+    .date-picker-input {
+      padding: 7px 10px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
       background: #ffffff;
-      color: #0f172a;
+      color: var(--ink);
     }
 
-    .btn-success {
-      background: var(--success);
-      color: #ffffff;
-    }
-
-    .btn-danger {
-      background: var(--danger);
-      color: #ffffff;
-    }
-
-    .btn-secondary {
-      background: #e2e8f0;
-      color: #1e293b;
-    }
-
-    .stats-row {
+    /* شبكة الكروت العشرة بنفس شكل الكروت البيضاء الملونة من الأعلى */
+    .ten-cards {
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       gap: 12px;
-      margin-bottom: 20px;
     }
 
-    .stat-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.04);
+    .stat-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-top: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 14px 12px;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.04);
+      cursor: pointer;
+      transition: transform 0.15s ease;
     }
 
-    .stat-box .label {
+    .stat-card:hover {
+      transform: translateY(-2px);
+    }
+
+    .stat-card:nth-child(1)  { border-top-color: #2563eb; }
+    .stat-card:nth-child(2)  { border-top-color: #0284c7; }
+    .stat-card:nth-child(3)  { border-top-color: #d97706; }
+    .stat-card:nth-child(4)  { border-top-color: #7c3aed; }
+    .stat-card:nth-child(5)  { border-top-color: #16a34a; }
+    .stat-card:nth-child(6)  { border-top-color: #ea580c; }
+    .stat-card:nth-child(7)  { border-top-color: #0ea5e9; }
+    .stat-card:nth-child(8)  { border-top-color: #0d9488; }
+    .stat-card:nth-child(9)  { border-top-color: #4f46e5; }
+    .stat-card:nth-child(10) { border-top-color: #dc2626; }
+
+    .stat-card .s-title {
       font-size: 12.5px;
+      font-weight: bold;
       color: var(--muted);
-      margin-bottom: 6px;
+      margin-bottom: 8px;
     }
 
-    .stat-box .num {
+    .stat-card .s-val {
       font-size: 24px;
       font-weight: 800;
       color: var(--ink);
     }
 
-    .section-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 20px;
-      padding: 22px;
-      margin-bottom: 20px;
-      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.06);
+    .alert-box {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: bold;
     }
 
-    .section-head {
+    /* كل جدول تحت بعضه في قسم مستقل */
+    .table-section {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .section-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
-      gap: 12px;
+      gap: 10px;
+      padding-bottom: 10px;
       margin-bottom: 14px;
+      border-bottom: 1px solid var(--line);
     }
 
-    .section-head h2 {
+    .section-top h2 {
       margin: 0;
-      font-size: 19px;
-      color: var(--ink);
+      font-size: 17px;
     }
 
-    .filters-bar {
+    .filter-bar {
       display: flex;
       gap: 10px;
       flex-wrap: wrap;
       margin-bottom: 14px;
     }
 
-    .filters-bar input,
-    .filters-bar select {
-      padding: 10px 13px;
+    .filter-bar input,
+    .filter-bar select {
+      padding: 9px 12px;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 13.5px;
+      border-radius: 8px;
       font-family: inherit;
-      background: #ffffff;
+      font-size: 13.5px;
+      background: #fff;
     }
 
-    .filters-bar input {
+    .filter-bar input {
       flex: 1;
       min-width: 220px;
     }
 
-    .notice-bar {
-      display: none;
-      padding: 10px 14px;
-      border-radius: 10px;
-      font-size: 13.5px;
-      font-weight: bold;
-      margin-bottom: 14px;
-    }
-
-    .table-responsive {
+    .table-scroll {
       width: 100%;
       overflow-x: auto;
-      border: 1px solid var(--border);
-      border-radius: 14px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      min-width: 900px;
-      background: #ffffff;
+      min-width: 820px;
+      background: #fff;
     }
 
     th, td {
-      padding: 11px 12px;
-      border-bottom: 1px solid var(--border);
+      padding: 10px 11px;
+      border-bottom: 1px solid var(--line);
+      border-left: 1px solid #f1f5f9;
       text-align: right;
       font-size: 13px;
       vertical-align: top;
     }
 
+    th:last-child, td:last-child {
+      border-left: none;
+    }
+
     th {
       background: #f8fafc;
-      font-weight: 800;
+      font-weight: bold;
       color: var(--ink);
-      white-space: nowrap;
     }
 
     tr:last-child td {
       border-bottom: none;
     }
 
-    .code-tag {
+    .code-badge {
       display: inline-block;
       background: #eff6ff;
-      color: var(--primary);
-      border: 1px dashed var(--primary);
-      padding: 3px 8px;
-      border-radius: 8px;
+      color: var(--blue-dark);
+      border: 1px dashed var(--blue);
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 12px;
       font-weight: bold;
-      font-size: 12.5px;
       margin-bottom: 4px;
     }
 
-    .badge-stage {
+    .stage-chip {
       display: inline-block;
-      padding: 4px 10px;
+      background: #e0e7ff;
+      color: #1e3a8a;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 12px;
       font-weight: bold;
-      background: #eef2ff;
-      color: var(--primary);
       margin-bottom: 6px;
     }
 
-    .badge-stage.custom {
+    .stage-chip.custom {
       background: #fef3c7;
       color: #92400e;
-      border: 1px solid #fcd34d;
+      border: 1px solid #f59e0b;
     }
 
     .stage-box {
-      display: grid;
+      display: flex;
+      flex-direction: column;
       gap: 6px;
-      min-width: 195px;
+      min-width: 185px;
     }
 
     .stage-box select,
     .stage-box input {
-      padding: 7px 9px;
+      padding: 6px 8px;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      font-family: inherit;
+      font-size: 12px;
+      width: 100%;
+    }
+
+    .empty-cell {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px;
+    }
+
+    /* بوابة دخول الأدمن */
+    .gate-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.72);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 9999;
+    }
+
+    .gate-overlay.hidden {
+      display: none;
+    }
+
+    .gate-card {
+      width: 100%;
+      max-width: 400px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 18px 42px rgba(0, 0, 0, 0.25);
+    }
+
+    .gate-card h2 {
+      margin: 0 0 6px 0;
+      font-size: 19px;
+    }
+
+    .gate-card p {
+      margin: 0 0 14px 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .gate-field {
+      margin-bottom: 12px;
+    }
+
+    .gate-field label {
+      display: block;
+      font-size: 13px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .gate-field input {
+      width: 100%;
+      padding: 9px 11px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
-      font-size: 12.5px;
       font-family: inherit;
-      width: 100%;
-      box-sizing: border-box;
+      font-size: 14px;
     }
 
-    .row-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
+    .gate-error {
+      display: none;
+      color: var(--red);
+      font-size: 12.5px;
+      font-weight: bold;
+      margin-bottom: 10px;
     }
 
-    .btn-xs {
-      padding: 6px 10px;
-      font-size: 12px;
-      border-radius: 8px;
-    }
-
-    .empty-msg {
-      text-align: center;
-      padding: 26px 14px;
-      color: var(--muted);
-      font-size: 13.5px;
-    }
-
-    .two-col-grid {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 20px;
-    }
-
-    @media (max-width: 1050px) {
-      .stats-row {
+    @media (max-width: 980px) {
+      .ten-cards {
         grid-template-columns: repeat(2, 1fr);
-      }
-      .two-col-grid {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    @media (max-width: 768px) {
-      header.navbar {
-        flex-wrap: wrap;
-        gap: 10px;
-        padding: 10px 14px;
-      }
-      .navbar nav ul {
-        gap: 14px;
-        padding: 0 14px 0 0;
-      }
-      .navbar nav ul li {
-        font-size: 14px;
       }
     }
 
     @media (max-width: 520px) {
-      .stats-row {
+      .ten-cards {
         grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
 <body>
-  <header class="navbar">
-    <a href="index.html" class="brand-mark">
-      <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
-      <span>Creative Art</span>
-    </a>
-    <nav>
-      <ul>
-        <li><a href="index.html">الرئيسية</a></li>
-        <li><a href="login.html">تسجيل الدخول</a></li>
-        <li><a href="services.html">خدمات برايل</a></li>
-        <li><a href="order.html">لطلب الأوردر</a></li>
-        <li><a href="about.html">إحنا مين؟</a></li>
-      </ul>
+  <header class="nav-bar">
+    <a href="index.html" class="nav-brand">Creative Art — لوحة الأدمن</a>
+    <nav class="nav-links">
+      <a href="index.html">الرئيسية</a>
+      <a href="login.html">تسجيل الدخول</a>
+      <a href="services.html">خدمات برايل</a>
+      <a href="order.html">لطلب الأوردر</a>
+      <a href="about.html">إحنا مين؟</a>
     </nav>
   </header>
 
-  <!-- شاشة دخول الأدمن -->
-  <div class="admin-gate-overlay" id="adminGateOverlay">
-    <form class="admin-gate-card" id="adminGateForm">
+  <div class="gate-overlay" id="gateOverlay">
+    <form class="gate-card" id="gateForm">
       <h2>دخول الأدمن</h2>
-      <p>أدخل اسم المستخدم وكلمة السر لفتح لوحة التحكم وتسجيل الدخول في السجل.</p>
+      <p>أدخل اسم المستخدم وكلمة السر لفتح لوحة الأدمن.</p>
       <div class="gate-field">
         <label for="gateUser">اسم المستخدم</label>
-        <input type="text" id="gateUser" placeholder="اكتب اسم المستخدم..." />
+        <input type="text" id="gateUser" placeholder="اسم المستخدم" />
       </div>
       <div class="gate-field">
         <label for="gatePassword">كلمة السر</label>
-        <input type="password" id="gatePassword" placeholder="اكتب كلمة السر..." />
+        <input type="password" id="gatePassword" placeholder="كلمة السر" />
       </div>
       <div class="gate-error" id="gateError">اسم المستخدم أو كلمة السر غير صحيحة.</div>
-      <div class="row-actions" style="justify-content: space-between;">
-        <button type="submit" class="btn btn-primary">دخول</button>
-        <a href="login.html" class="btn btn-secondary">تسجيل الدخول</a>
+      <div class="actions-row" style="justify-content: space-between;">
+        <button type="submit" class="btn btn-blue">دخول</button>
+        <a href="login.html" class="btn btn-gray">تسجيل الدخول</a>
       </div>
     </form>
   </div>
 
-  <main class="admin-wrap" id="adminMainContent">
-    <section class="admin-top-banner">
+  <main class="page-wrap">
+    <section class="head-panel">
       <div>
-        <h1>لوحة تحكم الأدمن — Creative Art</h1>
+        <h1>لوحة تحكم الأدمن</h1>
         <p id="syncStatusText">جاري مزامنة البيانات مع السحابة...</p>
       </div>
-      <div class="banner-btns">
-        <button type="button" class="btn btn-light" id="refreshOrdersBtn">تحديث وسحب الأوردرات</button>
-        <button type="button" class="btn btn-secondary" id="lockAdminBtn">قفل اللوحة</button>
-        <a href="order.html" class="btn btn-primary">صفحة الأوردرات</a>
+      <div class="actions-row">
+        <button type="button" class="btn btn-blue" id="refreshBtn">تحديث وسحب من السحابة</button>
+        <button type="button" class="btn btn-gray" id="lockBtn">قفل اللوحة</button>
+        <a href="order.html" class="btn btn-green">إضافة أوردر</a>
       </div>
     </section>
 
-    <section class="stats-row">
-      <div class="stat-box">
-        <div class="label">إجمالي الأوردرات</div>
-        <div class="num" id="countTotalOrders">0</div>
+    <!-- 10 كروت كما طلبت -->
+    <section class="ten-cards">
+      <div class="stat-card" data-jump="ordersSection" data-filter="ALL">
+        <div class="s-title">1. إجمالي الطلبات</div>
+        <div class="s-val" id="cardTotalOrders">0</div>
       </div>
-      <div class="stat-box">
-        <div class="label">قيد التجهيز / التوصيل</div>
-        <div class="num" id="countActiveWork">0</div>
+
+      <div class="stat-card" data-jump="ordersSection" data-filter="0">
+        <div class="s-title">2. تم استلام الطلب</div>
+        <div class="s-val" id="cardReceived">0</div>
       </div>
-      <div class="stat-box">
-        <div class="label">سلة المحذوفات</div>
-        <div class="num" id="countTrash">0</div>
+
+      <div class="stat-card" data-jump="ordersSection" data-filter="1">
+        <div class="s-title">3. قيد التجهيز</div>
+        <div class="s-val" id="cardPreparing">0</div>
       </div>
-      <div class="stat-box">
-        <div class="label">المستخدمون</div>
-        <div class="num" id="countUsers">0</div>
+
+      <div class="stat-card" data-jump="ordersSection" data-filter="2">
+        <div class="s-title">4. خرج للتوصيل</div>
+        <div class="s-val" id="cardOutDelivery">0</div>
       </div>
-      <div class="stat-box">
-        <div class="label">الزيارات</div>
-        <div class="num" id="countVisitors">0</div>
+
+      <div class="stat-card" data-jump="ordersSection" data-filter="3">
+        <div class="s-title">5. تم التوصيل</div>
+        <div class="s-val" id="cardDelivered">0</div>
+      </div>
+
+      <div class="stat-card" data-jump="ordersSection" data-filter="CUSTOM">
+        <div class="s-title">6. حالة مخصصة</div>
+        <div class="s-val" id="cardCustomStage">0</div>
+      </div>
+
+      <div class="stat-card" data-jump="visitorsSection">
+        <div class="s-title">7. زوار اليوم</div>
+        <div class="s-val" id="cardTodayVisitors">0</div>
+      </div>
+
+      <div class="stat-card" data-jump="loginLogsSection">
+        <div class="s-title">8. تسجيلات الدخول (اليوم)</div>
+        <div class="s-val" id="cardLoginCount">0</div>
+      </div>
+
+      <div class="stat-card" data-jump="accountsSection">
+        <div class="s-title">9. الحسابات المنشأة</div>
+        <div class="s-val" id="cardAccountsCount">0</div>
+      </div>
+
+      <div class="stat-card" data-jump="trashSection">
+        <div class="s-title">10. سلة المحذوفات</div>
+        <div class="s-val" id="cardTrashCount">0</div>
       </div>
     </section>
 
-    <div class="notice-bar" id="adminNoticeBar"></div>
+    <div class="alert-box" id="alertBox"></div>
 
-    <section class="section-box" id="ordersSection">
-      <div class="section-head">
-        <h2>الأوردرات والطلبات</h2>
+    <!-- جدول 1: الأوردرات والطلبات -->
+    <section class="table-section" id="ordersSection">
+      <div class="section-top">
+        <h2>الطلبات والأوردرات</h2>
       </div>
-      <div class="filters-bar">
-        <input type="text" id="searchOrdersInput" placeholder="ابحث بكود الطلب (ORD-...) أو الاسم أو رقم التليفون أو العنوان..." />
-        <select id="filterStageSelect">
+      <div class="filter-bar">
+        <input type="text" id="searchInput" placeholder="ابحث بالكود أو الاسم أو رقم التليفون أو العنوان..." />
+        <select id="stageFilter">
           <option value="ALL">كل الحالات</option>
           <option value="0">تم استلام الطلب</option>
           <option value="1">قيد التجهيز</option>
@@ -565,93 +524,123 @@
           <option value="CUSTOM">حالة مخصصة</option>
         </select>
       </div>
-      <div class="table-responsive">
+      <div class="table-scroll">
         <table>
           <thead>
             <tr>
               <th>الكود والتاريخ</th>
-              <th>بيانات العميل</th>
+              <th>العميل</th>
               <th>الطلب والكمية</th>
               <th>التفاصيل والملف</th>
               <th>الجهاز والموقع</th>
               <th>الحالة والتحكم</th>
             </tr>
           </thead>
-          <tbody id="ordersTableBody"></tbody>
+          <tbody id="ordersBody"></tbody>
         </table>
       </div>
     </section>
 
-    <section class="section-box" id="trashSection">
-      <div class="section-head">
+    <!-- جدول 2: سلة المحذوفات -->
+    <section class="table-section" id="trashSection">
+      <div class="section-top">
         <h2>سلة المحذوفات</h2>
-        <button type="button" class="btn btn-danger btn-xs" id="clearTrashBtn">إفراغ سلة المحذوفات نهائياً</button>
+        <button type="button" class="btn btn-red btn-sm" id="emptyTrashBtn">إفراغ السلة نهائياً</button>
       </div>
-      <div class="table-responsive">
+      <div class="table-scroll">
         <table>
           <thead>
             <tr>
               <th>الكود والتاريخ</th>
               <th>العميل</th>
               <th>الطلب</th>
-              <th>الإجراءات</th>
+              <th>تحكم (استرجاع / حذف نهائي)</th>
             </tr>
           </thead>
-          <tbody id="trashTableBody"></tbody>
+          <tbody id="trashBody"></tbody>
         </table>
       </div>
     </section>
 
-    <div class="two-col-grid">
-      <section class="section-box" id="usersSection">
-        <div class="section-head">
-          <h2>المستخدمون وسجل تسجيل الدخول</h2>
+    <!-- جدول 3: زوار اليوم مع اختيار اليوم -->
+    <section class="table-section" id="visitorsSection">
+      <div class="section-top">
+        <h2 id="visitorsHeading">زوار اليوم</h2>
+        <div class="actions-row">
+          <input type="date" id="visitorDatePicker" class="date-picker-input" aria-label="اختر يوم الزيارات" />
+          <button type="button" class="btn btn-blue btn-sm" id="todayVisitorsBtn">اليوم</button>
+          <button type="button" class="btn btn-gray btn-sm" id="allVisitorsBtn">كل الأيام</button>
         </div>
-        <div class="table-responsive" style="margin-bottom: 14px;">
-          <table>
-            <thead>
-              <tr>
-                <th>الاسم</th>
-                <th>الهاتف</th>
-                <th>الدور</th>
-              </tr>
-            </thead>
-            <tbody id="usersTableBody"></tbody>
-          </table>
-        </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>وقت الدخول</th>
-                <th>المستخدم / الهاتف</th>
-                <th>الجهاز</th>
-              </tr>
-            </thead>
-            <tbody id="loginLogsTableBody"></tbody>
-          </table>
-        </div>
-      </section>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>الوقت</th>
+              <th>الصفحة</th>
+              <th>نوع الجهاز</th>
+              <th>الدولة</th>
+              <th>المحافظة</th>
+            </tr>
+          </thead>
+          <tbody id="visitorsBody"></tbody>
+        </table>
+      </div>
+    </section>
 
-      <section class="section-box" id="visitorsSection">
-        <div class="section-head">
-          <h2>سجل الزيارات</h2>
+    <!-- جدول 4: سجل تسجيلات الدخول مع اختيار اليوم -->
+    <section class="table-section" id="loginLogsSection">
+      <div class="section-top">
+        <h2 id="loginLogsHeading">سجل تسجيلات الدخول</h2>
+        <div class="actions-row">
+          <input type="date" id="loginDatePicker" class="date-picker-input" aria-label="اختر يوم تسجيلات الدخول" />
+          <button type="button" class="btn btn-blue btn-sm" id="todayLoginsBtn">اليوم</button>
+          <button type="button" class="btn btn-gray btn-sm" id="allLoginsBtn">كل الأيام</button>
         </div>
-        <div class="table-responsive">
-          <table>
-            <thead>
-              <tr>
-                <th>وقت الزيارة</th>
-                <th>الصفحة</th>
-                <th>الجهاز</th>
-                <th>الموقع</th>
-              </tr>
-            </thead>
-            <tbody id="visitorsTableBody"></tbody>
-          </table>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>الوقت</th>
+              <th>المستخدم / الهاتف</th>
+              <th>نوع الجهاز</th>
+              <th>الدولة</th>
+              <th>المحافظة</th>
+            </tr>
+          </thead>
+          <tbody id="loginLogsBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- جدول 5: الحسابات المنشأة مع اختيار اليوم -->
+    <section class="table-section" id="accountsSection">
+      <div class="section-top">
+        <h2 id="accountsHeading">الحسابات المنشأة</h2>
+        <div class="actions-row">
+          <input type="date" id="accountDatePicker" class="date-picker-input" aria-label="اختر يوم إنشاء الحسابات" />
+          <button type="button" class="btn btn-blue btn-sm" id="todayAccountsBtn">اليوم</button>
+          <button type="button" class="btn btn-gray btn-sm" id="allAccountsBtn">كل الأيام</button>
         </div>
-      </section>
-    </div>
+      </div>
+      <div class="table-scroll">
+        <table>
+          <thead>
+            <tr>
+              <th>الوقت / التاريخ</th>
+              <th>الاسم</th>
+              <th>الهاتف</th>
+              <th>الدور</th>
+              <th>نوع الجهاز</th>
+              <th>الدولة</th>
+              <th>المحافظة</th>
+            </tr>
+          </thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
   <script>
@@ -667,7 +656,7 @@
       const ADMIN_SESSION_KEY = "creativeArtAdminVerifiedSession";
       const ADMIN_USERNAME = "mohamed creative";
       const ADMIN_PASSWORD = "Mohamed#1234 Art";
-      const REQUEST_TIMEOUT_MS = 6000;
+      const REQUEST_TIMEOUT_MS = 7000;
 
       const ORDER_STAGES = [
         "تم استلام الطلب",
@@ -676,7 +665,7 @@
         "تم التوصيل"
       ];
 
-      let adminData = {
+      let state = {
         orders: [],
         deletedOrders: [],
         permanentDeletedIds: [],
@@ -684,36 +673,129 @@
         loginLogs: [],
         visitorLogs: []
       };
-      let cloudRaw = {};
-      let isSyncing = false;
+      let rawCloud = {};
+      let saving = false;
+      let currentGeo = { country: "Egypt", governorate: "Giza" };
+      let visitorMode = "DAY"; // "DAY" أو "ALL"
+      let loginMode = "ALL";   // "DAY" أو "ALL"
+      let accountMode = "ALL"; // "DAY" أو "ALL"
 
-      const gateOverlay = document.getElementById("adminGateOverlay");
-      const gateForm = document.getElementById("adminGateForm");
+      const gateOverlay = document.getElementById("gateOverlay");
+      const gateForm = document.getElementById("gateForm");
       const gateUser = document.getElementById("gateUser");
       const gatePassword = document.getElementById("gatePassword");
       const gateError = document.getElementById("gateError");
-      const lockAdminBtn = document.getElementById("lockAdminBtn");
-      const refreshOrdersBtn = document.getElementById("refreshOrdersBtn");
-      const searchOrdersInput = document.getElementById("searchOrdersInput");
-      const filterStageSelect = document.getElementById("filterStageSelect");
-      const clearTrashBtn = document.getElementById("clearTrashBtn");
-      const noticeBar = document.getElementById("adminNoticeBar");
+      const lockBtn = document.getElementById("lockBtn");
+      const refreshBtn = document.getElementById("refreshBtn");
+      const searchInput = document.getElementById("searchInput");
+      const stageFilter = document.getElementById("stageFilter");
+      const emptyTrashBtn = document.getElementById("emptyTrashBtn");
+      const alertBox = document.getElementById("alertBox");
       const syncStatusText = document.getElementById("syncStatusText");
 
-      function normalizeUser(val) {
-        return String(val || "").trim().replace(/\s+/g, " ").toLowerCase();
+      const visitorDatePicker = document.getElementById("visitorDatePicker");
+      const todayVisitorsBtn = document.getElementById("todayVisitorsBtn");
+      const allVisitorsBtn = document.getElementById("allVisitorsBtn");
+      const visitorsHeading = document.getElementById("visitorsHeading");
+
+      const loginDatePicker = document.getElementById("loginDatePicker");
+      const todayLoginsBtn = document.getElementById("todayLoginsBtn");
+      const allLoginsBtn = document.getElementById("allLoginsBtn");
+      const loginLogsHeading = document.getElementById("loginLogsHeading");
+
+      const accountDatePicker = document.getElementById("accountDatePicker");
+      const todayAccountsBtn = document.getElementById("todayAccountsBtn");
+      const allAccountsBtn = document.getElementById("allAccountsBtn");
+      const accountsHeading = document.getElementById("accountsHeading");
+
+      function formatIsoDate(dateObj) {
+        const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return yyyy + "-" + mm + "-" + dd;
       }
 
-      function isAdminVerified() {
+      const initTodayIso = formatIsoDate(new Date());
+      if (visitorDatePicker && !visitorDatePicker.value) visitorDatePicker.value = initTodayIso;
+      if (loginDatePicker && !loginDatePicker.value) loginDatePicker.value = initTodayIso;
+      if (accountDatePicker && !accountDatePicker.value) accountDatePicker.value = initTodayIso;
+
+      function normUser(v) {
+        return String(v || "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function isVerified() {
         return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
       }
 
-      function setAdminVerified(verified, usernameUsed) {
-        if (verified) {
+      function detectDevice() {
+        const ua = navigator.userAgent || "";
+        if (/iPhone/i.test(ua)) return "iPhone";
+        if (/iPad|Tablet/i.test(ua)) return "تابلت / iPad";
+        if (/Android/i.test(ua)) return "Android / هاتف";
+        if (/Mobile/i.test(ua)) return "هاتف محمول";
+        return "كمبيوتر / لابتوب";
+      }
+
+      async function detectGeo() {
+        try {
+          const res = await reqTimeout("https://ipapi.co/json/", { cache: "no-store" });
+          if (!res.ok) return currentGeo;
+          const j = await res.json();
+          const geo = {
+            country: j.country_name || j.country || currentGeo.country || "Egypt",
+            governorate: j.region || j.city || currentGeo.governorate || "Giza"
+          };
+          currentGeo = geo;
+          return geo;
+        } catch (e) {
+          return currentGeo;
+        }
+      }
+
+      function hasRealVal(v) {
+        if (!v) return false;
+        const s = String(v).trim();
+        return s !== "" && s !== "-" && s !== "غير معروف" && s !== "unknown";
+      }
+
+      function extractDevice(item) {
+        if (item && hasRealVal(item.device)) return String(item.device).trim();
+        if (item && hasRealVal(item.deviceType)) return String(item.deviceType).trim();
+        return detectDevice();
+      }
+
+      function extractCountry(item) {
+        if (item && hasRealVal(item.country)) return String(item.country).trim();
+        if (item && hasRealVal(item.countryName)) return String(item.countryName).trim();
+        return currentGeo.country || "Egypt";
+      }
+
+      function extractGovernorate(item) {
+        if (item && hasRealVal(item.governorate)) return String(item.governorate).trim();
+        if (item && hasRealVal(item.region)) return String(item.region).trim();
+        if (item && hasRealVal(item.city)) return String(item.city).trim();
+        if (item && hasRealVal(item.province)) return String(item.province).trim();
+        return currentGeo.governorate || "Giza";
+      }
+
+      function enrichRecordMeta(item) {
+        if (!item || typeof item !== "object") return item;
+        return Object.assign({}, item, {
+          device: extractDevice(item),
+          country: extractCountry(item),
+          governorate: extractGovernorate(item),
+          city: hasRealVal(item.city) ? String(item.city).trim() : extractGovernorate(item)
+        });
+      }
+
+      function setVerified(ok, uname) {
+        if (ok) {
           sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
           if (gateOverlay) gateOverlay.classList.add("hidden");
           if (gateError) gateError.style.display = "none";
-          recordAdminLoginEntry(usernameUsed);
+          logAdminLogin(uname);
         } else {
           sessionStorage.removeItem(ADMIN_SESSION_KEY);
           if (gateUser) gateUser.value = "";
@@ -722,63 +804,59 @@
         }
       }
 
-      function recordAdminLoginEntry(usernameUsed) {
-        const ua = navigator.userAgent || "";
-        const deviceName = /Mobile|Android|iPhone/i.test(ua)
-          ? (/iPhone/i.test(ua) ? "iPhone" : "Android / هاتف")
-          : "كمبيوتر / لابتوب";
+      async function logAdminLogin(uname) {
+        const geo = await detectGeo();
         const now = new Date();
-        const labelUser = usernameUsed ? "أدمن (" + usernameUsed + ")" : "دخول لوحة الأدمن";
         const entry = {
-          id: "ADM-LOG-" + now.getTime(),
+          id: "ADM-" + now.getTime(),
           timestamp: now.getTime(),
-          phone: usernameUsed || ADMIN_USERNAME,
-          user: labelUser,
-          device: deviceName,
+          phone: uname || ADMIN_USERNAME,
+          user: "أدمن (" + (uname || ADMIN_USERNAME) + ")",
+          device: detectDevice(),
+          country: geo.country,
+          governorate: geo.governorate,
+          city: geo.governorate,
           loggedAt: now.toLocaleString("ar-EG")
         };
-        const currentLogs = safeReadArray(LOGIN_LOGS_KEY);
-        const updatedLogs = [entry].concat(currentLogs).slice(0, 200);
-        saveLocalArray(LOGIN_LOGS_KEY, updatedLogs);
-        adminData = Object.assign({}, adminData, { loginLogs: sortLogsDescending(updatedLogs) });
-        renderUsersAndLogs(adminData);
-        syncSnapshotToCloud(adminData);
+        const logs = readArr(LOGIN_LOGS_KEY);
+        const nextLogs = [entry].concat(logs).slice(0, 200);
+        writeArr(LOGIN_LOGS_KEY, nextLogs);
+        state = Object.assign({}, state, { loginLogs: sortDesc(nextLogs.map(enrichRecordMeta)) });
+        renderAll(state);
+        pushToCloud(state);
       }
 
       if (gateForm) {
         gateForm.addEventListener("submit", function (e) {
           e.preventDefault();
-          const u = normalizeUser(gateUser ? gateUser.value : "");
+          const u = normUser(gateUser ? gateUser.value : "");
           const p = String(gatePassword ? gatePassword.value : "").trim();
-          const userOk = u === normalizeUser(ADMIN_USERNAME);
-          const passOk = p === ADMIN_PASSWORD;
-
-          if (userOk && passOk) {
-            setAdminVerified(true, ADMIN_USERNAME);
-            refreshFromCloudAndRender(true);
-          } else {
-            if (gateError) gateError.style.display = "block";
+          if (u === normUser(ADMIN_USERNAME) && p === ADMIN_PASSWORD) {
+            setVerified(true, ADMIN_USERNAME);
+            loadAndRender(true);
+          } else if (gateError) {
+            gateError.style.display = "block";
           }
         });
       }
 
-      if (lockAdminBtn) {
-        lockAdminBtn.addEventListener("click", function () {
-          setAdminVerified(false);
+      if (lockBtn) {
+        lockBtn.addEventListener("click", function () {
+          setVerified(false);
         });
       }
 
-      function showNotice(msg, ok) {
-        if (!noticeBar) return;
-        noticeBar.style.display = "block";
-        noticeBar.style.background = ok ? "#ecfdf5" : "#fef2f2";
-        noticeBar.style.color = ok ? "#15803d" : "#b91c1c";
-        noticeBar.style.border = ok ? "1px solid #86efac" : "1px solid #fecaca";
-        noticeBar.textContent = msg;
+      function showAlert(text, ok) {
+        if (!alertBox) return;
+        alertBox.style.display = "block";
+        alertBox.style.background = ok ? "#dcfce7" : "#fee2e2";
+        alertBox.style.color = ok ? "#166534" : "#991b1b";
+        alertBox.style.border = ok ? "1px solid #86efac" : "1px solid #fca5a5";
+        alertBox.textContent = text;
       }
 
-      function escapeHtml(str) {
-        return String(str || "")
+      function esc(s) {
+        return String(s || "")
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
@@ -786,85 +864,157 @@
           .replace(/'/g, "&#39;");
       }
 
-      function safeReadArray(key) {
+      function readArr(key) {
         try {
-          const parsed = JSON.parse(localStorage.getItem(key) || "[]");
-          return Array.isArray(parsed) ? parsed : [];
+          const d = JSON.parse(localStorage.getItem(key) || "[]");
+          return Array.isArray(d) ? d : [];
         } catch (e) {
           return [];
         }
       }
 
-      function saveLocalArray(key, arr) {
+      function writeArr(key, arr) {
         try {
           localStorage.setItem(key, JSON.stringify(Array.isArray(arr) ? arr : []));
         } catch (e) {}
       }
 
-      function getCustomStageText(orderObj) {
-        if (!orderObj) return "";
-        const directCustom = String(orderObj.customStage || "").trim();
-        if (directCustom) return directCustom;
-        const rawStage = String(orderObj.stage || orderObj.status || "").trim();
-        const cleaned = rawStage.replace(/^\d+\.\s*/, "").trim();
-        if (cleaned && ORDER_STAGES.indexOf(cleaned) === -1) return cleaned;
-        return "";
+      function getCustomStage(ord) {
+        if (!ord) return "";
+        const direct = String(ord.customStage || "").trim();
+        if (direct) return direct;
+        const raw = String(ord.stage || ord.status || "").replace(/^\d+\.\s*/, "").trim();
+        return raw && ORDER_STAGES.indexOf(raw) === -1 ? raw : "";
       }
 
-      function resolveOrderStageIndex(orderObj) {
-        if (!orderObj) return 0;
-        const idx = Number(orderObj.stageIndex);
-        if (Number.isFinite(idx) && idx >= 0 && idx <= 3) return idx;
-        const text = String(orderObj.stage || orderObj.status || "");
-        if (text.indexOf("تم التوصيل") !== -1) return 3;
-        if (text.indexOf("خرج للتوصيل") !== -1) return 2;
-        if (text.indexOf("قيد التجهيز") !== -1) return 1;
+      function getStageIdx(ord) {
+        if (!ord) return 0;
+        const n = Number(ord.stageIndex);
+        if (Number.isFinite(n) && n >= 0 && n <= 3) return n;
+        const t = String(ord.stage || ord.status || "");
+        if (t.indexOf("تم التوصيل") !== -1) return 3;
+        if (t.indexOf("خرج للتوصيل") !== -1) return 2;
+        if (t.indexOf("قيد التجهيز") !== -1) return 1;
         return 0;
       }
 
-      function mergeByKey(primaryArr, secondaryArr, keyField) {
-        const map = new Map();
-        (Array.isArray(primaryArr) ? primaryArr : []).forEach(item => {
-          if (!item) return;
-          const k = item[keyField] != null ? String(item[keyField]) : JSON.stringify(item);
-          if (k) map.set(k, item);
-        });
-        (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(item => {
-          if (!item) return;
-          const k = item[keyField] != null ? String(item[keyField]) : JSON.stringify(item);
-          if (k && !map.has(k)) map.set(k, item);
-        });
-        return Array.from(map.values());
-      }
-
-      function sortLogsDescending(logs) {
-        return (Array.isArray(logs) ? logs.slice() : []).sort((a, b) => {
-          const ta = Number(a && a.timestamp) || 0;
-          const tb = Number(b && b.timestamp) || 0;
-          return tb - ta;
+      function normalizeOrderItem(item, index) {
+        if (!item || typeof item !== "object") return null;
+        const id = item.id || item.orderId || item.code || ("ORD-CLOUD-" + (index + 1));
+        return Object.assign({}, item, {
+          id: String(id),
+          customerName: item.customerName || item.name || item.clientName || "-",
+          phone: item.phone || item.mobile || item.tel || "-",
+          secondPhone: item.secondPhone || item.otherPhone || "-",
+          address: item.address || item.location || "-",
+          service: item.service || item.type || item.orderType || "طلب",
+          qty: item.qty || item.quantity || 1,
+          notes: item.notes || item.details || "",
+          fileName: item.fileName || item.file || "لا يوجد",
+          device: extractDevice(item),
+          country: extractCountry(item),
+          city: extractGovernorate(item),
+          createdAt: item.createdAt || item.date || "-"
         });
       }
 
-      function readLocalSnapshot() {
-        const orders = safeReadArray(ORDERS_KEY);
-        const pendingOrders = safeReadArray(PENDING_ORDERS_KEY);
-        const deletedOrders = safeReadArray(DELETED_ORDERS_KEY);
-        const permanentDeletedIds = safeReadArray(PERMANENT_DELETED_IDS_KEY).map(String);
-        const users = safeReadArray(USERS_KEY);
-        const loginLogs = sortLogsDescending(safeReadArray(LOGIN_LOGS_KEY));
-        const visitorLogs = sortLogsDescending(safeReadArray(VISITOR_LOGS_KEY));
+      function mergeOrdersCloudFirst(cloudList, localList, permSet, delMap) {
+        const resultMap = new Map();
+
+        (Array.isArray(cloudList) ? cloudList : []).forEach((rawOrd, idx) => {
+          const norm = normalizeOrderItem(rawOrd, idx);
+          if (!norm || !norm.id) return;
+          const idStr = String(norm.id);
+          if (permSet.has(idStr) || delMap.has(idStr)) return;
+          resultMap.set(idStr, norm);
+        });
+
+        (Array.isArray(localList) ? localList : []).forEach((rawOrd, idx) => {
+          const norm = normalizeOrderItem(rawOrd, idx);
+          if (!norm || !norm.id) return;
+          const idStr = String(norm.id);
+          if (permSet.has(idStr) || delMap.has(idStr)) return;
+          if (!resultMap.has(idStr)) {
+            resultMap.set(idStr, norm);
+          } else {
+            const cOrd = resultMap.get(idStr);
+            resultMap.set(idStr, Object.assign({}, norm, cOrd));
+          }
+        });
+
+        return Array.from(resultMap.values());
+      }
+
+      function mergeList(a, b, key) {
+        const m = new Map();
+        (Array.isArray(a) ? a : []).forEach(x => {
+          if (!x) return;
+          const k = x[key] != null ? String(x[key]) : JSON.stringify(x);
+          if (k) m.set(k, x);
+        });
+        (Array.isArray(b) ? b : []).forEach(x => {
+          if (!x) return;
+          const k = x[key] != null ? String(x[key]) : JSON.stringify(x);
+          if (k && !m.has(k)) m.set(k, x);
+        });
+        return Array.from(m.values());
+      }
+
+      function sortDesc(arr) {
+        return (Array.isArray(arr) ? arr.slice() : []).sort(
+          (a, b) => (Number(b && b.timestamp) || 0) - (Number(a && a.timestamp) || 0)
+        );
+      }
+
+      function parseArabicIndicDigits(str) {
+        return String(str || "").replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 1632));
+      }
+
+      function getItemIsoDate(item) {
+        if (!item) return "";
+        if (item.timestamp) {
+          const dt = new Date(Number(item.timestamp));
+          if (!isNaN(dt.getTime())) return formatIsoDate(dt);
+        }
+        const raw = parseArabicIndicDigits(
+          String(item.visitedAt || item.loggedAt || item.time || item.createdAt || item.date || "")
+        );
+        const matchYmd = raw.match(/(\d{4})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
+        if (matchYmd) {
+          const yyyy = matchYmd[1];
+          const mm = String(matchYmd[2]).padStart(2, "0");
+          const dd = String(matchYmd[3]).padStart(2, "0");
+          return yyyy + "-" + mm + "-" + dd;
+        }
+        return "";
+      }
+
+      function isSameDayAsIso(item, targetIso) {
+        if (!item || !targetIso) return false;
+        const itemIso = getItemIsoDate(item);
+        return itemIso === targetIso;
+      }
+
+      function readLocal() {
+        const orders = readArr(ORDERS_KEY);
+        const pending = readArr(PENDING_ORDERS_KEY);
+        const deletedOrders = readArr(DELETED_ORDERS_KEY);
+        const permanentDeletedIds = readArr(PERMANENT_DELETED_IDS_KEY).map(String);
+        const users = readArr(USERS_KEY).map(enrichRecordMeta);
+        const loginLogs = sortDesc(readArr(LOGIN_LOGS_KEY).map(enrichRecordMeta));
+        const visitorLogs = sortDesc(readArr(VISITOR_LOGS_KEY).map(enrichRecordMeta));
 
         const permSet = new Set(permanentDeletedIds);
-        const mergedOrders = mergeByKey(pendingOrders, orders, "id").filter(
-          o => o && o.id && !permSet.has(String(o.id))
-        );
-        const cleanDeleted = deletedOrders.filter(
-          o => o && o.id && !permSet.has(String(o.id))
+        const mergedLocalOrders = mergeOrdersCloudFirst(
+          mergeList(pending, orders, "id"),
+          [],
+          permSet,
+          new Map()
         );
 
         return {
-          orders: mergedOrders,
-          deletedOrders: cleanDeleted,
+          orders: mergedLocalOrders,
+          deletedOrders: deletedOrders.filter(o => o && o.id && !permSet.has(String(o.id))),
           permanentDeletedIds,
           users,
           loginLogs,
@@ -872,118 +1022,124 @@
         };
       }
 
-      function persistSnapshotLocally(snap) {
-        saveLocalArray(ORDERS_KEY, snap.orders);
-        saveLocalArray(DELETED_ORDERS_KEY, snap.deletedOrders);
-        saveLocalArray(PERMANENT_DELETED_IDS_KEY, snap.permanentDeletedIds);
-        saveLocalArray(USERS_KEY, snap.users);
-        saveLocalArray(LOGIN_LOGS_KEY, snap.loginLogs);
-        saveLocalArray(VISITOR_LOGS_KEY, snap.visitorLogs);
+      function saveLocal(snap) {
+        writeArr(ORDERS_KEY, snap.orders);
+        writeArr(DELETED_ORDERS_KEY, snap.deletedOrders);
+        writeArr(PERMANENT_DELETED_IDS_KEY, snap.permanentDeletedIds);
+        writeArr(USERS_KEY, snap.users);
+        writeArr(LOGIN_LOGS_KEY, snap.loginLogs);
+        writeArr(VISITOR_LOGS_KEY, snap.visitorLogs);
       }
 
-      async function fetchWithTimeout(url, options, timeoutMs) {
-        const controller = new AbortController();
-        const timer = setTimeout(() => controller.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
+      async function reqTimeout(url, opts) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
         try {
-          return await fetch(url, Object.assign({}, options || {}, { signal: controller.signal }));
+          return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }));
         } finally {
-          clearTimeout(timer);
+          clearTimeout(t);
         }
       }
 
-      async function loadAllAdminData(preferCloud) {
-        const snapshot = readLocalSnapshot();
-        if (!preferCloud) {
-          adminData = snapshot;
-          return snapshot;
+      async function fetchAllData(fromCloud) {
+        const localSnap = readLocal();
+        if (!fromCloud) {
+          state = localSnap;
+          return localSnap;
         }
 
         try {
-          const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+          const cacheBuster = (NPOINT_URL.indexOf("?") === -1 ? "?" : "&") + "_t=" + Date.now();
+          const res = await reqTimeout(NPOINT_URL + cacheBuster, { cache: "no-store" });
           if (!res.ok) throw new Error("HTTP " + res.status);
           const data = await res.json();
           if (!data || typeof data !== "object") {
-            adminData = snapshot;
-            return snapshot;
+            state = localSnap;
+            return localSnap;
           }
-          cloudRaw = data;
+          rawCloud = data;
 
           const cloudPerm = Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds.map(String) : [];
-          const permanentDeletedIds = Array.from(new Set(cloudPerm.concat(snapshot.permanentDeletedIds)));
+          const permanentDeletedIds = Array.from(new Set(cloudPerm.concat(localSnap.permanentDeletedIds)));
           const permSet = new Set(permanentDeletedIds);
 
-          const localDeletedMap = new Map((snapshot.deletedOrders || []).map(o => [String(o.id), o]));
+          const delMap = new Map();
           (Array.isArray(data.deletedOrders) ? data.deletedOrders : []).forEach(o => {
-            if (o && o.id && !permSet.has(String(o.id)) && !localDeletedMap.has(String(o.id))) {
-              localDeletedMap.set(String(o.id), o);
+            if (o && o.id && !permSet.has(String(o.id))) {
+              delMap.set(String(o.id), o);
+            }
+          });
+          localSnap.deletedOrders.forEach(o => {
+            if (o && o.id && !permSet.has(String(o.id)) && !delMap.has(String(o.id))) {
+              delMap.set(String(o.id), o);
             }
           });
 
-          const localOrdersMap = new Map((snapshot.orders || []).map(o => [String(o.id), o]));
-          const mergedOrdersMap = new Map();
+          const mergedOrders = mergeOrdersCloudFirst(
+            Array.isArray(data.orders) ? data.orders : [],
+            localSnap.orders,
+            permSet,
+            delMap
+          );
 
-          (Array.isArray(data.orders) ? data.orders : []).forEach(cloudOrd => {
-            if (!cloudOrd || !cloudOrd.id) return;
-            const idStr = String(cloudOrd.id);
-            if (permSet.has(idStr) || localDeletedMap.has(idStr)) return;
-            const localOrd = localOrdersMap.get(idStr);
-            mergedOrdersMap.set(idStr, localOrd ? Object.assign({}, cloudOrd, localOrd) : cloudOrd);
-          });
+          const cloudUsers = (Array.isArray(data.users) ? data.users : []).map(enrichRecordMeta);
+          const cloudLogins = (Array.isArray(data.loginLogs) ? data.loginLogs : []).map(enrichRecordMeta);
+          const cloudVisitors = (Array.isArray(data.visitorLogs) ? data.visitorLogs : []).map(enrichRecordMeta);
 
-          (snapshot.orders || []).forEach(localOrd => {
-            if (!localOrd || !localOrd.id) return;
-            const idStr = String(localOrd.id);
-            if (!permSet.has(idStr) && !localDeletedMap.has(idStr) && !mergedOrdersMap.has(idStr)) {
-              mergedOrdersMap.set(idStr, localOrd);
-            }
-          });
-
-          const mergedSnap = {
-            orders: Array.from(mergedOrdersMap.values()),
-            deletedOrders: Array.from(localDeletedMap.values()),
+          const merged = {
+            orders: mergedOrders,
+            deletedOrders: Array.from(delMap.values()),
             permanentDeletedIds,
-            users: mergeByKey(Array.isArray(data.users) ? data.users : [], snapshot.users, "phone"),
-            loginLogs: sortLogsDescending(mergeByKey(Array.isArray(data.loginLogs) ? data.loginLogs : [], snapshot.loginLogs, "id")),
-            visitorLogs: sortLogsDescending(mergeByKey(Array.isArray(data.visitorLogs) ? data.visitorLogs : [], snapshot.visitorLogs, "id"))
+            users: mergeList(cloudUsers, localSnap.users, "phone"),
+            loginLogs: sortDesc(mergeList(cloudLogins, localSnap.loginLogs, "id")),
+            visitorLogs: sortDesc(mergeList(cloudVisitors, localSnap.visitorLogs, "id"))
           };
 
-          persistSnapshotLocally(mergedSnap);
-          adminData = mergedSnap;
+          saveLocal(merged);
+          state = merged;
           if (syncStatusText) {
-            syncStatusText.textContent = "متصل بالسحابة — آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+            syncStatusText.textContent = "متصل بالسحابة (" + merged.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
           }
-          return mergedSnap;
+          return merged;
         } catch (err) {
-          adminData = snapshot;
+          state = localSnap;
           if (syncStatusText) {
-            syncStatusText.textContent = "عرض البيانات المحفوظة محلياً (تعذر الاتصال بالسحابة حالياً)";
+            syncStatusText.textContent = "عرض البيانات المحفوظة محلياً";
           }
-          return snapshot;
+          return localSnap;
         }
       }
 
-      async function syncSnapshotToCloud(snap) {
-        persistSnapshotLocally(snap);
-        adminData = snap;
-
-        if (isSyncing) return false;
-        isSyncing = true;
+      async function pushToCloud(snap) {
+        saveLocal(snap);
+        state = snap;
+        if (saving) return false;
+        saving = true;
 
         try {
-          let latestCloud = Object.assign({}, cloudRaw);
+          let latest = Object.assign({}, rawCloud);
           try {
-            const getRes = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-            if (getRes.ok) {
-              const fetched = await getRes.json();
-              if (fetched && typeof fetched === "object") {
-                latestCloud = fetched;
-                cloudRaw = fetched;
+            const g = await reqTimeout(NPOINT_URL + "?_t=" + Date.now(), { cache: "no-store" });
+            if (g.ok) {
+              const j = await g.json();
+              if (j && typeof j === "object") {
+                latest = j;
+                rawCloud = j;
               }
             }
           } catch (e) {}
 
-          const payload = Object.assign({}, latestCloud, {
-            orders: snap.orders,
+          const permSet = new Set((snap.permanentDeletedIds || []).map(String));
+          const delSet = new Set((snap.deletedOrders || []).map(o => String(o.id)));
+          const latestOrders = mergeOrdersCloudFirst(
+            Array.isArray(latest.orders) ? latest.orders : [],
+            snap.orders,
+            permSet,
+            delSet
+          );
+
+          const body = Object.assign({}, latest, {
+            orders: latestOrders,
             deletedOrders: snap.deletedOrders,
             permanentDeletedIds: snap.permanentDeletedIds,
             users: snap.users,
@@ -991,103 +1147,113 @@
             visitorLogs: snap.visitorLogs
           });
 
-          const res = await fetchWithTimeout(NPOINT_URL, {
+          const r = await reqTimeout(NPOINT_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
-          }, REQUEST_TIMEOUT_MS);
+            body: JSON.stringify(body)
+          });
 
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          saveLocalArray(PENDING_ORDERS_KEY, []);
-          showNotice("تم حفظ التعديلات ومزامنتها على السحابة بنجاح.", true);
+          if (!r.ok) throw new Error("HTTP " + r.status);
+          writeArr(PENDING_ORDERS_KEY, []);
+          showAlert("تم حفظ التعديلات ومزامنتها على السحابة.", true);
           return true;
-        } catch (err) {
-          showNotice("تم حفظ التعديل محلياً؛ تعذر رفعه للسحابة الآن (" + (err.message || "خطأ شبكة") + ").", false);
+        } catch (e) {
+          showAlert("تم الحفظ محلياً؛ تعذر الرفع للسحابة الآن.", false);
           return false;
         } finally {
-          isSyncing = false;
+          saving = false;
         }
       }
 
-      function renderStats(snap) {
-        document.getElementById("countTotalOrders").textContent = String(snap.orders.length);
-        document.getElementById("countActiveWork").textContent = String(
-          snap.orders.filter(o => {
-            const idx = resolveOrderStageIndex(o);
-            return idx === 1 || idx === 2 || Boolean(getCustomStageText(o));
-          }).length
-        );
-        document.getElementById("countTrash").textContent = String(snap.deletedOrders.length);
-        document.getElementById("countUsers").textContent = String(snap.users.length);
-        document.getElementById("countVisitors").textContent = String(snap.visitorLogs.length);
+      function renderTenCards(snap) {
+        const orders = snap.orders || [];
+        const receivedCount = orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 0).length;
+        const preparingCount = orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 1).length;
+        const outDeliveryCount = orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 2).length;
+        const deliveredCount = orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 3).length;
+        const customCount = orders.filter(o => Boolean(getCustomStage(o))).length;
+        const actualTodayIso = formatIsoDate(new Date());
+        const todayVisitorsCount = (snap.visitorLogs || []).filter(v => isSameDayAsIso(v, actualTodayIso)).length;
+        const todayLoginsCount = (snap.loginLogs || []).filter(l => isSameDayAsIso(l, actualTodayIso)).length;
+
+        document.getElementById("cardTotalOrders").textContent = String(orders.length);
+        document.getElementById("cardReceived").textContent = String(receivedCount);
+        document.getElementById("cardPreparing").textContent = String(preparingCount);
+        document.getElementById("cardOutDelivery").textContent = String(outDeliveryCount);
+        document.getElementById("cardDelivered").textContent = String(deliveredCount);
+        document.getElementById("cardCustomStage").textContent = String(customCount);
+        document.getElementById("cardTodayVisitors").textContent = String(todayVisitorsCount);
+        document.getElementById("cardLoginCount").textContent = String(todayLoginsCount);
+        document.getElementById("cardAccountsCount").textContent = String((snap.users || []).length);
+        document.getElementById("cardTrashCount").textContent = String((snap.deletedOrders || []).length);
       }
 
       function renderOrders(snap) {
-        const tbody = document.getElementById("ordersTableBody");
+        const tbody = document.getElementById("ordersBody");
         if (!tbody) return;
 
-        const q = String(searchOrdersInput?.value || "").trim().toLowerCase();
-        const fVal = filterStageSelect ? filterStageSelect.value : "ALL";
+        const q = String(searchInput?.value || "").trim().toLowerCase();
+        const f = stageFilter ? stageFilter.value : "ALL";
 
-        const list = snap.orders.filter(o => {
-          const customText = getCustomStageText(o);
-          const idx = resolveOrderStageIndex(o);
-
-          if (fVal === "CUSTOM" && !customText) return false;
-          if (fVal !== "ALL" && fVal !== "CUSTOM" && (customText || idx !== Number(fVal))) return false;
-
+        const rows = snap.orders.filter(o => {
+          const cStage = getCustomStage(o);
+          const sIdx = getStageIdx(o);
+          if (f === "CUSTOM" && !cStage) return false;
+          if (f !== "ALL" && f !== "CUSTOM" && (cStage || sIdx !== Number(f))) return false;
           if (!q) return true;
-          const hay = [o.id, o.customerName, o.phone, o.secondPhone, o.address, o.service, customText].join(" ").toLowerCase();
+          const hay = [o.id, o.customerName, o.phone, o.secondPhone, o.address, o.service, cStage]
+            .join(" ")
+            .toLowerCase();
           return hay.indexOf(q) !== -1;
         });
 
-        if (!list.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="empty-msg">لا توجد أوردرات مطابقة للعرض حالياً.</td></tr>';
+        if (!rows.length) {
+          tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">لا توجد طلبات للعرض.</td></tr>';
           return;
         }
 
-        tbody.innerHTML = list.map(o => {
-          const customText = getCustomStageText(o);
-          const idx = resolveOrderStageIndex(o);
-          const badgeText = customText || ORDER_STAGES[idx] || ORDER_STAGES[0];
-          const safeId = escapeHtml(o.id);
+        tbody.innerHTML = rows.map(o => {
+          const cStage = getCustomStage(o);
+          const sIdx = getStageIdx(o);
+          const label = cStage || ORDER_STAGES[sIdx] || ORDER_STAGES[0];
+          const sid = esc(o.id);
 
           return (
-            '<tr data-id="' + safeId + '">' +
+            '<tr data-id="' + sid + '">' +
               '<td>' +
-                '<div class="code-tag">' + safeId + '</div><br />' +
-                '<span style="color:#64748b; font-size:12px;">' + escapeHtml(o.createdAt || "-") + '</span>' +
+                '<div class="code-badge">' + sid + '</div><br />' +
+                '<span style="font-size:11.5px; color:#64748b;">' + esc(o.createdAt || "-") + '</span>' +
               '</td>' +
               '<td>' +
-                '<strong>' + escapeHtml(o.customerName || "-") + '</strong><br />' +
-                '<span>تليفون: ' + escapeHtml(o.phone || "-") + '</span><br />' +
-                '<span style="color:#64748b; font-size:12px;">آخر: ' + escapeHtml(o.secondPhone || "-") + '</span><br />' +
-                '<span style="color:#475569; font-size:12px;">' + escapeHtml(o.address || "-") + '</span>' +
+                '<strong>' + esc(o.customerName || "-") + '</strong><br />' +
+                '<span>تليفون: ' + esc(o.phone || "-") + '</span><br />' +
+                '<span style="font-size:11.5px; color:#64748b;">آخر: ' + esc(o.secondPhone || "-") + '</span><br />' +
+                '<span style="font-size:11.5px;">' + esc(o.address || "-") + '</span>' +
               '</td>' +
               '<td>' +
-                '<strong>' + escapeHtml(o.service || "-") + '</strong><br />' +
-                '<span>الكمية: ' + escapeHtml(o.qty || 1) + '</span>' +
+                '<strong>' + esc(o.service || "-") + '</strong><br />' +
+                '<span>الكمية: ' + esc(o.qty || 1) + '</span>' +
               '</td>' +
               '<td>' +
-                '<div style="max-width:210px; word-break:break-word;">' + escapeHtml(o.notes || "لا توجد ملاحظات") + '</div>' +
-                '<div style="color:#1d4ed8; font-size:12px; margin-top:4px;">ملف: ' + escapeHtml(o.fileName || "لا يوجد") + '</div>' +
+                '<div>' + esc(o.notes || "لا توجد ملاحظات") + '</div>' +
+                '<div style="font-size:11.5px; color:#2563eb; margin-top:3px;">ملف: ' + esc(o.fileName || "لا يوجد") + '</div>' +
               '</td>' +
               '<td>' +
-                '<div>' + escapeHtml(o.device || "-") + '</div>' +
-                '<div style="color:#64748b; font-size:12px;">' + escapeHtml((o.country || "-") + " - " + (o.city || "-")) + '</div>' +
+                '<div>' + esc(extractDevice(o)) + '</div>' +
+                '<div style="font-size:11.5px; color:#64748b;">' + esc(extractCountry(o) + " - " + extractGovernorate(o)) + '</div>' +
               '</td>' +
               '<td>' +
                 '<div class="stage-box">' +
-                  '<span class="badge-stage ' + (customText ? "custom" : "") + '">' + escapeHtml(badgeText) + '</span>' +
-                  '<select class="ord-stage-select">' +
-                    ORDER_STAGES.map((st, sIdx) => (
-                      '<option value="' + sIdx + '" ' + (!customText && idx === sIdx ? "selected" : "") + '>' + st + '</option>'
+                  '<span class="stage-chip ' + (cStage ? "custom" : "") + '">' + esc(label) + '</span>' +
+                  '<select class="s-select">' +
+                    ORDER_STAGES.map((st, idx) => (
+                      '<option value="' + idx + '" ' + (!cStage && sIdx === idx ? "selected" : "") + '>' + st + '</option>'
                     )).join("") +
                   '</select>' +
-                  '<input type="text" class="ord-custom-input" placeholder="حالة مخصصة (اختياري)..." value="' + escapeHtml(customText) + '" />' +
-                  '<div class="row-actions">' +
-                    '<button type="button" class="btn btn-primary btn-xs save-ord-btn" data-id="' + safeId + '">حفظ</button>' +
-                    '<button type="button" class="btn btn-danger btn-xs del-ord-btn" data-id="' + safeId + '">حذف</button>' +
+                  '<input type="text" class="s-custom" placeholder="حالة مخصصة (اختياري)" value="' + esc(cStage) + '" />' +
+                  '<div class="actions-row">' +
+                    '<button type="button" class="btn btn-blue btn-sm save-btn" data-id="' + sid + '">حفظ</button>' +
+                    '<button type="button" class="btn btn-red btn-sm del-btn" data-id="' + sid + '">حذف</button>' +
                   '</div>' +
                 '</div>' +
               '</td>' +
@@ -1095,207 +1261,358 @@
           );
         }).join("");
 
-        tbody.querySelectorAll(".save-ord-btn").forEach(btn => {
+        tbody.querySelectorAll(".save-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-id");
             const tr = tbody.querySelector('tr[data-id="' + CSS.escape(id) + '"]');
-            const sIdx = Number(tr?.querySelector(".ord-stage-select")?.value || 0);
-            const cText = String(tr?.querySelector(".ord-custom-input")?.value || "").trim();
-            const baseLabel = ORDER_STAGES[sIdx] || ORDER_STAGES[0];
+            const idx = Number(tr?.querySelector(".s-select")?.value || 0);
+            const customVal = String(tr?.querySelector(".s-custom")?.value || "").trim();
+            const baseVal = ORDER_STAGES[idx] || ORDER_STAGES[0];
 
-            const nextOrders = adminData.orders.map(item => {
+            const nextOrders = state.orders.map(item => {
               if (String(item.id) !== String(id)) return item;
               return Object.assign({}, item, {
-                stageIndex: sIdx,
-                stage: cText || baseLabel,
-                status: cText || baseLabel,
-                customStage: cText,
+                stageIndex: idx,
+                stage: customVal || baseVal,
+                status: customVal || baseVal,
+                customStage: customVal,
                 updatedAt: new Date().toLocaleString("ar-EG")
               });
             });
 
-            const nextSnap = Object.assign({}, adminData, { orders: nextOrders });
+            const nextSnap = Object.assign({}, state, { orders: nextOrders });
             renderAll(nextSnap);
-            await syncSnapshotToCloud(nextSnap);
+            await pushToCloud(nextSnap);
           });
         });
 
-        tbody.querySelectorAll(".del-ord-btn").forEach(btn => {
+        tbody.querySelectorAll(".del-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-id");
-            const target = adminData.orders.find(o => String(o.id) === String(id));
+            const target = state.orders.find(o => String(o.id) === String(id));
             if (!target) return;
 
-            const remaining = adminData.orders.filter(o => String(o.id) !== String(id));
-            const nextDeleted = [Object.assign({}, target, { deletedAt: new Date().toLocaleString("ar-EG") })].concat(
-              adminData.deletedOrders.filter(o => String(o.id) !== String(id))
-            );
-
-            const nextSnap = Object.assign({}, adminData, {
-              orders: remaining,
-              deletedOrders: nextDeleted
+            const nextSnap = Object.assign({}, state, {
+              orders: state.orders.filter(o => String(o.id) !== String(id)),
+              deletedOrders: [Object.assign({}, target, { deletedAt: new Date().toLocaleString("ar-EG") })].concat(
+                state.deletedOrders.filter(o => String(o.id) !== String(id))
+              )
             });
             renderAll(nextSnap);
-            await syncSnapshotToCloud(nextSnap);
+            await pushToCloud(nextSnap);
           });
         });
       }
 
       function renderTrash(snap) {
-        const tbody = document.getElementById("trashTableBody");
+        const tbody = document.getElementById("trashBody");
         if (!tbody) return;
-
         if (!snap.deletedOrders.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="empty-msg">سلة المحذوفات فارغة.</td></tr>';
+          tbody.innerHTML = '<tr><td colspan="4" class="empty-cell">سلة المحذوفات فارغة.</td></tr>';
           return;
         }
 
         tbody.innerHTML = snap.deletedOrders.map(o => {
-          const safeId = escapeHtml(o.id);
+          const sid = esc(o.id);
           return (
             '<tr>' +
-              '<td><div class="code-tag">' + safeId + '</div><br /><span style="font-size:12px; color:#64748b;">' + escapeHtml(o.deletedAt || o.createdAt || "-") + '</span></td>' +
-              '<td><strong>' + escapeHtml(o.customerName || "-") + '</strong><br /><span>' + escapeHtml(o.phone || "-") + '</span></td>' +
-              '<td>' + escapeHtml((o.service || "-") + " × " + (o.qty || 1)) + '</td>' +
+              '<td><div class="code-badge">' + sid + '</div><br /><span style="font-size:11.5px; color:#64748b;">' + esc(o.deletedAt || o.createdAt || "-") + '</span></td>' +
+              '<td><strong>' + esc(o.customerName || "-") + '</strong><br /><span>' + esc(o.phone || "-") + '</span></td>' +
+              '<td>' + esc((o.service || "-") + " × " + (o.qty || 1)) + '</td>' +
               '<td>' +
-                '<div class="row-actions">' +
-                  '<button type="button" class="btn btn-success btn-xs restore-btn" data-id="' + safeId + '">استعادة</button>' +
-                  '<button type="button" class="btn btn-danger btn-xs perm-btn" data-id="' + safeId + '">حذف نهائي</button>' +
+                '<div class="actions-row">' +
+                  '<button type="button" class="btn btn-green btn-sm res-btn" data-id="' + sid + '">استرجاع</button>' +
+                  '<button type="button" class="btn btn-red btn-sm perm-btn" data-id="' + sid + '">حذف نهائي</button>' +
                 '</div>' +
               '</td>' +
             '</tr>'
           );
         }).join("");
 
-        tbody.querySelectorAll(".restore-btn").forEach(btn => {
+        tbody.querySelectorAll(".res-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = btn.getAttribute("data-id");
-            const target = adminData.deletedOrders.find(o => String(o.id) === String(id));
+            const target = state.deletedOrders.find(o => String(o.id) === String(id));
             if (!target) return;
             const restored = Object.assign({}, target);
             delete restored.deletedAt;
 
-            const nextSnap = Object.assign({}, adminData, {
-              orders: mergeByKey([restored], adminData.orders, "id"),
-              deletedOrders: adminData.deletedOrders.filter(o => String(o.id) !== String(id))
+            const nextSnap = Object.assign({}, state, {
+              orders: mergeOrdersCloudFirst([restored], state.orders, new Set(), new Map()),
+              deletedOrders: state.deletedOrders.filter(o => String(o.id) !== String(id))
             });
             renderAll(nextSnap);
-            await syncSnapshotToCloud(nextSnap);
+            await pushToCloud(nextSnap);
           });
         });
 
         tbody.querySelectorAll(".perm-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = String(btn.getAttribute("data-id"));
-            const nextSnap = Object.assign({}, adminData, {
-              orders: adminData.orders.filter(o => String(o.id) !== id),
-              deletedOrders: adminData.deletedOrders.filter(o => String(o.id) !== id),
-              permanentDeletedIds: Array.from(new Set(adminData.permanentDeletedIds.concat(id)))
+            const nextSnap = Object.assign({}, state, {
+              orders: state.orders.filter(o => String(o.id) !== id),
+              deletedOrders: state.deletedOrders.filter(o => String(o.id) !== id),
+              permanentDeletedIds: Array.from(new Set(state.permanentDeletedIds.concat(id)))
             });
             renderAll(nextSnap);
-            await syncSnapshotToCloud(nextSnap);
+            await pushToCloud(nextSnap);
           });
         });
       }
 
-      function renderUsersAndLogs(snap) {
-        const usersBody = document.getElementById("usersTableBody");
-        const logsBody = document.getElementById("loginLogsTableBody");
+      function renderVisitors(snap) {
+        const vBody = document.getElementById("visitorsBody");
+        if (!vBody) return;
 
-        if (usersBody) {
-          usersBody.innerHTML = !snap.users.length
-            ? '<tr><td colspan="3" class="empty-msg">لا يوجد مستخدمون مسجلون.</td></tr>'
-            : snap.users.map(u => (
-                '<tr>' +
-                  '<td>' + escapeHtml(u.name || "-") + '</td>' +
-                  '<td>' + escapeHtml(u.phone || "-") + '</td>' +
-                  '<td>' + escapeHtml(u.role || "مستخدم") + '</td>' +
-                '</tr>'
-              )).join("");
+        const chosenIso = visitorDatePicker && visitorDatePicker.value
+          ? visitorDatePicker.value
+          : formatIsoDate(new Date());
+        const actualTodayIso = formatIsoDate(new Date());
+
+        let list = snap.visitorLogs || [];
+        if (visitorMode === "DAY") {
+          list = list.filter(v => isSameDayAsIso(v, chosenIso));
+          if (visitorsHeading) {
+            visitorsHeading.textContent = chosenIso === actualTodayIso
+              ? "زوار اليوم (" + chosenIso + ")"
+              : "زوار يوم " + chosenIso;
+          }
+        } else if (visitorsHeading) {
+          visitorsHeading.textContent = "سجل الزيارات (كل الأيام)";
         }
 
-        if (logsBody) {
-          logsBody.innerHTML = !snap.loginLogs.length
-            ? '<tr><td colspan="3" class="empty-msg">لا توجد سجلات دخول.</td></tr>'
-            : snap.loginLogs.slice(0, 60).map(l => (
-                '<tr>' +
-                  '<td>' + escapeHtml(l.loggedAt || l.time || "-") + '</td>' +
-                  '<td>' + escapeHtml(l.user || l.phone || "-") + '</td>' +
-                  '<td>' + escapeHtml(l.device || "-") + '</td>' +
-                '</tr>'
-              )).join("");
+        if (!list.length) {
+          vBody.innerHTML = '<tr><td colspan="5" class="empty-cell">لا توجد زيارات مسجلة في هذا اليوم.</td></tr>';
+          return;
         }
+
+        vBody.innerHTML = list.slice(0, 120).map(v => (
+          '<tr>' +
+            '<td>' + esc(v.visitedAt || "-") + '</td>' +
+            '<td>' + esc(v.page || "-") + '</td>' +
+            '<td>' + esc(extractDevice(v)) + '</td>' +
+            '<td>' + esc(extractCountry(v)) + '</td>' +
+            '<td>' + esc(extractGovernorate(v)) + '</td>' +
+          '</tr>'
+        )).join("");
       }
 
-      function renderVisitors(snap) {
-        const body = document.getElementById("visitorsTableBody");
-        if (!body) return;
-        body.innerHTML = !snap.visitorLogs.length
-          ? '<tr><td colspan="4" class="empty-msg">لا توجد زيارات مسجلة بعد.</td></tr>'
-          : snap.visitorLogs.slice(0, 80).map(v => (
-              '<tr>' +
-                '<td>' + escapeHtml(v.visitedAt || "-") + '</td>' +
-                '<td>' + escapeHtml(v.page || "-") + '</td>' +
-                '<td>' + escapeHtml(v.device || "-") + '</td>' +
-                '<td>' + escapeHtml((v.country || "-") + " - " + (v.city || "-")) + '</td>' +
-              '</tr>'
-            )).join("");
+      function renderLoginLogs(snap) {
+        const lBody = document.getElementById("loginLogsBody");
+        if (!lBody) return;
+
+        const chosenIso = loginDatePicker && loginDatePicker.value
+          ? loginDatePicker.value
+          : formatIsoDate(new Date());
+        const actualTodayIso = formatIsoDate(new Date());
+
+        let list = snap.loginLogs || [];
+        if (loginMode === "DAY") {
+          list = list.filter(l => isSameDayAsIso(l, chosenIso));
+          if (loginLogsHeading) {
+            loginLogsHeading.textContent = chosenIso === actualTodayIso
+              ? "سجل تسجيلات الدخول — اليوم (" + chosenIso + ")"
+              : "سجل تسجيلات الدخول — يوم " + chosenIso;
+          }
+        } else if (loginLogsHeading) {
+          loginLogsHeading.textContent = "سجل تسجيلات الدخول";
+        }
+
+        if (!list.length) {
+          lBody.innerHTML = '<tr><td colspan="5" class="empty-cell">لا توجد تسجيلات دخول في هذا اليوم.</td></tr>';
+          return;
+        }
+
+        lBody.innerHTML = list.slice(0, 100).map(l => (
+          '<tr>' +
+            '<td>' + esc(l.loggedAt || l.time || l.date || "-") + '</td>' +
+            '<td>' + esc(l.user || l.phone || "-") + '</td>' +
+            '<td>' + esc(extractDevice(l)) + '</td>' +
+            '<td>' + esc(extractCountry(l)) + '</td>' +
+            '<td>' + esc(extractGovernorate(l)) + '</td>' +
+          '</tr>'
+        )).join("");
+      }
+
+      function renderUsers(snap) {
+        const uBody = document.getElementById("usersBody");
+        if (!uBody) return;
+
+        const chosenIso = accountDatePicker && accountDatePicker.value
+          ? accountDatePicker.value
+          : formatIsoDate(new Date());
+        const actualTodayIso = formatIsoDate(new Date());
+
+        let list = snap.users || [];
+        if (accountMode === "DAY") {
+          list = list.filter(u => isSameDayAsIso(u, chosenIso));
+          if (accountsHeading) {
+            accountsHeading.textContent = chosenIso === actualTodayIso
+              ? "الحسابات المنشأة — اليوم (" + chosenIso + ")"
+              : "الحسابات المنشأة — يوم " + chosenIso;
+          }
+        } else if (accountsHeading) {
+          accountsHeading.textContent = "الحسابات المنشأة";
+        }
+
+        if (!list.length) {
+          uBody.innerHTML = '<tr><td colspan="7" class="empty-cell">لا توجد حسابات منشأة في هذا اليوم.</td></tr>';
+          return;
+        }
+
+        uBody.innerHTML = list.map(u => (
+          '<tr>' +
+            '<td>' + esc(u.createdAt || u.registeredAt || u.date || "-") + '</td>' +
+            '<td>' + esc(u.name || "-") + '</td>' +
+            '<td>' + esc(u.phone || "-") + '</td>' +
+            '<td>' + esc(u.role || "مستخدم") + '</td>' +
+            '<td>' + esc(extractDevice(u)) + '</td>' +
+            '<td>' + esc(extractCountry(u)) + '</td>' +
+            '<td>' + esc(extractGovernorate(u)) + '</td>' +
+          '</tr>'
+        )).join("");
       }
 
       function renderAll(snap) {
-        renderStats(snap);
+        renderTenCards(snap);
         renderOrders(snap);
         renderTrash(snap);
-        renderUsersAndLogs(snap);
         renderVisitors(snap);
+        renderLoginLogs(snap);
+        renderUsers(snap);
       }
 
-      async function refreshFromCloudAndRender(preferCloud) {
-        const snap = await loadAllAdminData(preferCloud);
+      async function loadAndRender(fromCloud) {
+        const snap = await fetchAllData(fromCloud);
         renderAll(snap);
       }
 
-      if (refreshOrdersBtn) {
-        refreshOrdersBtn.addEventListener("click", async () => {
-          refreshOrdersBtn.disabled = true;
+      if (visitorDatePicker) {
+        visitorDatePicker.addEventListener("change", () => {
+          visitorMode = "DAY";
+          renderVisitors(state);
+        });
+      }
+
+      if (todayVisitorsBtn) {
+        todayVisitorsBtn.addEventListener("click", () => {
+          visitorMode = "DAY";
+          if (visitorDatePicker) visitorDatePicker.value = formatIsoDate(new Date());
+          renderVisitors(state);
+        });
+      }
+
+      if (allVisitorsBtn) {
+        allVisitorsBtn.addEventListener("click", () => {
+          visitorMode = "ALL";
+          renderVisitors(state);
+        });
+      }
+
+      if (loginDatePicker) {
+        loginDatePicker.addEventListener("change", () => {
+          loginMode = "DAY";
+          renderLoginLogs(state);
+        });
+      }
+
+      if (todayLoginsBtn) {
+        todayLoginsBtn.addEventListener("click", () => {
+          loginMode = "DAY";
+          if (loginDatePicker) loginDatePicker.value = formatIsoDate(new Date());
+          renderLoginLogs(state);
+        });
+      }
+
+      if (allLoginsBtn) {
+        allLoginsBtn.addEventListener("click", () => {
+          loginMode = "ALL";
+          renderLoginLogs(state);
+        });
+      }
+
+      if (accountDatePicker) {
+        accountDatePicker.addEventListener("change", () => {
+          accountMode = "DAY";
+          renderUsers(state);
+        });
+      }
+
+      if (todayAccountsBtn) {
+        todayAccountsBtn.addEventListener("click", () => {
+          accountMode = "DAY";
+          if (accountDatePicker) accountDatePicker.value = formatIsoDate(new Date());
+          renderUsers(state);
+        });
+      }
+
+      if (allAccountsBtn) {
+        allAccountsBtn.addEventListener("click", () => {
+          accountMode = "ALL";
+          renderUsers(state);
+        });
+      }
+
+      document.querySelectorAll(".stat-card").forEach(card => {
+        card.addEventListener("click", () => {
+          const filterVal = card.getAttribute("data-filter");
+          if (filterVal && stageFilter) {
+            stageFilter.value = filterVal;
+            renderOrders(state);
+          }
+          const jumpId = card.getAttribute("data-jump");
+          if (jumpId === "visitorsSection") {
+            visitorMode = "DAY";
+            if (visitorDatePicker) visitorDatePicker.value = formatIsoDate(new Date());
+            renderVisitors(state);
+          }
+          if (jumpId === "loginLogsSection") {
+            loginMode = "DAY";
+            if (loginDatePicker) loginDatePicker.value = formatIsoDate(new Date());
+            renderLoginLogs(state);
+          }
+          const targetEl = jumpId ? document.getElementById(jumpId) : null;
+          if (targetEl) {
+            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
+          }
+        });
+      });
+
+      if (refreshBtn) {
+        refreshBtn.addEventListener("click", async () => {
+          refreshBtn.disabled = true;
           try {
-            await refreshFromCloudAndRender(true);
-            showNotice("تم تحديث القائمة وسحب أحدث الأوردرات من السحابة.", true);
+            await loadAndRender(true);
+            showAlert("تم سحب أحدث البيانات من السحابة.", true);
           } finally {
-            refreshOrdersBtn.disabled = false;
+            refreshBtn.disabled = false;
           }
         });
       }
 
-      if (searchOrdersInput) {
-        searchOrdersInput.addEventListener("input", () => renderOrders(adminData));
-      }
+      if (searchInput) searchInput.addEventListener("input", () => renderOrders(state));
+      if (stageFilter) stageFilter.addEventListener("change", () => renderOrders(state));
 
-      if (filterStageSelect) {
-        filterStageSelect.addEventListener("change", () => renderOrders(adminData));
-      }
-
-      if (clearTrashBtn) {
-        clearTrashBtn.addEventListener("click", async () => {
-          if (!adminData.deletedOrders.length) return;
-          const ids = adminData.deletedOrders.map(o => String(o.id));
-          const nextSnap = Object.assign({}, adminData, {
+      if (emptyTrashBtn) {
+        emptyTrashBtn.addEventListener("click", async () => {
+          if (!state.deletedOrders.length) return;
+          const ids = state.deletedOrders.map(o => String(o.id));
+          const nextSnap = Object.assign({}, state, {
             deletedOrders: [],
-            permanentDeletedIds: Array.from(new Set(adminData.permanentDeletedIds.concat(ids)))
+            permanentDeletedIds: Array.from(new Set(state.permanentDeletedIds.concat(ids)))
           });
           renderAll(nextSnap);
-          await syncSnapshotToCloud(nextSnap);
+          await pushToCloud(nextSnap);
         });
       }
 
       (async function init() {
-        if (isAdminVerified()) {
-          if (gateOverlay) gateOverlay.classList.add("hidden");
-        } else {
-          if (gateOverlay) gateOverlay.classList.remove("hidden");
+        if (isVerified() && gateOverlay) {
+          gateOverlay.classList.add("hidden");
         }
-        await refreshFromCloudAndRender(false);
-        await refreshFromCloudAndRender(true);
+        await detectGeo();
+        await loadAndRender(false);
+        await loadAndRender(true);
       })();
     })();
   </script>
