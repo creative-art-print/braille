@@ -639,6 +639,7 @@
       const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const ORDERS_KEY = "creativeArtOrders";
       const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
+      const PENDING_CLOUD_FLAG_KEY = "creativeArtPendingCloudSync";
       const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
       const PERMANENT_DELETED_IDS_KEY = "creativeArtPermanentDeletedOrderIds";
       const USERS_KEY = "creativeArtUsers";
@@ -647,7 +648,7 @@
       const ADMIN_SESSION_KEY = "creativeArtAdminVerifiedSession";
       const ADMIN_USERNAME = "mohamed creative";
       const ADMIN_PASSWORD = "Mohamed#1234 Art";
-      const REQUEST_TIMEOUT_MS = 7000;
+      const REQUEST_TIMEOUT_MS = 15000;
 
       const ORDER_STAGES = [
         "تم استلام الطلب",
@@ -721,6 +722,23 @@
         return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
       }
 
+      function formatDeviceModel(rawModel, platformHint) {
+        const model = String(rawModel || "").replace(/Build\/.*$/i, "").trim();
+        if (!model || /^K$/i.test(model) || /^wv$/i.test(model)) {
+          return "";
+        }
+        let brandPrefix = "";
+        if (/^SM-/i.test(model)) brandPrefix = "Samsung ";
+        else if (/^RMX/i.test(model)) brandPrefix = "Realme ";
+        else if (/^(22|23|24|M2|Redmi|POCO)/i.test(model)) brandPrefix = "Xiaomi / Redmi ";
+        else if (/^CPH/i.test(model)) brandPrefix = "OPPO ";
+        else if (/^V2/i.test(model)) brandPrefix = "Vivo ";
+        else if (/^(X6|KB|CK)/i.test(model)) brandPrefix = "Infinix / Tecno ";
+
+        const prefix = platformHint ? "هاتف " + platformHint + " — " : "هاتف Android — ";
+        return prefix + brandPrefix + model;
+      }
+
       function parseDeviceFromUA(uaString) {
         const ua = String(uaString || navigator.userAgent || "");
         if (/iPhone/i.test(ua)) {
@@ -730,22 +748,8 @@
         if (/iPad/i.test(ua)) return "iPad / تابلت";
         if (/Android/i.test(ua)) {
           const androidMatch = ua.match(/Android\s+([\d.]+);\s*([^;)]+)/i);
-          let rawModel = androidMatch && androidMatch[2] ? androidMatch[2].replace(/Build\/.*$/i, "").trim() : "";
-          if (!rawModel || /^K$/i.test(rawModel) || /^wv$/i.test(rawModel)) {
-            rawModel = "";
-          }
-          let brandPrefix = "";
-          if (/^SM-/i.test(rawModel)) brandPrefix = "Samsung ";
-          else if (/^RMX/i.test(rawModel)) brandPrefix = "Realme ";
-          else if (/^(22|23|24|M2|Redmi|POCO)/i.test(rawModel)) brandPrefix = "Xiaomi / Redmi ";
-          else if (/^CPH/i.test(rawModel)) brandPrefix = "OPPO ";
-          else if (/^V2/i.test(rawModel)) brandPrefix = "Vivo ";
-          else if (/^(X6|KB|CK)/i.test(rawModel)) brandPrefix = "Infinix / Tecno ";
-
-          if (rawModel) {
-            return "هاتف Android — " + brandPrefix + rawModel;
-          }
-          return "هاتف Android";
+          const formatted = formatDeviceModel(androidMatch && androidMatch[2], "Android");
+          return formatted || "هاتف Android";
         }
         if (/Windows NT 10\.0/i.test(ua)) return "كمبيوتر / لابتوب (Windows 10/11)";
         if (/Windows/i.test(ua)) return "كمبيوتر / لابتوب (Windows)";
@@ -766,14 +770,9 @@
             ]);
             const model = String(hints && hints.model ? hints.model : "").trim();
             const platform = String(hints && hints.platform ? hints.platform : "").trim();
-            if (model) {
-              let brandPrefix = "";
-              if (/^SM-/i.test(model)) brandPrefix = "Samsung ";
-              else if (/^RMX/i.test(model)) brandPrefix = "Realme ";
-              else if (/^(22|23|24|M2|Redmi|POCO)/i.test(model)) brandPrefix = "Xiaomi / Redmi ";
-              else if (/^CPH/i.test(model)) brandPrefix = "OPPO ";
-              else if (/^V2/i.test(model)) brandPrefix = "Vivo ";
-              label = (platform ? "هاتف " + platform : "هاتف") + " — " + brandPrefix + model;
+            const formatted = formatDeviceModel(model, platform || "Android");
+            if (formatted) {
+              label = formatted;
             } else if (platform) {
               if (/Android/i.test(platform)) label = "هاتف Android";
               else if (/iOS/i.test(platform)) label = "iPhone / iOS";
@@ -790,15 +789,18 @@
 
       async function detectGeo() {
         try {
-          const res = await reqTimeout("https://ipapi.co/json/", { cache: "no-store" });
+          const res = await reqTimeout("https://ipwho.is/", { cache: "no-store" }, 5000);
           if (!res.ok) return currentGeo;
           const j = await res.json();
-          const geo = {
-            country: j.country_name || j.country || currentGeo.country || "Egypt",
-            governorate: j.region || j.city || currentGeo.governorate || "Giza"
-          };
-          currentGeo = geo;
-          return geo;
+          if (j && j.success) {
+            const geo = {
+              country: j.country || currentGeo.country || "Egypt",
+              governorate: j.region || j.city || currentGeo.governorate || "Giza"
+            };
+            currentGeo = geo;
+            return geo;
+          }
+          return currentGeo;
         } catch (e) {
           return currentGeo;
         }
@@ -949,6 +951,24 @@
         } catch (e) {}
       }
 
+      function hasPendingCloudSync() {
+        try {
+          return localStorage.getItem(PENDING_CLOUD_FLAG_KEY) === "1";
+        } catch (e) {
+          return false;
+        }
+      }
+
+      function setPendingCloudSync(flag) {
+        try {
+          if (flag) {
+            localStorage.setItem(PENDING_CLOUD_FLAG_KEY, "1");
+          } else {
+            localStorage.removeItem(PENDING_CLOUD_FLAG_KEY);
+          }
+        } catch (e) {}
+      }
+
       function getCustomStage(ord) {
         if (!ord) return "";
         if (Object.prototype.hasOwnProperty.call(ord, "customStage")) {
@@ -998,7 +1018,7 @@
         });
       }
 
-      function mergeOrdersCloudFirst(cloudList, localList, permSet, delMap) {
+      function mergeOrdersCloudFirst(cloudList, localList, permSet, delMap, preferLocal) {
         const resultMap = new Map();
 
         (Array.isArray(cloudList) ? cloudList : []).forEach((rawOrd, idx) => {
@@ -1020,7 +1040,7 @@
             const cOrd = resultMap.get(idStr);
             const localUpdated = Number(norm.updatedTimestamp || 0);
             const cloudUpdated = Number(cOrd.updatedTimestamp || 0);
-            if (localUpdated > cloudUpdated) {
+            if (preferLocal || localUpdated > cloudUpdated) {
               resultMap.set(idStr, Object.assign({}, cOrd, norm));
             } else {
               resultMap.set(idStr, Object.assign({}, norm, cOrd));
@@ -1095,7 +1115,8 @@
           mergeList(pending, orders, "id"),
           [],
           permSet,
-          new Map()
+          new Map(),
+          false
         );
 
         return {
@@ -1117,14 +1138,59 @@
         writeArr(VISITOR_LOGS_KEY, snap.visitorLogs);
       }
 
-      async function reqTimeout(url, opts) {
+      function delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      async function reqTimeout(url, opts, timeoutMs) {
         const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), REQUEST_TIMEOUT_MS);
+        const t = setTimeout(() => ctrl.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
         try {
           return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }));
         } finally {
           clearTimeout(t);
         }
+      }
+
+      async function fetchCloudWithRetry() {
+        let lastErr = null;
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const cacheBuster = (NPOINT_URL.indexOf("?") === -1 ? "?" : "&") + "_t=" + Date.now() + "_" + attempt;
+            const res = await reqTimeout(NPOINT_URL + cacheBuster, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+            if (!res.ok) throw new Error("HTTP " + res.status);
+            return await res.json();
+          } catch (err) {
+            lastErr = err;
+            if (attempt === 0) {
+              await delay(700);
+            }
+          }
+        }
+        throw lastErr;
+      }
+
+      async function postCloudWithRetry(bodyObj) {
+        const serialized = JSON.stringify(bodyObj);
+        let lastErr = null;
+
+        for (let attempt = 0; attempt < 2; attempt++) {
+          try {
+            const r = await reqTimeout(NPOINT_URL, {
+              method: "POST",
+              headers: { "Content-Type": "text/plain;charset=UTF-8" },
+              body: serialized
+            }, REQUEST_TIMEOUT_MS);
+            if (!r.ok) throw new Error("HTTP " + r.status);
+            return true;
+          } catch (err) {
+            lastErr = err;
+            if (attempt === 0) {
+              await delay(800);
+            }
+          }
+        }
+        throw lastErr;
       }
 
       async function fetchAllData(fromCloud) {
@@ -1135,16 +1201,14 @@
         }
 
         try {
-          const cacheBuster = (NPOINT_URL.indexOf("?") === -1 ? "?" : "&") + "_t=" + Date.now();
-          const res = await reqTimeout(NPOINT_URL + cacheBuster, { cache: "no-store" });
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          const data = await res.json();
+          const data = await fetchCloudWithRetry();
           if (!data || typeof data !== "object") {
             state = localSnap;
             return localSnap;
           }
           rawCloud = data;
 
+          const preferLocal = hasPendingCloudSync();
           const cloudPerm = Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds.map(String) : [];
           const permanentDeletedIds = Array.from(new Set(cloudPerm.concat(localSnap.permanentDeletedIds)));
           const permSet = new Set(permanentDeletedIds);
@@ -1165,7 +1229,8 @@
             Array.isArray(data.orders) ? data.orders : [],
             localSnap.orders,
             permSet,
-            delMap
+            delMap,
+            preferLocal
           );
 
           const cloudUsers = (Array.isArray(data.users) ? data.users : []).map(enrichRecordMeta);
@@ -1183,10 +1248,13 @@
 
           saveLocal(merged);
           state = merged;
-          if (syncStatusText) {
+
+          if (preferLocal) {
+            await pushToCloud(merged);
+          } else if (syncStatusText) {
             syncStatusText.textContent = "متصل بالسحابة (" + merged.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
           }
-          return merged;
+          return state;
         } catch (err) {
           state = localSnap;
           if (syncStatusText) {
@@ -1199,19 +1267,17 @@
       async function pushToCloud(snap) {
         saveLocal(snap);
         state = snap;
+        setPendingCloudSync(true);
         if (saving) return false;
         saving = true;
 
         try {
           let latest = Object.assign({}, rawCloud);
           try {
-            const g = await reqTimeout(NPOINT_URL + "?_t=" + Date.now(), { cache: "no-store" });
-            if (g.ok) {
-              const j = await g.json();
-              if (j && typeof j === "object") {
-                latest = j;
-                rawCloud = j;
-              }
+            const j = await fetchCloudWithRetry();
+            if (j && typeof j === "object") {
+              latest = j;
+              rawCloud = j;
             }
           } catch (e) {}
 
@@ -1221,7 +1287,8 @@
             snap.orders,
             Array.isArray(latest.orders) ? latest.orders : [],
             permSet,
-            delSet
+            delSet,
+            true
           );
 
           const body = Object.assign({}, latest, {
@@ -1233,15 +1300,13 @@
             visitorLogs: snap.visitorLogs
           });
 
-          const r = await reqTimeout(NPOINT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(body)
-          });
-
-          if (!r.ok) throw new Error("HTTP " + r.status);
+          await postCloudWithRetry(body);
           rawCloud = body;
+          setPendingCloudSync(false);
           writeArr(PENDING_ORDERS_KEY, []);
+          if (syncStatusText) {
+            syncStatusText.textContent = "متصل بالسحابة (" + latestOrders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+          }
           showAlert("تم حفظ التعديلات ومزامنتها على السحابة.", true);
           return true;
         } catch (e) {
@@ -1427,7 +1492,7 @@
             delete restored.deletedAt;
 
             const nextSnap = Object.assign({}, state, {
-              orders: mergeOrdersCloudFirst([restored], state.orders, new Set(), new Map()),
+              orders: mergeOrdersCloudFirst([restored], state.orders, new Set(), new Map(), true),
               deletedOrders: state.deletedOrders.filter(o => String(o.id) !== String(id))
             });
             renderAll(nextSnap);
@@ -1671,6 +1736,9 @@
         refreshBtn.addEventListener("click", async () => {
           refreshBtn.disabled = true;
           try {
+            if (hasPendingCloudSync()) {
+              await pushToCloud(state);
+            }
             await loadAndRender(true);
             showAlert("تم سحب أحدث البيانات من السحابة.", true);
           } finally {
