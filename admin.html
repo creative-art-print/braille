@@ -19,7 +19,7 @@
       --amber: #d97706;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
     }
 
@@ -636,7 +636,10 @@
 
   <script>
     (function () {
-      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      // قاعدة البيانات السحابية المجانية (Firebase Realtime Database)
+      const FIREBASE_DB_URL = "https://creative-art-print-default-rtdb.europe-west1.firebasedatabase.app";
+      const CLOUD_ENDPOINT = FIREBASE_DB_URL + "/creativeArtData.json";
+
       const ORDERS_KEY = "creativeArtOrders";
       const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
       const PENDING_CLOUD_FLAG_KEY = "creativeArtPendingCloudSync";
@@ -1016,9 +1019,16 @@
               return raw && ORDER_STAGES.indexOf(raw) === -1 ? raw : "";
             })();
 
+        const resolvedStageIdx = getStageIdx(item);
+        const resolvedStageLabel = cleanCustom || item.stage || item.status || ORDER_STAGES[resolvedStageIdx];
+
         return Object.assign({}, item, {
           id: String(id),
+          stageIndex: resolvedStageIdx,
+          stage: resolvedStageLabel,
+          status: resolvedStageLabel,
           customStage: cleanCustom,
+          updatedTimestamp: Number(item.updatedTimestamp || 0) || 0,
           customerName: item.customerName || item.name || item.clientName || "-",
           phone: item.phone || item.mobile || item.tel || "-",
           secondPhone: item.secondPhone || item.otherPhone || "-",
@@ -1034,6 +1044,7 @@
         });
       }
 
+      // دمج يضمن بقاء أحدث تحديث للحالة بعد الريفريش ولا يرجعها إلى "تم استلام الطلب"
       function mergeOrdersCloudFirst(cloudList, localList, permSet, delMap, preferLocal) {
         const resultMap = new Map();
 
@@ -1056,7 +1067,11 @@
             const cOrd = resultMap.get(idStr);
             const localUpdated = Number(norm.updatedTimestamp || 0);
             const cloudUpdated = Number(cOrd.updatedTimestamp || 0);
-            if (preferLocal || localUpdated >= cloudUpdated) {
+            if (localUpdated > cloudUpdated) {
+              resultMap.set(idStr, Object.assign({}, cOrd, norm));
+            } else if (cloudUpdated > localUpdated) {
+              resultMap.set(idStr, Object.assign({}, norm, cOrd));
+            } else if (preferLocal) {
               resultMap.set(idStr, Object.assign({}, cOrd, norm));
             } else {
               resultMap.set(idStr, Object.assign({}, norm, cOrd));
@@ -1168,14 +1183,16 @@
         }
       }
 
+      // قراءة البيانات من Firebase Realtime Database
       async function fetchCloudWithRetry() {
         let lastErr = null;
         for (let attempt = 0; attempt < 2; attempt++) {
           try {
-            const cacheBuster = (NPOINT_URL.indexOf("?") === -1 ? "?" : "&") + "_t=" + Date.now() + "_" + attempt;
-            const res = await reqTimeout(NPOINT_URL + cacheBuster, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+            const cacheBuster = (CLOUD_ENDPOINT.indexOf("?") === -1 ? "?" : "&") + "_t=" + Date.now() + "_" + attempt;
+            const res = await reqTimeout(CLOUD_ENDPOINT + cacheBuster, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
             if (!res.ok) throw new Error("HTTP " + res.status);
-            return await res.json();
+            const json = await res.json();
+            return json && typeof json === "object" ? json : {};
           } catch (err) {
             lastErr = err;
             if (attempt === 0) {
@@ -1186,15 +1203,16 @@
         throw lastErr;
       }
 
+      // حفظ البيانات في Firebase Realtime Database عبر PUT
       async function postCloudWithRetry(bodyObj) {
         const serialized = JSON.stringify(bodyObj);
         let lastErr = null;
 
         for (let attempt = 0; attempt < 2; attempt++) {
           try {
-            const r = await reqTimeout(NPOINT_URL, {
-              method: "POST",
-              headers: { "Content-Type": "text/plain;charset=UTF-8" },
+            const r = await reqTimeout(CLOUD_ENDPOINT, {
+              method: "PUT",
+              headers: { "Content-Type": "application/json;charset=UTF-8" },
               body: serialized
             }, REQUEST_TIMEOUT_MS);
             if (!r.ok) throw new Error("HTTP " + r.status);
@@ -1313,7 +1331,8 @@
             permanentDeletedIds: snap.permanentDeletedIds,
             users: snap.users,
             loginLogs: snap.loginLogs,
-            visitorLogs: snap.visitorLogs
+            visitorLogs: snap.visitorLogs,
+            updatedTimestamp: Date.now()
           });
 
           await postCloudWithRetry(body);
@@ -1504,7 +1523,7 @@
             const id = btn.getAttribute("data-id");
             const target = state.deletedOrders.find(o => String(o.id) === String(id));
             if (!target) return;
-            const restored = Object.assign({}, target);
+            const restored = Object.assign({}, target, { updatedTimestamp: Date.now() });
             delete restored.deletedAt;
 
             const nextSnap = Object.assign({}, state, {
@@ -1790,21 +1809,21 @@
     })();
   </script>
   <footer style="text-align: center; padding: 22px 16px; margin-top: 30px; border-top: 1px solid rgba(15, 118, 110, 0.18); background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(241, 245, 249, 0.98));">
-  <p style="font-size: 13.5px; color: #1e293b; margin: 0 0 8px; font-weight: 600;">
-    مطبعة كتب برايل – Creative Art © جميع الحقوق محفوظة
-  </p>
+    <p style="font-size: 13.5px; color: #1e293b; margin: 0 0 8px; font-weight: 600;">
+      مطبعة كتب برايل – Creative Art © جميع الحقوق محفوظة
+    </p>
 
-  <p style="font-size: 13.5px; color: #334155; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
-    <span>&lt; Developed By&gt;</span>
-    <a href="https://wa.me/201044010852?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%82%D8%B9" target="_blank" rel="noopener noreferrer"
-       style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(21, 128, 61, 0.12); color: #15803d; font-weight: 700; text-decoration: none; border: 1px solid rgba(21, 128, 61, 0.28); transition: all 0.2s ease;"
-       onmouseover="this.style.backgroundColor='#15803d'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)';"
-       onmouseout="this.style.backgroundColor='rgba(21, 128, 61, 0.12)'; this.style.color='#15803d'; this.style.transform='translateY(0)';">
-      <span>💬</span>
-      <span>mohamed</span>
-    </a>
-    <span>&lt;All Copy Rights Reserved @2026&gt;</span>
-  </p>
-</footer>
+    <p style="font-size: 13.5px; color: #334155; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
+      <span>&lt; Developed By&gt;</span>
+      <a href="https://wa.me/201044010852?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%82%D8%B9" target="_blank" rel="noopener noreferrer"
+         style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(21, 128, 61, 0.12); color: #15803d; font-weight: 700; text-decoration: none; border: 1px solid rgba(21, 128, 61, 0.28); transition: all 0.2s ease;"
+         onmouseover="this.style.backgroundColor='#15803d'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)';"
+         onmouseout="this.style.backgroundColor='rgba(21, 128, 61, 0.12)'; this.style.color='#15803d'; this.style.transform='translateY(0)';">
+        <span>💬</span>
+        <span>mohamed</span>
+      </a>
+      <span>&lt;All Copy Rights Reserved @2026&gt;</span>
+    </p>
+  </footer>
 </body>
-</html>ٍ
+</html>
