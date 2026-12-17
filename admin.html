@@ -648,6 +648,10 @@
       const ADMIN_SESSION_KEY = "creativeArtAdminVerifiedSession";
       const ADMIN_USERNAME = "mohamed creative";
       const ADMIN_PASSWORD = "Mohamed#1234 Art";
+      const ADMIN_ACCOUNTS = [
+        { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
+        { username: "Creative art", password: "creative #. 12345 .art" }
+      ];
       const REQUEST_TIMEOUT_MS = 15000;
 
       const ORDER_STAGES = [
@@ -716,6 +720,16 @@
 
       function normUser(v) {
         return String(v || "").trim().replace(/\s+/g, " ").toLowerCase();
+      }
+
+      function findMatchedAdmin(uname, pass) {
+        const cleanU = normUser(uname);
+        const rawP = String(pass || "");
+        return ADMIN_ACCOUNTS.find(acc => {
+          const sameUser = normUser(acc.username) === cleanU;
+          const samePass = acc.password === rawP || acc.password === rawP.trim();
+          return sameUser && samePass;
+        }) || null;
       }
 
       function isVerified() {
@@ -879,11 +893,12 @@
       async function logAdminLogin(uname) {
         const [geo, devLabel] = await Promise.all([detectGeo(), detectDeviceDetailed()]);
         const now = new Date();
+        const activeUser = uname || ADMIN_USERNAME;
         const entry = {
           id: "ADM-" + now.getTime(),
           timestamp: now.getTime(),
-          phone: uname || ADMIN_USERNAME,
-          user: "أدمن (" + (uname || ADMIN_USERNAME) + ")",
+          phone: activeUser,
+          user: "أدمن (" + activeUser + ")",
           device: devLabel,
           country: geo.country,
           governorate: geo.governorate,
@@ -901,10 +916,11 @@
       if (gateForm) {
         gateForm.addEventListener("submit", function (e) {
           e.preventDefault();
-          const u = normUser(gateUser ? gateUser.value : "");
-          const p = String(gatePassword ? gatePassword.value : "").trim();
-          if (u === normUser(ADMIN_USERNAME) && p === ADMIN_PASSWORD) {
-            setVerified(true, ADMIN_USERNAME);
+          const u = gateUser ? gateUser.value : "";
+          const p = gatePassword ? gatePassword.value : "";
+          const matched = findMatchedAdmin(u, p);
+          if (matched) {
+            setVerified(true, matched.username);
             loadAndRender(true);
           } else if (gateError) {
             gateError.style.display = "block";
@@ -1040,7 +1056,7 @@
             const cOrd = resultMap.get(idStr);
             const localUpdated = Number(norm.updatedTimestamp || 0);
             const cloudUpdated = Number(cOrd.updatedTimestamp || 0);
-            if (preferLocal || localUpdated > cloudUpdated) {
+            if (preferLocal || localUpdated >= cloudUpdated) {
               resultMap.set(idStr, Object.assign({}, cOrd, norm));
             } else {
               resultMap.set(idStr, Object.assign({}, norm, cOrd));
@@ -1791,4 +1807,4 @@
   </p>
 </footer>
 </body>
-</html>
+</html>ٍ
