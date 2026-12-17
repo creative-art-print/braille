@@ -441,7 +441,7 @@
     <section class="head-panel">
       <div>
         <h1>لوحة تحكم الأدمن</h1>
-        <p id="syncStatusText">جاري تحميل البيانات وحفظ الحالة محلياً وسحابياً...</p>
+        <p id="syncStatusText">جاري تحميل البيانات وتثبيت الحالة...</p>
       </div>
       <div class="actions-row">
         <button type="button" class="btn btn-blue" id="refreshBtn">تحديث وسحب من السحابة</button>
@@ -651,7 +651,7 @@
         { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
         { username: "Creative art", password: "creative #. 12345 .art" }
       ];
-      const REQUEST_TIMEOUT_MS = 8000;
+      const REQUEST_TIMEOUT_MS = 6000;
 
       const ORDER_STAGES = [
         "تم استلام الطلب",
@@ -668,8 +668,6 @@
         loginLogs: [],
         visitorLogs: []
       };
-      let rawCloud = {};
-      let saving = false;
       let currentGeo = { country: "Egypt", governorate: "Giza" };
       let currentDeviceLabel = "";
       let visitorMode = "DAY";
@@ -800,10 +798,6 @@
 
       currentDeviceLabel = parseDeviceFromUA(navigator.userAgent);
 
-      function delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-      }
-
       async function reqTimeout(url, opts, timeoutMs) {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
@@ -816,7 +810,7 @@
 
       async function detectGeo() {
         try {
-          const res = await reqTimeout("https://ipwho.is/", { cache: "no-store" }, 4000);
+          const res = await reqTimeout("https://ipwho.is/", { cache: "no-store" }, 3500);
           if (!res.ok) return currentGeo;
           const j = await res.json();
           if (j && j.success) {
@@ -923,7 +917,6 @@
         writeArr(LOGIN_LOGS_KEY, nextLogs);
         state = Object.assign({}, state, { loginLogs: sortDesc(nextLogs.map(enrichRecordMeta)) });
         renderAll(state);
-        pushToCloud(state);
       }
 
       if (gateForm) {
@@ -977,24 +970,6 @@
       function writeArr(key, arr) {
         try {
           localStorage.setItem(key, JSON.stringify(Array.isArray(arr) ? arr : []));
-        } catch (e) {}
-      }
-
-      function hasPendingCloudSync() {
-        try {
-          return localStorage.getItem(PENDING_CLOUD_FLAG_KEY) === "1";
-        } catch (e) {
-          return false;
-        }
-      }
-
-      function setPendingCloudSync(flag) {
-        try {
-          if (flag) {
-            localStorage.setItem(PENDING_CLOUD_FLAG_KEY, "1");
-          } else {
-            localStorage.removeItem(PENDING_CLOUD_FLAG_KEY);
-          }
         } catch (e) {}
       }
 
@@ -1054,11 +1029,11 @@
         });
       }
 
-      // دمج يضمن عدم رجوع حالة الطلب إلى "تم استلام الطلب" بعد الريفريش
-      function mergeOrdersCloudFirst(cloudList, localList, permSet, delMap, preferLocal) {
+      // دمج يعطي الأولوية دائماً للنسخة الأحدث من حيث updatedTimestamp ولا يرجع الحالة القديمة
+      function mergeOrdersLatestWins(primaryList, secondaryList, permSet, delMap) {
         const resultMap = new Map();
 
-        (Array.isArray(cloudList) ? cloudList : []).forEach((rawOrd, idx) => {
+        (Array.isArray(secondaryList) ? secondaryList : []).forEach((rawOrd, idx) => {
           const norm = normalizeOrderItem(rawOrd, idx);
           if (!norm || !norm.id) return;
           const idStr = String(norm.id);
@@ -1066,7 +1041,7 @@
           resultMap.set(idStr, norm);
         });
 
-        (Array.isArray(localList) ? localList : []).forEach((rawOrd, idx) => {
+        (Array.isArray(primaryList) ? primaryList : []).forEach((rawOrd, idx) => {
           const norm = normalizeOrderItem(rawOrd, idx);
           if (!norm || !norm.id) return;
           const idStr = String(norm.id);
@@ -1074,17 +1049,13 @@
           if (!resultMap.has(idStr)) {
             resultMap.set(idStr, norm);
           } else {
-            const cOrd = resultMap.get(idStr);
-            const localUpdated = Number(norm.updatedTimestamp || 0);
-            const cloudUpdated = Number(cOrd.updatedTimestamp || 0);
-            if (localUpdated > cloudUpdated) {
-              resultMap.set(idStr, Object.assign({}, cOrd, norm));
-            } else if (cloudUpdated > localUpdated) {
-              resultMap.set(idStr, Object.assign({}, norm, cOrd));
-            } else if (preferLocal) {
-              resultMap.set(idStr, Object.assign({}, cOrd, norm));
+            const prev = resultMap.get(idStr);
+            const pTs = Number(norm.updatedTimestamp || 0);
+            const sTs = Number(prev.updatedTimestamp || 0);
+            if (pTs >= sTs) {
+              resultMap.set(idStr, Object.assign({}, prev, norm));
             } else {
-              resultMap.set(idStr, Object.assign({}, norm, cOrd));
+              resultMap.set(idStr, Object.assign({}, norm, prev));
             }
           }
         });
@@ -1152,16 +1123,11 @@
         const visitorLogs = sortDesc(readArr(VISITOR_LOGS_KEY).map(enrichRecordMeta));
 
         const permSet = new Set(permanentDeletedIds);
-        const mergedLocalOrders = mergeOrdersCloudFirst(
-          mergeList(pending, orders, "id"),
-          [],
-          permSet,
-          new Map(),
-          true
-        );
+        const delMap = new Map(deletedOrders.filter(o => o && o.id).map(o => [String(o.id), o]));
+        const mergedOrders = mergeOrdersLatestWins(pending, orders, permSet, delMap);
 
         return {
-          orders: mergedLocalOrders,
+          orders: mergedOrders,
           deletedOrders: deletedOrders.filter(o => o && o.id && !permSet.has(String(o.id))),
           permanentDeletedIds,
           users,
@@ -1177,51 +1143,37 @@
         writeArr(USERS_KEY, snap.users);
         writeArr(LOGIN_LOGS_KEY, snap.loginLogs);
         writeArr(VISITOR_LOGS_KEY, snap.visitorLogs);
+        writeArr(PENDING_ORDERS_KEY, []);
+        try {
+          localStorage.removeItem(PENDING_CLOUD_FLAG_KEY);
+        } catch (e) {}
       }
 
-      async function fetchAllData(fromCloud) {
+      async function fetchAllData() {
         const localSnap = readLocal();
-        state = localSnap;
-        if (!fromCloud) {
-          if (syncStatusText) {
-            syncStatusText.textContent = "تم تحميل البيانات (" + localSnap.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
-          }
-          return localSnap;
-        }
-
-        // بدون الاعتماد على سحابة خارجية معطلة حتى لا يظهر خطأ أو يتراجع التعديل
         saveLocal(localSnap);
         state = localSnap;
         if (syncStatusText) {
-          syncStatusText.textContent = "تم حفظ وتثبيت البيانات (" + localSnap.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+          syncStatusText.textContent = "تم تحميل البيانات (" + localSnap.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
         }
         return localSnap;
       }
 
-      async function pushToCloud(snap) {
+      async function persistState(snap) {
         const permSet = new Set((snap.permanentDeletedIds || []).map(String));
-        const delSet = new Set((snap.deletedOrders || []).map(o => String(o.id)));
-        const latestOrders = mergeOrdersCloudFirst(
-          snap.orders,
-          [],
-          permSet,
-          delSet,
-          true
-        );
+        const delMap = new Map((snap.deletedOrders || []).filter(o => o && o.id).map(o => [String(o.id), o]));
+        const cleanOrders = mergeOrdersLatestWins(snap.orders, [], permSet, delMap);
 
         const nextSnap = Object.assign({}, snap, {
-          orders: latestOrders,
+          orders: cleanOrders,
           updatedTimestamp: Date.now()
         });
 
         saveLocal(nextSnap);
         state = nextSnap;
-        rawCloud = nextSnap;
-        setPendingCloudSync(false);
-        writeArr(PENDING_ORDERS_KEY, []);
 
         if (syncStatusText) {
-          syncStatusText.textContent = "تم حفظ الحالة (" + latestOrders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+          syncStatusText.textContent = "تم حفظ الحالة (" + cleanOrders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
         }
         showAlert("تم حفظ التعديلات وتثبيت الحالة بنجاح.", true);
         return true;
@@ -1325,15 +1277,19 @@
 
         tbody.querySelectorAll(".save-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
-            const id = btn.getAttribute("data-id");
-            const tr = tbody.querySelector('tr[data-id="' + CSS.escape(id) + '"]');
-            const idx = Number(tr?.querySelector(".s-select")?.value || 0);
-            const customVal = String(tr?.querySelector(".s-custom")?.value || "").trim();
+            const id = String(btn.getAttribute("data-id") || "");
+            const tr = btn.closest("tr");
+            if (!tr || !id) return;
+
+            const selectEl = tr.querySelector(".s-select");
+            const customEl = tr.querySelector(".s-custom");
+            const idx = Number(selectEl ? selectEl.value : 0);
+            const customVal = String(customEl ? customEl.value : "").trim();
             const baseVal = ORDER_STAGES[idx] || ORDER_STAGES[0];
             const nowTs = Date.now();
 
             const nextOrders = state.orders.map(item => {
-              if (String(item.id) !== String(id)) return item;
+              if (String(item.id) !== id) return item;
               return Object.assign({}, item, {
                 stageIndex: idx,
                 stage: customVal || baseVal,
@@ -1345,25 +1301,29 @@
             });
 
             const nextSnap = Object.assign({}, state, { orders: nextOrders });
+            state = nextSnap;
+            saveLocal(nextSnap);
             renderAll(nextSnap);
-            await pushToCloud(nextSnap);
+            await persistState(nextSnap);
           });
         });
 
         tbody.querySelectorAll(".del-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
-            const id = btn.getAttribute("data-id");
-            const target = state.orders.find(o => String(o.id) === String(id));
+            const id = String(btn.getAttribute("data-id") || "");
+            const target = state.orders.find(o => String(o.id) === id);
             if (!target) return;
 
             const nextSnap = Object.assign({}, state, {
-              orders: state.orders.filter(o => String(o.id) !== String(id)),
+              orders: state.orders.filter(o => String(o.id) !== id),
               deletedOrders: [Object.assign({}, target, { deletedAt: new Date().toLocaleString("ar-EG") })].concat(
-                state.deletedOrders.filter(o => String(o.id) !== String(id))
+                state.deletedOrders.filter(o => String(o.id) !== id)
               )
             });
+            state = nextSnap;
+            saveLocal(nextSnap);
             renderAll(nextSnap);
-            await pushToCloud(nextSnap);
+            await persistState(nextSnap);
           });
         });
       }
@@ -1395,31 +1355,35 @@
 
         tbody.querySelectorAll(".res-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
-            const id = btn.getAttribute("data-id");
-            const target = state.deletedOrders.find(o => String(o.id) === String(id));
+            const id = String(btn.getAttribute("data-id") || "");
+            const target = state.deletedOrders.find(o => String(o.id) === id);
             if (!target) return;
             const restored = Object.assign({}, target, { updatedTimestamp: Date.now() });
             delete restored.deletedAt;
 
             const nextSnap = Object.assign({}, state, {
-              orders: mergeOrdersCloudFirst([restored], state.orders, new Set(), new Map(), true),
-              deletedOrders: state.deletedOrders.filter(o => String(o.id) !== String(id))
+              orders: mergeOrdersLatestWins([restored], state.orders, new Set(), new Map()),
+              deletedOrders: state.deletedOrders.filter(o => String(o.id) !== id)
             });
+            state = nextSnap;
+            saveLocal(nextSnap);
             renderAll(nextSnap);
-            await pushToCloud(nextSnap);
+            await persistState(nextSnap);
           });
         });
 
         tbody.querySelectorAll(".perm-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
-            const id = String(btn.getAttribute("data-id"));
+            const id = String(btn.getAttribute("data-id") || "");
             const nextSnap = Object.assign({}, state, {
               orders: state.orders.filter(o => String(o.id) !== id),
               deletedOrders: state.deletedOrders.filter(o => String(o.id) !== id),
               permanentDeletedIds: Array.from(new Set(state.permanentDeletedIds.concat(id)))
             });
+            state = nextSnap;
+            saveLocal(nextSnap);
             renderAll(nextSnap);
-            await pushToCloud(nextSnap);
+            await persistState(nextSnap);
           });
         });
       }
@@ -1546,8 +1510,8 @@
         renderUsers(snap);
       }
 
-      async function loadAndRender(fromCloud) {
-        const snap = await fetchAllData(fromCloud);
+      async function loadAndRender() {
+        const snap = await fetchAllData();
         renderAll(snap);
       }
 
@@ -1646,7 +1610,7 @@
         refreshBtn.addEventListener("click", async () => {
           refreshBtn.disabled = true;
           try {
-            await loadAndRender(true);
+            await loadAndRender();
             showAlert("تم تحديث وتثبيت البيانات بنجاح.", true);
           } finally {
             refreshBtn.disabled = false;
@@ -1665,8 +1629,10 @@
             deletedOrders: [],
             permanentDeletedIds: Array.from(new Set(state.permanentDeletedIds.concat(ids)))
           });
+          state = nextSnap;
+          saveLocal(nextSnap);
           renderAll(nextSnap);
-          await pushToCloud(nextSnap);
+          await persistState(nextSnap);
         });
       }
 
@@ -1674,8 +1640,8 @@
         if (isVerified() && gateOverlay) {
           gateOverlay.classList.add("hidden");
         }
-        await Promise.all([detectGeo(), detectDeviceDetailed()]);
-        await loadAndRender(true);
+        await loadAndRender();
+        Promise.all([detectGeo(), detectDeviceDetailed()]).then(() => renderAll(state));
       })();
     })();
   </script>
