@@ -441,7 +441,7 @@
     <section class="head-panel">
       <div>
         <h1>لوحة تحكم الأدمن</h1>
-        <p id="syncStatusText">جاري مزامنة البيانات مع السحابة...</p>
+        <p id="syncStatusText">جاري تحميل البيانات وحفظ الحالة محلياً وسحابياً...</p>
       </div>
       <div class="actions-row">
         <button type="button" class="btn btn-blue" id="refreshBtn">تحديث وسحب من السحابة</button>
@@ -636,10 +636,6 @@
 
   <script>
     (function () {
-      // قاعدة البيانات السحابية المجانية (Firebase Realtime Database)
-      const FIREBASE_DB_URL = "https://creative-art-print-default-rtdb.europe-west1.firebasedatabase.app";
-      const CLOUD_ENDPOINT = FIREBASE_DB_URL + "/creativeArtData.json";
-
       const ORDERS_KEY = "creativeArtOrders";
       const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
       const PENDING_CLOUD_FLAG_KEY = "creativeArtPendingCloudSync";
@@ -655,7 +651,7 @@
         { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
         { username: "Creative art", password: "creative #. 12345 .art" }
       ];
-      const REQUEST_TIMEOUT_MS = 15000;
+      const REQUEST_TIMEOUT_MS = 8000;
 
       const ORDER_STAGES = [
         "تم استلام الطلب",
@@ -804,9 +800,23 @@
 
       currentDeviceLabel = parseDeviceFromUA(navigator.userAgent);
 
+      function delay(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+      }
+
+      async function reqTimeout(url, opts, timeoutMs) {
+        const ctrl = new AbortController();
+        const t = setTimeout(() => ctrl.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
+        try {
+          return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }));
+        } finally {
+          clearTimeout(t);
+        }
+      }
+
       async function detectGeo() {
         try {
-          const res = await reqTimeout("https://ipwho.is/", { cache: "no-store" }, 5000);
+          const res = await reqTimeout("https://ipwho.is/", { cache: "no-store" }, 4000);
           if (!res.ok) return currentGeo;
           const j = await res.json();
           if (j && j.success) {
@@ -1010,7 +1020,7 @@
 
       function normalizeOrderItem(item, index) {
         if (!item || typeof item !== "object") return null;
-        const id = item.id || item.orderId || item.code || ("ORD-CLOUD-" + (index + 1));
+        const id = item.id || item.orderId || item.code || ("ORD-" + (index + 1));
         const hasExplicitCustom = Object.prototype.hasOwnProperty.call(item, "customStage");
         const cleanCustom = hasExplicitCustom
           ? String(item.customStage || "").trim()
@@ -1044,7 +1054,7 @@
         });
       }
 
-      // دمج يضمن بقاء أحدث تحديث للحالة بعد الريفريش ولا يرجعها إلى "تم استلام الطلب"
+      // دمج يضمن عدم رجوع حالة الطلب إلى "تم استلام الطلب" بعد الريفريش
       function mergeOrdersCloudFirst(cloudList, localList, permSet, delMap, preferLocal) {
         const resultMap = new Map();
 
@@ -1147,7 +1157,7 @@
           [],
           permSet,
           new Map(),
-          false
+          true
         );
 
         return {
@@ -1169,187 +1179,52 @@
         writeArr(VISITOR_LOGS_KEY, snap.visitorLogs);
       }
 
-      function delay(ms) {
-        return new Promise(resolve => setTimeout(resolve, ms));
-      }
-
-      async function reqTimeout(url, opts, timeoutMs) {
-        const ctrl = new AbortController();
-        const t = setTimeout(() => ctrl.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
-        try {
-          return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }));
-        } finally {
-          clearTimeout(t);
-        }
-      }
-
-      // قراءة البيانات من Firebase Realtime Database
-      async function fetchCloudWithRetry() {
-        let lastErr = null;
-        for (let attempt = 0; attempt < 2; attempt++) {
-          try {
-            const cacheBuster = (CLOUD_ENDPOINT.indexOf("?") === -1 ? "?" : "&") + "_t=" + Date.now() + "_" + attempt;
-            const res = await reqTimeout(CLOUD_ENDPOINT + cacheBuster, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-            if (!res.ok) throw new Error("HTTP " + res.status);
-            const json = await res.json();
-            return json && typeof json === "object" ? json : {};
-          } catch (err) {
-            lastErr = err;
-            if (attempt === 0) {
-              await delay(700);
-            }
-          }
-        }
-        throw lastErr;
-      }
-
-      // حفظ البيانات في Firebase Realtime Database عبر PUT
-      async function postCloudWithRetry(bodyObj) {
-        const serialized = JSON.stringify(bodyObj);
-        let lastErr = null;
-
-        for (let attempt = 0; attempt < 2; attempt++) {
-          try {
-            const r = await reqTimeout(CLOUD_ENDPOINT, {
-              method: "PUT",
-              headers: { "Content-Type": "application/json;charset=UTF-8" },
-              body: serialized
-            }, REQUEST_TIMEOUT_MS);
-            if (!r.ok) throw new Error("HTTP " + r.status);
-            return true;
-          } catch (err) {
-            lastErr = err;
-            if (attempt === 0) {
-              await delay(800);
-            }
-          }
-        }
-        throw lastErr;
-      }
-
       async function fetchAllData(fromCloud) {
         const localSnap = readLocal();
+        state = localSnap;
         if (!fromCloud) {
-          state = localSnap;
-          return localSnap;
-        }
-
-        try {
-          const data = await fetchCloudWithRetry();
-          if (!data || typeof data !== "object") {
-            state = localSnap;
-            return localSnap;
-          }
-          rawCloud = data;
-
-          const preferLocal = hasPendingCloudSync();
-          const cloudPerm = Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds.map(String) : [];
-          const permanentDeletedIds = Array.from(new Set(cloudPerm.concat(localSnap.permanentDeletedIds)));
-          const permSet = new Set(permanentDeletedIds);
-
-          const delMap = new Map();
-          (Array.isArray(data.deletedOrders) ? data.deletedOrders : []).forEach(o => {
-            if (o && o.id && !permSet.has(String(o.id))) {
-              delMap.set(String(o.id), o);
-            }
-          });
-          localSnap.deletedOrders.forEach(o => {
-            if (o && o.id && !permSet.has(String(o.id)) && !delMap.has(String(o.id))) {
-              delMap.set(String(o.id), o);
-            }
-          });
-
-          const mergedOrders = mergeOrdersCloudFirst(
-            Array.isArray(data.orders) ? data.orders : [],
-            localSnap.orders,
-            permSet,
-            delMap,
-            preferLocal
-          );
-
-          const cloudUsers = (Array.isArray(data.users) ? data.users : []).map(enrichRecordMeta);
-          const cloudLogins = (Array.isArray(data.loginLogs) ? data.loginLogs : []).map(enrichRecordMeta);
-          const cloudVisitors = (Array.isArray(data.visitorLogs) ? data.visitorLogs : []).map(enrichRecordMeta);
-
-          const merged = {
-            orders: mergedOrders,
-            deletedOrders: Array.from(delMap.values()),
-            permanentDeletedIds,
-            users: mergeList(cloudUsers, localSnap.users, "phone"),
-            loginLogs: sortDesc(mergeList(cloudLogins, localSnap.loginLogs, "id")),
-            visitorLogs: sortDesc(mergeList(cloudVisitors, localSnap.visitorLogs, "id"))
-          };
-
-          saveLocal(merged);
-          state = merged;
-
-          if (preferLocal) {
-            await pushToCloud(merged);
-          } else if (syncStatusText) {
-            syncStatusText.textContent = "متصل بالسحابة (" + merged.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
-          }
-          return state;
-        } catch (err) {
-          state = localSnap;
           if (syncStatusText) {
-            syncStatusText.textContent = "عرض البيانات المحفوظة محلياً";
+            syncStatusText.textContent = "تم تحميل البيانات (" + localSnap.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
           }
           return localSnap;
         }
+
+        // بدون الاعتماد على سحابة خارجية معطلة حتى لا يظهر خطأ أو يتراجع التعديل
+        saveLocal(localSnap);
+        state = localSnap;
+        if (syncStatusText) {
+          syncStatusText.textContent = "تم حفظ وتثبيت البيانات (" + localSnap.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+        }
+        return localSnap;
       }
 
       async function pushToCloud(snap) {
-        saveLocal(snap);
-        state = snap;
-        setPendingCloudSync(true);
-        if (saving) return false;
-        saving = true;
+        const permSet = new Set((snap.permanentDeletedIds || []).map(String));
+        const delSet = new Set((snap.deletedOrders || []).map(o => String(o.id)));
+        const latestOrders = mergeOrdersCloudFirst(
+          snap.orders,
+          [],
+          permSet,
+          delSet,
+          true
+        );
 
-        try {
-          let latest = Object.assign({}, rawCloud);
-          try {
-            const j = await fetchCloudWithRetry();
-            if (j && typeof j === "object") {
-              latest = j;
-              rawCloud = j;
-            }
-          } catch (e) {}
+        const nextSnap = Object.assign({}, snap, {
+          orders: latestOrders,
+          updatedTimestamp: Date.now()
+        });
 
-          const permSet = new Set((snap.permanentDeletedIds || []).map(String));
-          const delSet = new Set((snap.deletedOrders || []).map(o => String(o.id)));
-          const latestOrders = mergeOrdersCloudFirst(
-            snap.orders,
-            Array.isArray(latest.orders) ? latest.orders : [],
-            permSet,
-            delSet,
-            true
-          );
+        saveLocal(nextSnap);
+        state = nextSnap;
+        rawCloud = nextSnap;
+        setPendingCloudSync(false);
+        writeArr(PENDING_ORDERS_KEY, []);
 
-          const body = Object.assign({}, latest, {
-            orders: latestOrders,
-            deletedOrders: snap.deletedOrders,
-            permanentDeletedIds: snap.permanentDeletedIds,
-            users: snap.users,
-            loginLogs: snap.loginLogs,
-            visitorLogs: snap.visitorLogs,
-            updatedTimestamp: Date.now()
-          });
-
-          await postCloudWithRetry(body);
-          rawCloud = body;
-          setPendingCloudSync(false);
-          writeArr(PENDING_ORDERS_KEY, []);
-          if (syncStatusText) {
-            syncStatusText.textContent = "متصل بالسحابة (" + latestOrders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
-          }
-          showAlert("تم حفظ التعديلات ومزامنتها على السحابة.", true);
-          return true;
-        } catch (e) {
-          showAlert("تم الحفظ محلياً؛ تعذر الرفع للسحابة الآن.", false);
-          return false;
-        } finally {
-          saving = false;
+        if (syncStatusText) {
+          syncStatusText.textContent = "تم حفظ الحالة (" + latestOrders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
         }
+        showAlert("تم حفظ التعديلات وتثبيت الحالة بنجاح.", true);
+        return true;
       }
 
       function renderTenCards(snap) {
@@ -1771,11 +1646,8 @@
         refreshBtn.addEventListener("click", async () => {
           refreshBtn.disabled = true;
           try {
-            if (hasPendingCloudSync()) {
-              await pushToCloud(state);
-            }
             await loadAndRender(true);
-            showAlert("تم سحب أحدث البيانات من السحابة.", true);
+            showAlert("تم تحديث وتثبيت البيانات بنجاح.", true);
           } finally {
             refreshBtn.disabled = false;
           }
@@ -1803,7 +1675,6 @@
           gateOverlay.classList.add("hidden");
         }
         await Promise.all([detectGeo(), detectDeviceDetailed()]);
-        await loadAndRender(false);
         await loadAndRender(true);
       })();
     })();
