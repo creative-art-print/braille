@@ -1276,36 +1276,46 @@
         }).join("");
 
         tbody.querySelectorAll(".save-btn").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const id = String(btn.getAttribute("data-id") || "");
-            const tr = btn.closest("tr");
-            if (!tr || !id) return;
 
-            const selectEl = tr.querySelector(".s-select");
-            const customEl = tr.querySelector(".s-custom");
-            const idx = Number(selectEl ? selectEl.value : 0);
-            const customVal = String(customEl ? customEl.value : "").trim();
-            const baseVal = ORDER_STAGES[idx] || ORDER_STAGES[0];
-            const nowTs = Date.now();
+         btn.addEventListener("click", () => {
+    const id = String(btn.getAttribute("data-id") || "");
+    const tr = btn.closest("tr");
+    if (!tr || !id) {
+      alert("مش لاقي الصف!");
+      return;
+    }
 
-            const nextOrders = state.orders.map(item => {
-              if (String(item.id) !== id) return item;
-              return Object.assign({}, item, {
-                stageIndex: idx,
-                stage: customVal || baseVal,
-                status: customVal || baseVal,
-                customStage: customVal,
-                updatedAt: new Date().toLocaleString("ar-EG"),
-                updatedTimestamp: nowTs
-              });
-            });
+    const selectEl = tr.querySelector(".s-select");
+    const customEl = tr.querySelector(".s-custom");
+    const idx = Number(selectEl ? selectEl.value : 0);
+    const customVal = String(customEl ? customEl.value : "").trim();
+    const baseVal = ORDER_STAGES[idx] || ORDER_STAGES[0];
+    const newLabel = customVal || baseVal;
 
-            const nextSnap = Object.assign({}, state, { orders: nextOrders });
-            state = nextSnap;
-            saveLocal(nextSnap);
-            renderAll(nextSnap);
-            await persistState(nextSnap);
-          });
+    let found = false;
+    state.orders = state.orders.map(item => {
+      const itemId = String(item.id || item.orderId || item.code || "");
+      if (itemId !== id) return item;
+      found = true;
+      return Object.assign({}, item, {
+        stageIndex: idx,
+        stage: newLabel,
+        status: newLabel,
+        customStage: customVal,
+        updatedAt: new Date().toLocaleString("ar-EG"),
+        updatedTimestamp: Date.now()
+      });
+    });
+
+    if (!found) {
+      alert("خطأ: كود الطلب " + id + " غير مطابق!");
+      return;
+    }
+
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(state.orders));
+    renderAll(state);
+    showAlert("تم الحفظ فعلياً للأوردر " + id + " → " + newLabel, true);
+  });
         });
 
         tbody.querySelectorAll(".del-btn").forEach(btn => {
