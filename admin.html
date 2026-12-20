@@ -636,6 +636,7 @@
 
   <script>
     (function () {
+      const CLOUD_ORDERS_URL = "https://script.google.com/macros/s/AKfycbw-InHWZvlaqSJYpY3v1zBk7aZr_prw21OM2DojfNYRs0EHBzASIFFIcpO5hZ0O4BIr0Q/exec";
       const ORDERS_KEY = "creativeArtOrders";
       const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
       const PENDING_CLOUD_FLAG_KEY = "creativeArtPendingCloudSync";
@@ -651,7 +652,7 @@
         { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
         { username: "Creative art", password: "creative #. 12345 .art" }
       ];
-      const REQUEST_TIMEOUT_MS = 6000;
+      const REQUEST_TIMEOUT_MS = 8000;
 
       const ORDER_STAGES = [
         "تم استلام الطلب",
@@ -927,7 +928,7 @@
           const matched = findMatchedAdmin(u, p);
           if (matched) {
             setVerified(true, matched.username);
-            loadAndRender(true);
+            loadAndRender();
           } else if (gateError) {
             gateError.style.display = "block";
           }
@@ -1029,7 +1030,6 @@
         });
       }
 
-      // دمج يعطي الأولوية دائماً للنسخة الأحدث من حيث updatedTimestamp ولا يرجع الحالة القديمة
       function mergeOrdersLatestWins(primaryList, secondaryList, permSet, delMap) {
         const resultMap = new Map();
 
@@ -1061,21 +1061,6 @@
         });
 
         return Array.from(resultMap.values());
-      }
-
-      function mergeList(a, b, key) {
-        const m = new Map();
-        (Array.isArray(a) ? a : []).forEach(x => {
-          if (!x) return;
-          const k = x[key] != null ? String(x[key]) : JSON.stringify(x);
-          if (k) m.set(k, x);
-        });
-        (Array.isArray(b) ? b : []).forEach(x => {
-          if (!x) return;
-          const k = x[key] != null ? String(x[key]) : JSON.stringify(x);
-          if (k && !m.has(k)) m.set(k, x);
-        });
-        return Array.from(m.values());
       }
 
       function sortDesc(arr) {
@@ -1149,14 +1134,61 @@
         } catch (e) {}
       }
 
+      async function fetchCloudOrders(localSnap) {
+        if (!CLOUD_ORDERS_URL) return localSnap;
+        try {
+          const res = await reqTimeout(CLOUD_ORDERS_URL + "?action=listOrders", { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+          if (!res.ok) return localSnap;
+          const data = await res.json();
+          const cloudOrders = Array.isArray(data)
+            ? data
+            : (Array.isArray(data && data.orders) ? data.orders : null);
+          if (!cloudOrders) return localSnap;
+
+          const permSet = new Set((localSnap.permanentDeletedIds || []).map(String));
+          const delMap = new Map((localSnap.deletedOrders || []).filter(o => o && o.id).map(o => [String(o.id), o]));
+          const mergedOrders = mergeOrdersLatestWins(localSnap.orders, cloudOrders, permSet, delMap);
+
+          return Object.assign({}, localSnap, { orders: mergedOrders });
+        } catch (e) {
+          return localSnap;
+        }
+      }
+
+      async function pushCloudState(snap) {
+        if (!CLOUD_ORDERS_URL) return false;
+        try {
+          await reqTimeout(CLOUD_ORDERS_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "syncState",
+              orders: snap.orders,
+              deletedOrders: snap.deletedOrders,
+              permanentDeletedIds: snap.permanentDeletedIds,
+              updatedTimestamp: snap.updatedTimestamp || Date.now()
+            })
+          }, REQUEST_TIMEOUT_MS);
+          return true;
+        } catch (e) {
+          writeArr(PENDING_ORDERS_KEY, snap.orders || []);
+          try {
+            localStorage.setItem(PENDING_CLOUD_FLAG_KEY, "1");
+          } catch (err) {}
+          return false;
+        }
+      }
+
       async function fetchAllData() {
         const localSnap = readLocal();
-        saveLocal(localSnap);
-        state = localSnap;
+        const syncedSnap = await fetchCloudOrders(localSnap);
+        saveLocal(syncedSnap);
+        state = syncedSnap;
         if (syncStatusText) {
-          syncStatusText.textContent = "تم تحميل البيانات (" + localSnap.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+          syncStatusText.textContent = "تم تحميل البيانات (" + syncedSnap.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
         }
-        return localSnap;
+        return syncedSnap;
       }
 
       async function persistState(snap) {
@@ -1171,12 +1203,20 @@
 
         saveLocal(nextSnap);
         state = nextSnap;
+        const cloudOk = await pushCloudState(nextSnap);
 
         if (syncStatusText) {
-          syncStatusText.textContent = "تم حفظ الحالة (" + cleanOrders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+          syncStatusText.textContent =
+            (cloudOk ? "تم الحفظ والمزامنة مع السحابة (" : "تم الحفظ محلياً (بانتظار السحابة) (") +
+            cleanOrders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
         }
-        showAlert("تم حفظ التعديلات وتثبيت الحالة بنجاح.", true);
-        return true;
+        showAlert(
+          cloudOk
+            ? "تم حفظ التعديلات ومزامنتها مع Google Sheets بنجاح."
+            : "تم حفظ التعديلات محلياً، وسيتم إعادة المحاولة مع السحابة.",
+          true
+        );
+        return cloudOk;
       }
 
       function renderTenCards(snap) {
@@ -1275,11 +1315,6 @@
           );
         }).join("");
 
-        tbody.querySelectorAll(".save-btn").forEach(btn => {
-
-         
-        });
-
         tbody.querySelectorAll(".del-btn").forEach(btn => {
           btn.addEventListener("click", async () => {
             const id = String(btn.getAttribute("data-id") || "");
@@ -1359,55 +1394,55 @@
           });
         });
       }
+
       (function attachAdminOrderSaveHandler() {
-  const ordersBody = document.getElementById("ordersBody");
-  if (!ordersBody || ordersBody.dataset.saveBound === "1") return;
-  ordersBody.dataset.saveBound = "1";
+        const ordersBody = document.getElementById("ordersBody");
+        if (!ordersBody || ordersBody.dataset.saveBound === "1") return;
+        ordersBody.dataset.saveBound = "1";
 
-  ordersBody.addEventListener("click", (e) => {
-    const btn = e.target.closest(".save-btn");
-    if (!btn) return;
+        ordersBody.addEventListener("click", async (e) => {
+          const btn = e.target.closest(".save-btn");
+          if (!btn) return;
 
-    const id = String(btn.getAttribute("data-id") || "").trim();
-    const tr = btn.closest("tr");
-    if (!tr || !id) return;
+          const id = String(btn.getAttribute("data-id") || "").trim();
+          const tr = btn.closest("tr");
+          if (!tr || !id) return;
 
-    const selectEl = tr.querySelector(".s-select");
-    const customEl = tr.querySelector(".s-custom");
-    const idx = Number(selectEl ? selectEl.value : 0);
-    const customVal = String(customEl ? customEl.value : "").trim();
-    const baseVal = (typeof ORDER_STAGES !== "undefined" && ORDER_STAGES[idx]) || "تم استلام الطلب";
-    const newLabel = customVal || baseVal;
-    const nowTs = Date.now();
+          const selectEl = tr.querySelector(".s-select");
+          const customEl = tr.querySelector(".s-custom");
+          const idx = Number(selectEl ? selectEl.value : 0);
+          const customVal = String(customEl ? customEl.value : "").trim();
+          const baseVal = (typeof ORDER_STAGES !== "undefined" && ORDER_STAGES[idx]) || "تم استلام الطلب";
+          const newLabel = customVal || baseVal;
+          const nowTs = Date.now();
 
-    let found = false;
-    state.orders = (state.orders || []).map((item) => {
-      const itemId = String((item && (item.id || item.orderId || item.code)) || "").trim();
-      if (itemId !== id) return item;
-      found = true;
-      return Object.assign({}, item, {
-        stageIndex: idx,
-        stage: newLabel,
-        status: newLabel,
-        customStage: customVal,
-        updatedAt: new Date().toLocaleString("ar-EG"),
-        updatedTimestamp: nowTs
-      });
-    });
+          let found = false;
+          const nextOrders = (state.orders || []).map((item) => {
+            const itemId = String((item && (item.id || item.orderId || item.code)) || "").trim();
+            if (itemId !== id) return item;
+            found = true;
+            return Object.assign({}, item, {
+              stageIndex: idx,
+              stage: newLabel,
+              status: newLabel,
+              customStage: customVal,
+              updatedAt: new Date().toLocaleString("ar-EG"),
+              updatedTimestamp: nowTs
+            });
+          });
 
-    if (!found) {
-      if (typeof showAlert === "function") showAlert("تعذر العثور على الطلب بكود " + id, false);
-      return;
-    }
+          if (!found) {
+            showAlert("تعذر العثور على الطلب بكود " + id, false);
+            return;
+          }
 
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(state.orders));
-    if (typeof saveLocal === "function") saveLocal(state);
-    if (typeof renderAll === "function") renderAll(state);
-    if (typeof showAlert === "function") {
-      showAlert("تم حفظ حالة الطلب " + id + " ← " + newLabel, true);
-    }
-  });
-})();
+          const nextSnap = Object.assign({}, state, { orders: nextOrders });
+          state = nextSnap;
+          saveLocal(nextSnap);
+          renderAll(nextSnap);
+          await persistState(nextSnap);
+        });
+      })();
 
       function renderVisitors(snap) {
         const vBody = document.getElementById("visitorsBody");
@@ -1632,7 +1667,7 @@
           refreshBtn.disabled = true;
           try {
             await loadAndRender();
-            showAlert("تم تحديث وتثبيت البيانات بنجاح.", true);
+            showAlert("تم تحديث وسحب البيانات بنجاح.", true);
           } finally {
             refreshBtn.disabled = false;
           }
