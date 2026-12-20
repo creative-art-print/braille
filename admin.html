@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>لوحة الأدمن - Creative Art</title>
+  <title>Admin Panal-creative Art</title>
   <style>
     :root {
       --bg: #eef2f7;
@@ -17,11 +17,10 @@
       --green: #16a34a;
       --red: #dc2626;
       --amber: #d97706;
+      --purple: #7c3aed;
     }
 
-    *, *::before, *::after {
-      box-sizing: border-box;
-    }
+    *, *::before, *::after { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -43,32 +42,13 @@
       border-bottom: 3px solid var(--blue);
     }
 
-    .nav-brand {
-      font-size: 18px;
-      font-weight: bold;
-      color: #ffffff;
-      text-decoration: none;
-    }
-
-    .nav-links {
-      display: flex;
-      gap: 16px;
-      flex-wrap: wrap;
-    }
-
-    .nav-links a {
-      color: #e2e8f0;
-      text-decoration: none;
-      font-size: 13.5px;
-      font-weight: bold;
-    }
-
-    .nav-links a:hover {
-      color: #93c5fd;
-    }
+    .nav-brand { font-size: 18px; font-weight: bold; color: #ffffff; text-decoration: none; }
+    .nav-links { display: flex; gap: 16px; flex-wrap: wrap; }
+    .nav-links a { color: #e2e8f0; text-decoration: none; font-size: 13.5px; font-weight: bold; }
+    .nav-links a:hover { color: #93c5fd; }
 
     .page-wrap {
-      max-width: 1220px;
+      max-width: 1240px;
       margin: 20px auto 44px;
       padding: 0 16px;
       display: flex;
@@ -76,29 +56,24 @@
       gap: 18px;
     }
 
-    .head-panel {
+    .head-panel, .table-section {
       background: var(--card);
       border: 1px solid var(--line);
       border-radius: 12px;
-      padding: 16px 20px;
+      padding: 18px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .head-panel {
       display: flex;
       justify-content: space-between;
       align-items: center;
       flex-wrap: wrap;
       gap: 12px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
     }
 
-    .head-panel h1 {
-      margin: 0 0 4px 0;
-      font-size: 20px;
-    }
-
-    .head-panel p {
-      margin: 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
+    .head-panel h1 { margin: 0 0 4px 0; font-size: 20px; }
+    .head-panel p { margin: 0; font-size: 13px; color: var(--muted); }
 
     .btn {
       padding: 8px 14px;
@@ -119,15 +94,11 @@
     .btn-blue:hover { background: var(--blue-dark); }
     .btn-green { background: var(--green); color: #fff; }
     .btn-red { background: var(--red); color: #fff; }
+    .btn-purple { background: var(--purple); color: #fff; }
     .btn-gray { background: #e2e8f0; color: #0f172a; }
     .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 7px; }
 
-    .actions-row {
-      display: flex;
-      gap: 8px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
+    .actions-row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
 
     .date-picker-input {
       padding: 7px 10px;
@@ -139,11 +110,7 @@
       color: var(--ink);
     }
 
-    .ten-cards {
-      display: grid;
-      grid-template-columns: repeat(5, 1fr);
-      gap: 12px;
-    }
+    .ten-cards { display: grid; grid-template-columns: repeat(5, 1fr); gap: 12px; }
 
     .stat-card {
       background: var(--card);
@@ -157,10 +124,7 @@
       transition: transform 0.15s ease;
     }
 
-    .stat-card:hover {
-      transform: translateY(-2px);
-    }
-
+    .stat-card:hover { transform: translateY(-2px); }
     .stat-card:nth-child(1)  { border-top-color: #2563eb; }
     .stat-card:nth-child(2)  { border-top-color: #0284c7; }
     .stat-card:nth-child(3)  { border-top-color: #d97706; }
@@ -172,34 +136,10 @@
     .stat-card:nth-child(9)  { border-top-color: #4f46e5; }
     .stat-card:nth-child(10) { border-top-color: #dc2626; }
 
-    .stat-card .s-title {
-      font-size: 12.5px;
-      font-weight: bold;
-      color: var(--muted);
-      margin-bottom: 8px;
-    }
+    .stat-card .s-title { font-size: 12.5px; font-weight: bold; color: var(--muted); margin-bottom: 8px; }
+    .stat-card .s-val { font-size: 24px; font-weight: 800; color: var(--ink); }
 
-    .stat-card .s-val {
-      font-size: 24px;
-      font-weight: 800;
-      color: var(--ink);
-    }
-
-    .alert-box {
-      display: none;
-      padding: 11px 14px;
-      border-radius: 10px;
-      font-size: 13px;
-      font-weight: bold;
-    }
-
-    .table-section {
-      background: var(--card);
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      padding: 18px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
-    }
+    .alert-box { display: none; padding: 11px 14px; border-radius: 10px; font-size: 13px; font-weight: bold; }
 
     .section-top {
       display: flex;
@@ -212,20 +152,68 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .section-top h2 {
-      margin: 0;
-      font-size: 17px;
-    }
+    .section-top h2 { margin: 0; font-size: 17px; }
 
-    .filter-bar {
-      display: flex;
+    .grid-form {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
     }
 
-    .filter-bar input,
-    .filter-bar select {
+    .grid-form input, .grid-form select {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 13px;
+      background: #fff;
+    }
+
+    .share-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      display: none;
+      font-size: 13px;
+      line-height: 1.8;
+    }
+
+    .receipt-box {
+      margin-top: 12px;
+      padding: 16px;
+      border-radius: 12px;
+      background: #ffffff;
+      border: 2px dashed var(--blue);
+      display: none;
+      font-size: 13.5px;
+      line-height: 1.9;
+    }
+
+    .receipt-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+      margin-bottom: 10px;
+    }
+
+    .track-url-text {
+      display: inline-block;
+      max-width: 100%;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+      direction: ltr;
+      text-align: left;
+      font-size: 12px;
+    }
+
+    .filter-bar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; }
+    .filter-bar input, .filter-bar select {
       padding: 9px 12px;
       border: 1px solid #cbd5e1;
       border-radius: 8px;
@@ -233,26 +221,10 @@
       font-size: 13.5px;
       background: #fff;
     }
+    .filter-bar input { flex: 1; min-width: 220px; }
 
-    .filter-bar input {
-      flex: 1;
-      min-width: 220px;
-    }
-
-    .table-scroll {
-      width: 100%;
-      overflow-x: auto;
-      border: 1px solid var(--line);
-      border-radius: 10px;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      min-width: 820px;
-      background: #fff;
-    }
-
+    .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    table { width: 100%; border-collapse: collapse; min-width: 860px; background: #fff; }
     th, td {
       padding: 10px 11px;
       border-bottom: 1px solid var(--line);
@@ -261,20 +233,9 @@
       font-size: 13px;
       vertical-align: top;
     }
-
-    th:last-child, td:last-child {
-      border-left: none;
-    }
-
-    th {
-      background: #f8fafc;
-      font-weight: bold;
-      color: var(--ink);
-    }
-
-    tr:last-child td {
-      border-bottom: none;
-    }
+    th:last-child, td:last-child { border-left: none; }
+    th { background: #f8fafc; font-weight: bold; color: var(--ink); }
+    tr:last-child td { border-bottom: none; }
 
     .code-badge {
       display: inline-block;
@@ -299,21 +260,10 @@
       margin-bottom: 6px;
     }
 
-    .stage-chip.custom {
-      background: #fef3c7;
-      color: #92400e;
-      border: 1px solid #f59e0b;
-    }
+    .stage-chip.custom { background: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
 
-    .stage-box {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      min-width: 185px;
-    }
-
-    .stage-box select,
-    .stage-box input {
+    .stage-box { display: flex; flex-direction: column; gap: 6px; min-width: 185px; }
+    .stage-box select, .stage-box input {
       padding: 6px 8px;
       border: 1px solid #cbd5e1;
       border-radius: 7px;
@@ -322,11 +272,7 @@
       width: 100%;
     }
 
-    .empty-cell {
-      text-align: center;
-      color: var(--muted);
-      padding: 20px;
-    }
+    .empty-cell { text-align: center; color: var(--muted); padding: 20px; }
 
     .gate-overlay {
       position: fixed;
@@ -338,10 +284,7 @@
       padding: 16px;
       z-index: 9999;
     }
-
-    .gate-overlay.hidden {
-      display: none;
-    }
+    .gate-overlay.hidden { display: none; }
 
     .gate-card {
       width: 100%;
@@ -353,56 +296,39 @@
       box-shadow: 0 18px 42px rgba(0, 0, 0, 0.25);
     }
 
-    .gate-card h2 {
-      margin: 0 0 6px 0;
-      font-size: 19px;
+    .gate-card h2 { margin: 0 0 6px 0; font-size: 19px; }
+    .gate-card p { margin: 0 0 14px 0; font-size: 13px; color: var(--muted); }
+    .gate-field { margin-bottom: 12px; }
+    .gate-field label { display: block; font-size: 13px; font-weight: bold; margin-bottom: 5px; }
+    .gate-field input { width: 100%; padding: 9px 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-family: inherit; font-size: 14px; }
+
+    .gate-pass-wrap { position: relative; display: flex; align-items: center; }
+    .gate-pass-wrap input { padding-left: 42px; }
+    .gate-eye-btn {
+      position: absolute;
+      left: 8px;
+      width: 30px;
+      height: 30px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: #475569;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .gate-eye-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
+    .gate-error { display: none; color: var(--red); font-size: 12.5px; font-weight: bold; margin-bottom: 10px; }
+
+    @media print {
+      body * { visibility: hidden; }
+      #adminOrderReceiptBox, #adminOrderReceiptBox * { visibility: visible; }
+      #adminOrderReceiptBox { position: fixed; inset: 0; margin: 0; border: none; display: block !important; }
     }
 
-    .gate-card p {
-      margin: 0 0 14px 0;
-      font-size: 13px;
-      color: var(--muted);
-    }
-
-    .gate-field {
-      margin-bottom: 12px;
-    }
-
-    .gate-field label {
-      display: block;
-      font-size: 13px;
-      font-weight: bold;
-      margin-bottom: 5px;
-    }
-
-    .gate-field input {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid #cbd5e1;
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 14px;
-    }
-
-    .gate-error {
-      display: none;
-      color: var(--red);
-      font-size: 12.5px;
-      font-weight: bold;
-      margin-bottom: 10px;
-    }
-
-    @media (max-width: 980px) {
-      .ten-cards {
-        grid-template-columns: repeat(2, 1fr);
-      }
-    }
-
-    @media (max-width: 520px) {
-      .ten-cards {
-        grid-template-columns: 1fr;
-      }
-    }
+    @media (max-width: 980px) { .ten-cards { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 520px) { .ten-cards { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
@@ -418,16 +344,22 @@
   </header>
 
   <div class="gate-overlay" id="gateOverlay">
-    <form class="gate-card" id="gateForm">
+    <form class="gate-card" id="gateForm" novalidate>
       <h2>دخول الأدمن</h2>
       <p>أدخل اسم المستخدم وكلمة السر لفتح لوحة الأدمن.</p>
       <div class="gate-field">
         <label for="gateUser">اسم المستخدم</label>
-        <input type="text" id="gateUser" placeholder="اسم المستخدم" />
+        <input type="text" id="gateUser" placeholder="اسم المستخدم" dir="auto" autocomplete="username" />
       </div>
       <div class="gate-field">
         <label for="gatePassword">كلمة السر</label>
-        <input type="password" id="gatePassword" placeholder="كلمة السر" />
+        <div class="gate-pass-wrap">
+          <input type="password" id="gatePassword" placeholder="كلمة السر" autocomplete="current-password" />
+          <button type="button" class="gate-eye-btn" id="toggleGateEye" aria-label="إظهار أو إخفاء كلمة السر" aria-pressed="false">
+            <svg id="gateEyeOpen" viewBox="0 0 24 24"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>
+            <svg id="gateEyeClosed" viewBox="0 0 24 24" style="display:none;"><path d="M17.94 17.94A10.94 10.94 0 0 1 12 20c-7 0-11-8-11-8a21.77 21.77 0 0 1 5.06-5.94"></path><path d="M9.9 4.24A10.94 10.94 0 0 1 12 4c7 0 11 8 11 8a21.8 21.8 0 0 1-3.17 4.43"></path><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>
+          </button>
+        </div>
       </div>
       <div class="gate-error" id="gateError">اسم المستخدم أو كلمة السر غير صحيحة.</div>
       <div class="actions-row" style="justify-content: space-between;">
@@ -451,63 +383,77 @@
     </section>
 
     <section class="ten-cards">
-      <div class="stat-card" data-jump="ordersSection" data-filter="ALL">
-        <div class="s-title">1. إجمالي الطلبات</div>
-        <div class="s-val" id="cardTotalOrders">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="ordersSection" data-filter="0">
-        <div class="s-title">2. تم استلام الطلب</div>
-        <div class="s-val" id="cardReceived">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="ordersSection" data-filter="1">
-        <div class="s-title">3. قيد التجهيز</div>
-        <div class="s-val" id="cardPreparing">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="ordersSection" data-filter="2">
-        <div class="s-title">4. خرج للتوصيل</div>
-        <div class="s-val" id="cardOutDelivery">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="ordersSection" data-filter="3">
-        <div class="s-title">5. تم التوصيل</div>
-        <div class="s-val" id="cardDelivered">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="ordersSection" data-filter="CUSTOM">
-        <div class="s-title">6. حالة مخصصة</div>
-        <div class="s-val" id="cardCustomStage">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="visitorsSection">
-        <div class="s-title">7. زوار اليوم</div>
-        <div class="s-val" id="cardTodayVisitors">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="loginLogsSection">
-        <div class="s-title">8. تسجيلات الدخول (اليوم)</div>
-        <div class="s-val" id="cardLoginCount">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="accountsSection">
-        <div class="s-title">9. الحسابات المنشأة</div>
-        <div class="s-val" id="cardAccountsCount">0</div>
-      </div>
-
-      <div class="stat-card" data-jump="trashSection">
-        <div class="s-title">10. سلة المحذوفات</div>
-        <div class="s-val" id="cardTrashCount">0</div>
-      </div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="ALL"><div class="s-title">1. إجمالي الطلبات</div><div class="s-val" id="cardTotalOrders">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="0"><div class="s-title">2. تم استلام الطلب</div><div class="s-val" id="cardReceived">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="1"><div class="s-title">3. قيد التجهيز</div><div class="s-val" id="cardPreparing">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="2"><div class="s-title">4. خرج للتوصيل</div><div class="s-val" id="cardOutDelivery">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="3"><div class="s-title">5. تم التوصيل</div><div class="s-val" id="cardDelivered">0</div></div>
+      <div class="stat-card" data-jump="ordersSection" data-filter="CUSTOM"><div class="s-title">6. حالة مخصصة</div><div class="s-val" id="cardCustomStage">0</div></div>
+      <div class="stat-card" data-jump="visitorsSection"><div class="s-title">7. زوار اليوم</div><div class="s-val" id="cardTodayVisitors">0</div></div>
+      <div class="stat-card" data-jump="loginLogsSection"><div class="s-title">8. تسجيلات الدخول (اليوم)</div><div class="s-val" id="cardLoginCount">0</div></div>
+      <div class="stat-card" data-jump="accountsSection"><div class="s-title">9. الحسابات المنشأة</div><div class="s-val" id="cardAccountsCount">0</div></div>
+      <div class="stat-card" data-jump="adminOrdersSection"><div class="s-title">10. أوردرات الأدمن</div><div class="s-val" id="cardAdminOrdersCount">0</div></div>
     </section>
 
     <div class="alert-box" id="alertBox"></div>
 
-    <section class="table-section" id="ordersSection">
+    <section class="table-section" id="adminOrdersSection">
       <div class="section-top">
-        <h2>الطلبات والأوردرات</h2>
+        <h2>أوردرات الأدمن الخاصة (توجيه لأدمن أو الكل + نسخة للمدير العام)</h2>
+        <select id="aoAdminFilter" class="date-picker-input" aria-label="فلترة حسب الأدمن">
+          <option value="ALL">كل الأدمن</option>
+          <option value="Eid creative">Eid creative</option>
+          <option value="creative art">creative art</option>
+          <option value="mohamed creative">mohamed creative</option>
+          <option value="aldarb almunir">aldarb almunir</option>
+        </select>
       </div>
+      <form id="adminOrderForm">
+        <div class="grid-form">
+          <input type="text" id="aoRecipientName" placeholder="اسم المستلم" required />
+          <input type="tel" id="aoRecipientPhone" placeholder="رقم المستلم (مثال: 01012345678)" required />
+          <input type="text" id="aoProductName" placeholder="اسم المنتج" required />
+          <select id="aoService">
+            <option value="طباعة برايل">طباعة برايل</option>
+            <option value="تصميم / ديزاين">تصميم / ديزاين</option>
+            <option value="خدمات كمبيوتر">خدمات كمبيوتر</option>
+          </select>
+          <input type="number" id="aoQty" min="1" value="1" placeholder="الكمية" required />
+          <select id="aoTargetAdmin" required>
+            <option value="ALL">إرسال إلى: الكل (كل الأدمن)</option>
+            <option value="Eid creative">إرسال إلى: Eid creative</option>
+            <option value="creative art">إرسال إلى: creative art</option>
+            <option value="mohamed creative">إرسال إلى: mohamed creative</option>
+            <option value="aldarb almunir">إرسال إلى: aldarb almunir</option>
+          </select>
+          <input type="text" id="aoNotes" placeholder="تفاصيل أو ملاحظات الأوردر" />
+        </div>
+        <div class="actions-row">
+          <button type="submit" class="btn btn-purple">إنشاء أوردر وإصدار إيصال</button>
+        </div>
+      </form>
+      <div class="share-box" id="adminOrderShareBox"></div>
+      <div class="receipt-box" id="adminOrderReceiptBox"></div>
+      <div class="table-scroll" style="margin-top:14px;">
+        <table>
+          <thead>
+            <tr>
+              <th>الكود</th>
+              <th>المستلم / الهاتف</th>
+              <th>المنتج</th>
+              <th>الخدمة / الكمية</th>
+              <th>الأدمن الخاص به</th>
+              <th>الحالة والتحكم</th>
+              <th>إجراءات</th>
+            </tr>
+          </thead>
+          <tbody id="adminOrdersBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="table-section" id="ordersSection">
+      <div class="section-top"><h2>الطلبات والأوردرات</h2></div>
       <div class="filter-bar">
         <input type="text" id="searchInput" placeholder="ابحث بالكود أو الاسم أو رقم التليفون أو العنوان..." />
         <select id="stageFilter">
@@ -567,15 +513,7 @@
       </div>
       <div class="table-scroll">
         <table>
-          <thead>
-            <tr>
-              <th>الوقت</th>
-              <th>الصفحة</th>
-              <th>نوع الجهاز / الفون</th>
-              <th>الدولة</th>
-              <th>المحافظة</th>
-            </tr>
-          </thead>
+          <thead><tr><th>الوقت</th><th>الصفحة</th><th>نوع الجهاز / الفون</th><th>الدولة</th><th>المحافظة</th></tr></thead>
           <tbody id="visitorsBody"></tbody>
         </table>
       </div>
@@ -592,15 +530,7 @@
       </div>
       <div class="table-scroll">
         <table>
-          <thead>
-            <tr>
-              <th>الوقت</th>
-              <th>المستخدم / الهاتف</th>
-              <th>نوع الجهاز / الفون</th>
-              <th>الدولة</th>
-              <th>المحافظة</th>
-            </tr>
-          </thead>
+          <thead><tr><th>الوقت</th><th>المستخدم / الهاتف</th><th>نوع الجهاز / الفون</th><th>الدولة</th><th>المحافظة</th></tr></thead>
           <tbody id="loginLogsBody"></tbody>
         </table>
       </div>
@@ -617,17 +547,7 @@
       </div>
       <div class="table-scroll">
         <table>
-          <thead>
-            <tr>
-              <th>الوقت / التاريخ</th>
-              <th>الاسم</th>
-              <th>الهاتف</th>
-              <th>الدور</th>
-              <th>نوع الجهاز / الفون</th>
-              <th>الدولة</th>
-              <th>المحافظة</th>
-            </tr>
-          </thead>
+          <thead><tr><th>الوقت / التاريخ</th><th>الاسم</th><th>الهاتف</th><th>الدور</th><th>نوع الجهاز / الفون</th><th>الدولة</th><th>المحافظة</th></tr></thead>
           <tbody id="usersBody"></tbody>
         </table>
       </div>
@@ -638,39 +558,30 @@
     (function () {
       const CLOUD_ORDERS_URL = "https://script.google.com/macros/s/AKfycbw-InHWZvlaqSJYpY3v1zBk7aZr_prw21OM2DojfNYRs0EHBzASIFFIcpO5hZ0O4BIr0Q/exec";
       const ORDERS_KEY = "creativeArtOrders";
-      const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
-      const PENDING_CLOUD_FLAG_KEY = "creativeArtPendingCloudSync";
       const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
       const PERMANENT_DELETED_IDS_KEY = "creativeArtPermanentDeletedOrderIds";
+      const ADMIN_ORDERS_KEY = "creativeArtAdminOnlyOrders";
       const USERS_KEY = "creativeArtUsers";
       const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
       const VISITOR_LOGS_KEY = "creativeArtVisitorLogs";
       const ADMIN_SESSION_KEY = "creativeArtAdminVerifiedSession";
       const ADMIN_USERNAME = "mohamed creative";
-      const ADMIN_PASSWORD = "Mohamed#1234 Art";
+      const GENERAL_MANAGERS = ["mohamed creative"];
+      const GENERAL_MANAGER_PHONE = "01125674811";
+      const ALL_ADMINS = ["Eid creative", "creative art", "mohamed creative", "aldarb almunir"];
       const ADMIN_ACCOUNTS = [
-        { username: ADMIN_USERNAME, password: ADMIN_PASSWORD },
-        { username: "Creative art", password: "creative #. 12345 .art" }
+        { username: "Eid creative", password: "eid@admin.1" },
+        { username: "creative art", password: "creative art 2019-2020" },
+        { username: "mohamed creative", password: "Mohamed#1234 Art" },
+        { username: "aldarb almunir", password: "aldarb almunir 2022-2023" }
       ];
       const REQUEST_TIMEOUT_MS = 8000;
+      const ORDER_STAGES = ["تم استلام الطلب", "قيد التجهيز", "خرج للتوصيل", "تم التوصيل"];
 
-      const ORDER_STAGES = [
-        "تم استلام الطلب",
-        "قيد التجهيز",
-        "خرج للتوصيل",
-        "تم التوصيل"
-      ];
-
-      let state = {
-        orders: [],
-        deletedOrders: [],
-        permanentDeletedIds: [],
-        users: [],
-        loginLogs: [],
-        visitorLogs: []
-      };
+      let state = { orders: [], deletedOrders: [], permanentDeletedIds: [], users: [], loginLogs: [], visitorLogs: [] };
       let currentGeo = { country: "Egypt", governorate: "Giza" };
       let currentDeviceLabel = "";
+      let activeAdminName = "";
       let visitorMode = "DAY";
       let loginMode = "ALL";
       let accountMode = "ALL";
@@ -679,36 +590,49 @@
       const gateForm = document.getElementById("gateForm");
       const gateUser = document.getElementById("gateUser");
       const gatePassword = document.getElementById("gatePassword");
+      const toggleGateEye = document.getElementById("toggleGateEye");
+      const gateEyeOpen = document.getElementById("gateEyeOpen");
+      const gateEyeClosed = document.getElementById("gateEyeClosed");
       const gateError = document.getElementById("gateError");
       const lockBtn = document.getElementById("lockBtn");
       const refreshBtn = document.getElementById("refreshBtn");
       const searchInput = document.getElementById("searchInput");
       const stageFilter = document.getElementById("stageFilter");
+      const aoAdminFilter = document.getElementById("aoAdminFilter");
       const emptyTrashBtn = document.getElementById("emptyTrashBtn");
       const alertBox = document.getElementById("alertBox");
       const syncStatusText = document.getElementById("syncStatusText");
 
       const visitorDatePicker = document.getElementById("visitorDatePicker");
-      const todayVisitorsBtn = document.getElementById("todayVisitorsBtn");
-      const allVisitorsBtn = document.getElementById("allVisitorsBtn");
-      const visitorsHeading = document.getElementById("visitorsHeading");
-
       const loginDatePicker = document.getElementById("loginDatePicker");
-      const todayLoginsBtn = document.getElementById("todayLoginsBtn");
-      const allLoginsBtn = document.getElementById("allLoginsBtn");
-      const loginLogsHeading = document.getElementById("loginLogsHeading");
-
       const accountDatePicker = document.getElementById("accountDatePicker");
-      const todayAccountsBtn = document.getElementById("todayAccountsBtn");
-      const allAccountsBtn = document.getElementById("allAccountsBtn");
-      const accountsHeading = document.getElementById("accountsHeading");
+
+      function normUser(v) { return String(v || "").trim().replace(/\s+/g, " ").toLowerCase(); }
+      function isGeneralManager(name) { return GENERAL_MANAGERS.some(gm => normUser(gm) === normUser(name)); }
+      function isVerified() { return Boolean(activeAdminName); }
+      function esc(s) {
+        return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function readArr(key) {
+        try { const d = JSON.parse(localStorage.getItem(key) || "[]"); return Array.isArray(d) ? d : []; } catch (e) { return []; }
+      }
+      function writeArr(key, arr) {
+        try { localStorage.setItem(key, JSON.stringify(Array.isArray(arr) ? arr : [])); } catch (e) {}
+      }
+
+      function setGateEyeState(visible) {
+        if (!gatePassword || !toggleGateEye) return;
+        gatePassword.type = visible ? "text" : "password";
+        toggleGateEye.setAttribute("aria-pressed", visible ? "true" : "false");
+        if (gateEyeOpen) gateEyeOpen.style.display = visible ? "none" : "block";
+        if (gateEyeClosed) gateEyeClosed.style.display = visible ? "block" : "none";
+      }
+
+      toggleGateEye?.addEventListener("click", () => setGateEyeState(gatePassword && gatePassword.type === "password"));
 
       function formatIsoDate(dateObj) {
         const d = dateObj instanceof Date && !isNaN(dateObj.getTime()) ? dateObj : new Date();
-        const yyyy = d.getFullYear();
-        const mm = String(d.getMonth() + 1).padStart(2, "0");
-        const dd = String(d.getDate()).padStart(2, "0");
-        return yyyy + "-" + mm + "-" + dd;
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
       }
 
       const initTodayIso = formatIsoDate(new Date());
@@ -716,229 +640,29 @@
       if (loginDatePicker && !loginDatePicker.value) loginDatePicker.value = initTodayIso;
       if (accountDatePicker && !accountDatePicker.value) accountDatePicker.value = initTodayIso;
 
-      function normUser(v) {
-        return String(v || "").trim().replace(/\s+/g, " ").toLowerCase();
-      }
-
       function findMatchedAdmin(uname, pass) {
         const cleanU = normUser(uname);
         const rawP = String(pass || "");
-        return ADMIN_ACCOUNTS.find(acc => {
-          const sameUser = normUser(acc.username) === cleanU;
-          const samePass = acc.password === rawP || acc.password === rawP.trim();
-          return sameUser && samePass;
-        }) || null;
-      }
-
-      function isVerified() {
-        return sessionStorage.getItem(ADMIN_SESSION_KEY) === "1";
-      }
-
-      function formatDeviceModel(rawModel, platformHint) {
-        const model = String(rawModel || "").replace(/Build\/.*$/i, "").trim();
-        if (!model || /^K$/i.test(model) || /^wv$/i.test(model)) {
-          return "";
-        }
-        let brandPrefix = "";
-        if (/^SM-/i.test(model)) brandPrefix = "Samsung ";
-        else if (/^RMX/i.test(model)) brandPrefix = "Realme ";
-        else if (/^(22|23|24|M2|Redmi|POCO)/i.test(model)) brandPrefix = "Xiaomi / Redmi ";
-        else if (/^CPH/i.test(model)) brandPrefix = "OPPO ";
-        else if (/^V2/i.test(model)) brandPrefix = "Vivo ";
-        else if (/^(X6|KB|CK)/i.test(model)) brandPrefix = "Infinix / Tecno ";
-
-        const prefix = platformHint ? "هاتف " + platformHint + " — " : "هاتف Android — ";
-        return prefix + brandPrefix + model;
+        return ADMIN_ACCOUNTS.find(acc => normUser(acc.username) === cleanU && (acc.password === rawP || acc.password === rawP.trim())) || null;
       }
 
       function parseDeviceFromUA(uaString) {
         const ua = String(uaString || navigator.userAgent || "");
-        if (/iPhone/i.test(ua)) {
-          const iosMatch = ua.match(/iPhone OS (\d+)[_.](\d+)/i);
-          return iosMatch ? "iPhone (iOS " + iosMatch[1] + "." + iosMatch[2] + ")" : "iPhone";
-        }
-        if (/iPad/i.test(ua)) return "iPad / تابلت";
-        if (/Android/i.test(ua)) {
-          const androidMatch = ua.match(/Android\s+([\d.]+);\s*([^;)]+)/i);
-          const formatted = formatDeviceModel(androidMatch && androidMatch[2], "Android");
-          return formatted || "هاتف Android";
-        }
-        if (/Windows NT 10\.0/i.test(ua)) return "كمبيوتر / لابتوب (Windows 10/11)";
+        if (/iPhone/i.test(ua)) return "iPhone";
+        if (/Android/i.test(ua)) return "هاتف Android";
         if (/Windows/i.test(ua)) return "كمبيوتر / لابتوب (Windows)";
-        if (/Macintosh|Mac OS X/i.test(ua)) return "كمبيوتر / Mac";
-        if (/Linux/i.test(ua)) return "كمبيوتر / Linux";
-        return "كمبيوتر / لابتوب";
+        return "جهاز ويب";
       }
-
-      async function detectDeviceDetailed() {
-        if (currentDeviceLabel) return currentDeviceLabel;
-        let label = parseDeviceFromUA(navigator.userAgent);
-        try {
-          if (navigator.userAgentData && typeof navigator.userAgentData.getHighEntropyValues === "function") {
-            const hints = await navigator.userAgentData.getHighEntropyValues([
-              "model",
-              "platform",
-              "platformVersion"
-            ]);
-            const model = String(hints && hints.model ? hints.model : "").trim();
-            const platform = String(hints && hints.platform ? hints.platform : "").trim();
-            const formatted = formatDeviceModel(model, platform || "Android");
-            if (formatted) {
-              label = formatted;
-            } else if (platform) {
-              if (/Android/i.test(platform)) label = "هاتف Android";
-              else if (/iOS/i.test(platform)) label = "iPhone / iOS";
-              else if (/Windows/i.test(platform)) label = "كمبيوتر / لابتوب (Windows)";
-              else if (/macOS/i.test(platform)) label = "كمبيوتر / Mac";
-            }
-          }
-        } catch (e) {}
-        currentDeviceLabel = label;
-        return label;
-      }
-
       currentDeviceLabel = parseDeviceFromUA(navigator.userAgent);
+      function extractDevice(item) { return (item && item.device) || currentDeviceLabel; }
+      function extractCountry(item) { return (item && item.country) || currentGeo.country; }
+      function extractGovernorate(item) { return (item && (item.governorate || item.city)) || currentGeo.governorate; }
+      function enrichRecordMeta(item) { return Object.assign({}, item, { device: extractDevice(item), country: extractCountry(item), governorate: extractGovernorate(item) }); }
 
       async function reqTimeout(url, opts, timeoutMs) {
         const ctrl = new AbortController();
         const t = setTimeout(() => ctrl.abort(), timeoutMs || REQUEST_TIMEOUT_MS);
-        try {
-          return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal }));
-        } finally {
-          clearTimeout(t);
-        }
-      }
-
-      async function detectGeo() {
-        try {
-          const res = await reqTimeout("https://ipwho.is/", { cache: "no-store" }, 3500);
-          if (!res.ok) return currentGeo;
-          const j = await res.json();
-          if (j && j.success) {
-            const geo = {
-              country: j.country || currentGeo.country || "Egypt",
-              governorate: j.region || j.city || currentGeo.governorate || "Giza"
-            };
-            currentGeo = geo;
-            return geo;
-          }
-          return currentGeo;
-        } catch (e) {
-          return currentGeo;
-        }
-      }
-
-      function hasRealVal(v) {
-        if (!v) return false;
-        const s = String(v).trim();
-        return s !== "" && s !== "-" && s !== "غير معروف" && s !== "unknown";
-      }
-
-      function extractDevice(item) {
-        if (!item) return currentDeviceLabel || parseDeviceFromUA();
-        const explicitModel = item.phoneModel || item.deviceModel || item.model || "";
-        const rawDev = hasRealVal(item.device)
-          ? String(item.device).trim()
-          : (hasRealVal(item.deviceType) ? String(item.deviceType).trim() : "");
-
-        if (hasRealVal(explicitModel)) {
-          const mod = String(explicitModel).trim();
-          if (rawDev && rawDev.indexOf(mod) === -1) {
-            return rawDev + " (" + mod + ")";
-          }
-          return mod;
-        }
-
-        if (rawDev) {
-          return rawDev;
-        }
-
-        if (hasRealVal(item.userAgent)) {
-          return parseDeviceFromUA(item.userAgent);
-        }
-
-        return currentDeviceLabel || parseDeviceFromUA();
-      }
-
-      function extractCountry(item) {
-        if (item && hasRealVal(item.country)) return String(item.country).trim();
-        if (item && hasRealVal(item.countryName)) return String(item.countryName).trim();
-        return currentGeo.country || "Egypt";
-      }
-
-      function extractGovernorate(item) {
-        if (item && hasRealVal(item.governorate)) return String(item.governorate).trim();
-        if (item && hasRealVal(item.region)) return String(item.region).trim();
-        if (item && hasRealVal(item.city)) return String(item.city).trim();
-        if (item && hasRealVal(item.province)) return String(item.province).trim();
-        return currentGeo.governorate || "Giza";
-      }
-
-      function enrichRecordMeta(item) {
-        if (!item || typeof item !== "object") return item;
-        return Object.assign({}, item, {
-          device: extractDevice(item),
-          country: extractCountry(item),
-          governorate: extractGovernorate(item),
-          city: hasRealVal(item.city) ? String(item.city).trim() : extractGovernorate(item)
-        });
-      }
-
-      function setVerified(ok, uname) {
-        if (ok) {
-          sessionStorage.setItem(ADMIN_SESSION_KEY, "1");
-          if (gateOverlay) gateOverlay.classList.add("hidden");
-          if (gateError) gateError.style.display = "none";
-          logAdminLogin(uname);
-        } else {
-          sessionStorage.removeItem(ADMIN_SESSION_KEY);
-          if (gateUser) gateUser.value = "";
-          if (gatePassword) gatePassword.value = "";
-          if (gateOverlay) gateOverlay.classList.remove("hidden");
-        }
-      }
-
-      async function logAdminLogin(uname) {
-        const [geo, devLabel] = await Promise.all([detectGeo(), detectDeviceDetailed()]);
-        const now = new Date();
-        const activeUser = uname || ADMIN_USERNAME;
-        const entry = {
-          id: "ADM-" + now.getTime(),
-          timestamp: now.getTime(),
-          phone: activeUser,
-          user: "أدمن (" + activeUser + ")",
-          device: devLabel,
-          country: geo.country,
-          governorate: geo.governorate,
-          city: geo.governorate,
-          loggedAt: now.toLocaleString("ar-EG")
-        };
-        const logs = readArr(LOGIN_LOGS_KEY);
-        const nextLogs = [entry].concat(logs).slice(0, 200);
-        writeArr(LOGIN_LOGS_KEY, nextLogs);
-        state = Object.assign({}, state, { loginLogs: sortDesc(nextLogs.map(enrichRecordMeta)) });
-        renderAll(state);
-      }
-
-      if (gateForm) {
-        gateForm.addEventListener("submit", function (e) {
-          e.preventDefault();
-          const u = gateUser ? gateUser.value : "";
-          const p = gatePassword ? gatePassword.value : "";
-          const matched = findMatchedAdmin(u, p);
-          if (matched) {
-            setVerified(true, matched.username);
-            loadAndRender();
-          } else if (gateError) {
-            gateError.style.display = "block";
-          }
-        });
-      }
-
-      if (lockBtn) {
-        lockBtn.addEventListener("click", function () {
-          setVerified(false);
-        });
+        try { return await fetch(url, Object.assign({}, opts || {}, { signal: ctrl.signal })); } finally { clearTimeout(t); }
       }
 
       function showAlert(text, ok) {
@@ -950,174 +674,75 @@
         alertBox.textContent = text;
       }
 
-      function esc(s) {
-        return String(s || "")
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;")
-          .replace(/'/g, "&#39;");
-      }
-
-      function readArr(key) {
-        try {
-          const d = JSON.parse(localStorage.getItem(key) || "[]");
-          return Array.isArray(d) ? d : [];
-        } catch (e) {
-          return [];
+      function setVerified(ok, uname) {
+        if (ok) {
+          activeAdminName = uname || ADMIN_USERNAME;
+          sessionStorage.setItem(ADMIN_SESSION_KEY, activeAdminName);
+          if (gateOverlay) gateOverlay.classList.add("hidden");
+          if (gateError) gateError.style.display = "none";
+          setGateEyeState(false);
+          logAdminLogin(activeAdminName);
+        } else {
+          activeAdminName = "";
+          sessionStorage.removeItem(ADMIN_SESSION_KEY);
+          sessionStorage.removeItem("creativeArtAdminAuth");
+          localStorage.removeItem("creativeArtAdminLoggedIn");
+          if (gateUser) gateUser.value = "";
+          if (gatePassword) gatePassword.value = "";
+          setGateEyeState(false);
+          if (gateOverlay) gateOverlay.classList.remove("hidden");
+          renderAdminOrders();
         }
       }
 
-      function writeArr(key, arr) {
-        try {
-          localStorage.setItem(key, JSON.stringify(Array.isArray(arr) ? arr : []));
-        } catch (e) {}
+      async function logAdminLogin(uname) {
+        const now = new Date();
+        const entry = {
+          id: "ADM-" + now.getTime(),
+          timestamp: now.getTime(),
+          phone: uname,
+          user: "أدمن (" + uname + ")",
+          device: currentDeviceLabel,
+          country: currentGeo.country,
+          governorate: currentGeo.governorate,
+          loggedAt: now.toLocaleString("ar-EG")
+        };
+        const nextLogs = [entry].concat(readArr(LOGIN_LOGS_KEY)).slice(0, 200);
+        writeArr(LOGIN_LOGS_KEY, nextLogs);
+        state = Object.assign({}, state, { loginLogs: nextLogs.map(enrichRecordMeta) });
+        renderAll(state);
       }
 
-      function getCustomStage(ord) {
-        if (!ord) return "";
-        if (Object.prototype.hasOwnProperty.call(ord, "customStage")) {
-          return String(ord.customStage || "").trim();
+      gateForm?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const matched = findMatchedAdmin(gateUser?.value, gatePassword?.value);
+        if (matched) {
+          setVerified(true, matched.username);
+          loadAndRender();
+        } else if (gateError) {
+          gateError.style.display = "block";
         }
-        const raw = String(ord.stage || ord.status || "").replace(/^\d+\.\s*/, "").trim();
-        return raw && ORDER_STAGES.indexOf(raw) === -1 ? raw : "";
-      }
+      });
 
-      function getStageIdx(ord) {
-        if (!ord) return 0;
-        const n = Number(ord.stageIndex);
-        if (Number.isFinite(n) && n >= 0 && n <= 3) return n;
-        const t = String(ord.stage || ord.status || "");
-        if (t.indexOf("تم التوصيل") !== -1) return 3;
-        if (t.indexOf("خرج للتوصيل") !== -1) return 2;
-        if (t.indexOf("قيد التجهيز") !== -1) return 1;
-        return 0;
-      }
+      lockBtn?.addEventListener("click", () => setVerified(false));
 
-      function normalizeOrderItem(item, index) {
-        if (!item || typeof item !== "object") return null;
-        const id = item.id || item.orderId || item.code || ("ORD-" + (index + 1));
-        const hasExplicitCustom = Object.prototype.hasOwnProperty.call(item, "customStage");
-        const cleanCustom = hasExplicitCustom
-          ? String(item.customStage || "").trim()
-          : (function () {
-              const raw = String(item.stage || item.status || "").replace(/^\d+\.\s*/, "").trim();
-              return raw && ORDER_STAGES.indexOf(raw) === -1 ? raw : "";
-            })();
-
-        const resolvedStageIdx = getStageIdx(item);
-        const resolvedStageLabel = cleanCustom || item.stage || item.status || ORDER_STAGES[resolvedStageIdx];
-
-        return Object.assign({}, item, {
-          id: String(id),
-          stageIndex: resolvedStageIdx,
-          stage: resolvedStageLabel,
-          status: resolvedStageLabel,
-          customStage: cleanCustom,
-          updatedTimestamp: Number(item.updatedTimestamp || 0) || 0,
-          customerName: item.customerName || item.name || item.clientName || "-",
-          phone: item.phone || item.mobile || item.tel || "-",
-          secondPhone: item.secondPhone || item.otherPhone || "-",
-          address: item.address || item.location || "-",
-          service: item.service || item.type || item.orderType || "طلب",
-          qty: item.qty || item.quantity || 1,
-          notes: item.notes || item.details || "",
-          fileName: item.fileName || item.file || "لا يوجد",
-          device: extractDevice(item),
-          country: extractCountry(item),
-          city: extractGovernorate(item),
-          createdAt: item.createdAt || item.date || "-"
-        });
-      }
-
-      function mergeOrdersLatestWins(primaryList, secondaryList, permSet, delMap) {
-        const resultMap = new Map();
-
-        (Array.isArray(secondaryList) ? secondaryList : []).forEach((rawOrd, idx) => {
-          const norm = normalizeOrderItem(rawOrd, idx);
-          if (!norm || !norm.id) return;
-          const idStr = String(norm.id);
-          if (permSet.has(idStr) || delMap.has(idStr)) return;
-          resultMap.set(idStr, norm);
-        });
-
-        (Array.isArray(primaryList) ? primaryList : []).forEach((rawOrd, idx) => {
-          const norm = normalizeOrderItem(rawOrd, idx);
-          if (!norm || !norm.id) return;
-          const idStr = String(norm.id);
-          if (permSet.has(idStr) || delMap.has(idStr)) return;
-          if (!resultMap.has(idStr)) {
-            resultMap.set(idStr, norm);
-          } else {
-            const prev = resultMap.get(idStr);
-            const pTs = Number(norm.updatedTimestamp || 0);
-            const sTs = Number(prev.updatedTimestamp || 0);
-            if (pTs >= sTs) {
-              resultMap.set(idStr, Object.assign({}, prev, norm));
-            } else {
-              resultMap.set(idStr, Object.assign({}, norm, prev));
-            }
-          }
-        });
-
-        return Array.from(resultMap.values());
-      }
-
-      function sortDesc(arr) {
-        return (Array.isArray(arr) ? arr.slice() : []).sort(
-          (a, b) => (Number(b && b.timestamp) || 0) - (Number(a && a.timestamp) || 0)
-        );
-      }
-
-      function parseArabicIndicDigits(str) {
-        return String(str || "").replace(/[٠-٩]/g, ch => String(ch.charCodeAt(0) - 1632));
-      }
-
+      function getCustomStage(ord) { return ord && ord.customStage ? String(ord.customStage).trim() : ""; }
+      function getStageIdx(ord) { const n = Number(ord && ord.stageIndex); return Number.isFinite(n) && n >= 0 && n <= 3 ? n : 0; }
+      function sortDesc(arr) { return (Array.isArray(arr) ? arr.slice() : []).sort((a, b) => (Number(b && b.timestamp) || 0) - (Number(a && a.timestamp) || 0)); }
       function getItemIsoDate(item) {
-        if (!item) return "";
-        if (item.timestamp) {
-          const dt = new Date(Number(item.timestamp));
-          if (!isNaN(dt.getTime())) return formatIsoDate(dt);
-        }
-        const raw = parseArabicIndicDigits(
-          String(item.visitedAt || item.loggedAt || item.time || item.createdAt || item.date || "")
-        );
-        const matchYmd = raw.match(/(\d{4})\s*[\/\-]\s*(\d{1,2})\s*[\/\-]\s*(\d{1,2})/);
-        if (matchYmd) {
-          const yyyy = matchYmd[1];
-          const mm = String(matchYmd[2]).padStart(2, "0");
-          const dd = String(matchYmd[3]).padStart(2, "0");
-          return yyyy + "-" + mm + "-" + dd;
-        }
+        if (item && item.timestamp) { const dt = new Date(Number(item.timestamp)); if (!isNaN(dt.getTime())) return formatIsoDate(dt); }
         return "";
       }
-
-      function isSameDayAsIso(item, targetIso) {
-        if (!item || !targetIso) return false;
-        const itemIso = getItemIsoDate(item);
-        return itemIso === targetIso;
-      }
+      function isSameDayAsIso(item, iso) { return Boolean(item && iso && getItemIsoDate(item) === iso); }
 
       function readLocal() {
-        const orders = readArr(ORDERS_KEY);
-        const pending = readArr(PENDING_ORDERS_KEY);
-        const deletedOrders = readArr(DELETED_ORDERS_KEY);
-        const permanentDeletedIds = readArr(PERMANENT_DELETED_IDS_KEY).map(String);
-        const users = readArr(USERS_KEY).map(enrichRecordMeta);
-        const loginLogs = sortDesc(readArr(LOGIN_LOGS_KEY).map(enrichRecordMeta));
-        const visitorLogs = sortDesc(readArr(VISITOR_LOGS_KEY).map(enrichRecordMeta));
-
-        const permSet = new Set(permanentDeletedIds);
-        const delMap = new Map(deletedOrders.filter(o => o && o.id).map(o => [String(o.id), o]));
-        const mergedOrders = mergeOrdersLatestWins(pending, orders, permSet, delMap);
-
         return {
-          orders: mergedOrders,
-          deletedOrders: deletedOrders.filter(o => o && o.id && !permSet.has(String(o.id))),
-          permanentDeletedIds,
-          users,
-          loginLogs,
-          visitorLogs
+          orders: readArr(ORDERS_KEY),
+          deletedOrders: readArr(DELETED_ORDERS_KEY),
+          permanentDeletedIds: readArr(PERMANENT_DELETED_IDS_KEY).map(String),
+          users: readArr(USERS_KEY).map(enrichRecordMeta),
+          loginLogs: sortDesc(readArr(LOGIN_LOGS_KEY).map(enrichRecordMeta)),
+          visitorLogs: sortDesc(readArr(VISITOR_LOGS_KEY).map(enrichRecordMeta))
         };
       }
 
@@ -1128,10 +753,6 @@
         writeArr(USERS_KEY, snap.users);
         writeArr(LOGIN_LOGS_KEY, snap.loginLogs);
         writeArr(VISITOR_LOGS_KEY, snap.visitorLogs);
-        writeArr(PENDING_ORDERS_KEY, []);
-        try {
-          localStorage.removeItem(PENDING_CLOUD_FLAG_KEY);
-        } catch (e) {}
       }
 
       async function fetchCloudOrders(localSnap) {
@@ -1140,425 +761,363 @@
           const res = await reqTimeout(CLOUD_ORDERS_URL + "?action=listOrders", { cache: "no-store" }, REQUEST_TIMEOUT_MS);
           if (!res.ok) return localSnap;
           const data = await res.json();
-          const cloudOrders = Array.isArray(data)
-            ? data
-            : (Array.isArray(data && data.orders) ? data.orders : null);
-          if (!cloudOrders) return localSnap;
-
-          const permSet = new Set((localSnap.permanentDeletedIds || []).map(String));
-          const delMap = new Map((localSnap.deletedOrders || []).filter(o => o && o.id).map(o => [String(o.id), o]));
-          const mergedOrders = mergeOrdersLatestWins(localSnap.orders, cloudOrders, permSet, delMap);
-
-          return Object.assign({}, localSnap, { orders: mergedOrders });
-        } catch (e) {
-          return localSnap;
-        }
+          const cloudOrders = Array.isArray(data) ? data : (Array.isArray(data && data.orders) ? data.orders : null);
+          return cloudOrders ? Object.assign({}, localSnap, { orders: cloudOrders }) : localSnap;
+        } catch (e) { return localSnap; }
       }
 
-      async function pushCloudState(snap) {
-        if (!CLOUD_ORDERS_URL) return false;
+      async function persistState(snap) {
+        saveLocal(snap);
+        state = snap;
         try {
           await reqTimeout(CLOUD_ORDERS_URL, {
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({
-              action: "syncState",
-              orders: snap.orders,
-              deletedOrders: snap.deletedOrders,
-              permanentDeletedIds: snap.permanentDeletedIds,
-              updatedTimestamp: snap.updatedTimestamp || Date.now()
-            })
+            body: JSON.stringify({ action: "syncState", orders: snap.orders, deletedOrders: snap.deletedOrders, updatedTimestamp: Date.now() })
           }, REQUEST_TIMEOUT_MS);
-          return true;
-        } catch (e) {
-          writeArr(PENDING_ORDERS_KEY, snap.orders || []);
-          try {
-            localStorage.setItem(PENDING_CLOUD_FLAG_KEY, "1");
-          } catch (err) {}
-          return false;
-        }
+        } catch (e) {}
       }
 
-      async function fetchAllData() {
-        const localSnap = readLocal();
-        const syncedSnap = await fetchCloudOrders(localSnap);
-        saveLocal(syncedSnap);
-        state = syncedSnap;
-        if (syncStatusText) {
-          syncStatusText.textContent = "تم تحميل البيانات (" + syncedSnap.orders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
-        }
-        return syncedSnap;
+      function buildReceiptMessage(order) {
+        const stageLabel = order.customStage || ORDER_STAGES[Number(order.stageIndex || 0)] || ORDER_STAGES[0];
+        return (
+          "إيصال أوردر خاص — Creative Art\n" +
+          "الكود: " + order.id + "\n" +
+          "الأدمن المخصص له: " + order.assignedAdmin + " (من: " + order.createdBy + ")\n" +
+          "نسخة المدير العام: " + GENERAL_MANAGERS[0] + " (" + (order.managerPhone || GENERAL_MANAGER_PHONE) + ")\n" +
+          "المستلم: " + order.recipientName + " (" + order.recipientPhone + ")\n" +
+          "المنتج: " + order.productName + " — " + order.service + " × " + order.qty + "\n" +
+          "الحالة: " + stageLabel + "\n" +
+          (order.notes ? "ملاحظات: " + order.notes + "\n" : "") +
+          "المتابعة: " + order.trackUrl
+        );
       }
 
-      async function persistState(snap) {
-        const permSet = new Set((snap.permanentDeletedIds || []).map(String));
-        const delMap = new Map((snap.deletedOrders || []).filter(o => o && o.id).map(o => [String(o.id), o]));
-        const cleanOrders = mergeOrdersLatestWins(snap.orders, [], permSet, delMap);
+      function renderReceipt(order) {
+        const receiptBox = document.getElementById("adminOrderReceiptBox");
+        if (!receiptBox || !order) return;
+        const stageLabel = order.customStage || ORDER_STAGES[Number(order.stageIndex || 0)] || ORDER_STAGES[0];
+        receiptBox.style.display = "block";
+        receiptBox.innerHTML =
+          "<div class='receipt-head'><strong>إيصال أوردر خاص — Creative Art</strong><span class='code-badge'>" + esc(order.id) + "</span></div>" +
+          "<div><strong>الأدمن المخصص له:</strong> " + esc(order.assignedAdmin) + " (أنشأه: " + esc(order.createdBy) + ")</div>" +
+          "<div><strong>نسخة المدير العام:</strong> " + esc(GENERAL_MANAGERS[0]) + " — <strong>رقم المدير العام:</strong> " + esc(order.managerPhone || GENERAL_MANAGER_PHONE) + "</div>" +
+          "<div><strong>المستلم:</strong> " + esc(order.recipientName) + " — <strong>الهاتف:</strong> " + esc(order.recipientPhone) + "</div>" +
+          "<div><strong>المنتج:</strong> " + esc(order.productName) + " — <strong>الخدمة:</strong> " + esc(order.service) + " × " + esc(order.qty) + "</div>" +
+          "<div><strong>الحالة:</strong> <span class='stage-chip " + (order.customStage ? "custom" : "") + "'>" + esc(stageLabel) + "</span></div>" +
+          "<div><strong>التاريخ:</strong> " + esc(order.createdAt) + "</div>" +
+          (order.notes ? "<div><strong>ملاحظات:</strong> " + esc(order.notes) + "</div>" : "") +
+          "<div class='track-url-text'><strong>رابط المتابعة:</strong> " + esc(order.trackUrl) + "</div>" +
+          "<div class='actions-row' style='margin-top:10px;'>" +
+            "<button type='button' class='btn btn-blue btn-sm' id='printReceiptBtn'>طباعة / حفظ الإيصال</button>" +
+            "<button type='button' class='btn btn-gray btn-sm' id='copyReceiptBtn'>نسخ الإيصال</button>" +
+            "<button type='button' class='btn btn-gray btn-sm' id='closeReceiptBtn'>إغلاق</button>" +
+          "</div>";
+        document.getElementById("printReceiptBtn")?.addEventListener("click", () => window.print());
+        document.getElementById("copyReceiptBtn")?.addEventListener("click", () => {
+          navigator.clipboard?.writeText(buildReceiptMessage(order));
+          showAlert("تم نسخ الإيصال (بما فيه نسخة المدير العام " + (order.managerPhone || GENERAL_MANAGER_PHONE) + ").", true);
+        });
+        document.getElementById("closeReceiptBtn")?.addEventListener("click", () => { receiptBox.style.display = "none"; });
+      }
 
-        const nextSnap = Object.assign({}, snap, {
-          orders: cleanOrders,
-          updatedTimestamp: Date.now()
+      function renderAdminOrders() {
+        const tbody = document.getElementById("adminOrdersBody");
+        if (!tbody) return;
+        const loggedAdmin = activeAdminName;
+        const gm = isGeneralManager(loggedAdmin);
+
+        if (aoAdminFilter) {
+          if (!gm && loggedAdmin) {
+            aoAdminFilter.value = loggedAdmin;
+            aoAdminFilter.disabled = true;
+          } else {
+            aoAdminFilter.disabled = false;
+          }
+        }
+
+        const selectedFilter = aoAdminFilter ? aoAdminFilter.value : "ALL";
+        const allOrders = readArr(ADMIN_ORDERS_KEY);
+        const visibleOrders = allOrders.filter(o => {
+          if (!loggedAdmin) return false;
+          if (gm) {
+            return (
+              selectedFilter === "ALL" ||
+              normUser(o.assignedAdmin) === "الكل" ||
+              normUser(o.assignedAdmin) === normUser(selectedFilter) ||
+              normUser(o.createdBy) === normUser(selectedFilter)
+            );
+          }
+          const watchers = Array.isArray(o.watchers) ? o.watchers.map(normUser) : [];
+          return (
+            normUser(o.assignedAdmin) === "الكل" ||
+            normUser(o.assignedAdmin) === normUser(loggedAdmin) ||
+            normUser(o.createdBy) === normUser(loggedAdmin) ||
+            watchers.includes(normUser(loggedAdmin))
+          );
         });
 
-        saveLocal(nextSnap);
-        state = nextSnap;
-        const cloudOk = await pushCloudState(nextSnap);
+        document.getElementById("cardAdminOrdersCount").textContent = String(visibleOrders.length);
 
-        if (syncStatusText) {
-          syncStatusText.textContent =
-            (cloudOk ? "تم الحفظ والمزامنة مع السحابة (" : "تم الحفظ محلياً (بانتظار السحابة) (") +
-            cleanOrders.length + " طلب) - آخر تحديث: " + new Date().toLocaleTimeString("ar-EG");
+        if (!visibleOrders.length) {
+          tbody.innerHTML = "<tr><td colspan='7' class='empty-cell'>لا توجد أوردرات خاصة بهذا الأدمن.</td></tr>";
+          return;
         }
-        showAlert(
-          cloudOk
-            ? "تم حفظ التعديلات ومزامنتها مع Google Sheets بنجاح."
-            : "تم حفظ التعديلات محلياً، وسيتم إعادة المحاولة مع السحابة.",
-          true
-        );
-        return cloudOk;
+
+        tbody.innerHTML = visibleOrders.map(o => {
+          const idx = getStageIdx(o);
+          const custom = getCustomStage(o);
+          const label = custom || ORDER_STAGES[idx] || ORDER_STAGES[0];
+          const msg = buildReceiptMessage(o);
+          return "<tr data-id='" + esc(o.id) + "'>" +
+            "<td><span class='code-badge'>" + esc(o.id) + "</span><br><small>" + esc(o.createdAt || "") + "</small></td>" +
+            "<td><strong>" + esc(o.recipientName) + "</strong><br><small>" + esc(o.recipientPhone) + "</small></td>" +
+            "<td>" + esc(o.productName || "-") + "</td>" +
+            "<td>" + esc(o.service + " × " + o.qty) + "</td>" +
+            "<td><span class='stage-chip'>" + esc(o.assignedAdmin) + "</span><br><small>من: " + esc(o.createdBy) + "</small></td>" +
+            "<td><div class='stage-box'><span class='stage-chip " + (custom ? "custom" : "") + "'>" + esc(label) + "</span>" +
+              "<select class='ao-stage-select'>" + ORDER_STAGES.map((s, i) => "<option value='" + i + "'" + (!custom && i === idx ? " selected" : "") + ">" + s + "</option>").join("") + "</select>" +
+              "<input type='text' class='ao-custom-input' placeholder='حالة مخصصة' value='" + esc(custom) + "' />" +
+              "<button type='button' class='btn btn-blue btn-sm ao-save-stage'>حفظ الحالة</button></div></td>" +
+            "<td class='actions-row'>" +
+              "<button type='button' class='btn btn-green btn-sm ao-receipt-btn'>الإيصال</button>" +
+              "<button type='button' class='btn btn-gray btn-sm ao-copy-btn' data-msg='" + encodeURIComponent(msg) + "'>نسخ</button>" +
+              "<button type='button' class='btn btn-red btn-sm ao-del-btn'>حذف</button>" +
+            "</td>" +
+          "</tr>";
+        }).join("");
+
+        tbody.querySelectorAll(".ao-save-stage").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const tr = btn.closest("tr");
+            const id = tr?.getAttribute("data-id");
+            const idx = Number(tr?.querySelector(".ao-stage-select")?.value || 0);
+            const custom = String(tr?.querySelector(".ao-custom-input")?.value || "").trim();
+            const next = readArr(ADMIN_ORDERS_KEY).map(o => o.id === id ? Object.assign({}, o, { stageIndex: idx, customStage: custom, stage: custom || ORDER_STAGES[idx] }) : o);
+            writeArr(ADMIN_ORDERS_KEY, next);
+            renderAdminOrders();
+            showAlert("تم تحديث حالة الأوردر الخاص.", true);
+          });
+        });
+
+        tbody.querySelectorAll(".ao-receipt-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.closest("tr")?.getAttribute("data-id");
+            const ord = readArr(ADMIN_ORDERS_KEY).find(o => o.id === id);
+            if (ord) renderReceipt(ord);
+          });
+        });
+
+        tbody.querySelectorAll(".ao-copy-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            navigator.clipboard?.writeText(decodeURIComponent(btn.getAttribute("data-msg") || ""));
+            showAlert("تم نسخ بيانات الأوردر.", true);
+          });
+        });
+
+        tbody.querySelectorAll(".ao-del-btn").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const id = btn.closest("tr")?.getAttribute("data-id");
+            writeArr(ADMIN_ORDERS_KEY, readArr(ADMIN_ORDERS_KEY).filter(o => o.id !== id));
+            renderAdminOrders();
+          });
+        });
       }
+
+      document.getElementById("adminOrderForm")?.addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (!isVerified()) return;
+        const recipientName = document.getElementById("aoRecipientName").value.trim();
+        const recipientPhone = document.getElementById("aoRecipientPhone").value.trim();
+        const productName = document.getElementById("aoProductName").value.trim();
+        const service = document.getElementById("aoService").value;
+        const qty = Number(document.getElementById("aoQty").value || 1);
+        const rawTarget = document.getElementById("aoTargetAdmin").value;
+        const isAllTargets = rawTarget === "ALL";
+        const assignedAdmin = isAllTargets ? "الكل" : rawTarget;
+        const notes = document.getElementById("aoNotes").value.trim();
+        if (!recipientName || !recipientPhone || !productName) return;
+
+        const code = "ADM-ORD-" + Date.now().toString().slice(-6);
+        const base = window.location.origin + window.location.pathname.replace(/[^/]+$/, "");
+        const trackUrl = base + "order.html?track=" + encodeURIComponent(code);
+
+        const newOrder = {
+          id: code,
+          recipientName,
+          recipientPhone,
+          productName,
+          service,
+          qty,
+          notes,
+          assignedAdmin,
+          createdBy: activeAdminName,
+          managerPhone: GENERAL_MANAGER_PHONE,
+          watchers: isAllTargets
+            ? Array.from(new Set([activeAdminName, ...ALL_ADMINS, ...GENERAL_MANAGERS]))
+            : Array.from(new Set([activeAdminName, rawTarget, ...GENERAL_MANAGERS])),
+          stageIndex: 0,
+          customStage: "",
+          stage: ORDER_STAGES[0],
+          trackUrl,
+          createdAt: new Date().toLocaleString("ar-EG")
+        };
+
+        const list = readArr(ADMIN_ORDERS_KEY);
+        list.unshift(newOrder);
+        writeArr(ADMIN_ORDERS_KEY, list);
+
+        const shareBox = document.getElementById("adminOrderShareBox");
+        if (shareBox) {
+          shareBox.style.display = "block";
+          shareBox.innerHTML =
+            "<div><strong>تم إنشاء الأوردر:</strong> <span class='stage-chip'>" + esc(assignedAdmin) + "</span> — نسخة للمدير العام <strong>" + esc(GENERAL_MANAGERS[0]) + "</strong> (" + esc(GENERAL_MANAGER_PHONE) + ") — <span class='code-badge'>" + esc(code) + "</span></div>" +
+            "<div class='track-url-text'><strong>رابط المتابعة:</strong> " + esc(trackUrl) + "</div>";
+        }
+
+        renderReceipt(newOrder);
+        e.target.reset();
+        renderAdminOrders();
+      });
+
+      aoAdminFilter?.addEventListener("change", renderAdminOrders);
 
       function renderTenCards(snap) {
         const orders = snap.orders || [];
-        const receivedCount = orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 0).length;
-        const preparingCount = orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 1).length;
-        const outDeliveryCount = orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 2).length;
-        const deliveredCount = orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 3).length;
-        const customCount = orders.filter(o => Boolean(getCustomStage(o))).length;
         const actualTodayIso = formatIsoDate(new Date());
-        const todayVisitorsCount = (snap.visitorLogs || []).filter(v => isSameDayAsIso(v, actualTodayIso)).length;
-        const todayLoginsCount = (snap.loginLogs || []).filter(l => isSameDayAsIso(l, actualTodayIso)).length;
-
         document.getElementById("cardTotalOrders").textContent = String(orders.length);
-        document.getElementById("cardReceived").textContent = String(receivedCount);
-        document.getElementById("cardPreparing").textContent = String(preparingCount);
-        document.getElementById("cardOutDelivery").textContent = String(outDeliveryCount);
-        document.getElementById("cardDelivered").textContent = String(deliveredCount);
-        document.getElementById("cardCustomStage").textContent = String(customCount);
-        document.getElementById("cardTodayVisitors").textContent = String(todayVisitorsCount);
-        document.getElementById("cardLoginCount").textContent = String(todayLoginsCount);
+        document.getElementById("cardReceived").textContent = String(orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 0).length);
+        document.getElementById("cardPreparing").textContent = String(orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 1).length);
+        document.getElementById("cardOutDelivery").textContent = String(orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 2).length);
+        document.getElementById("cardDelivered").textContent = String(orders.filter(o => !getCustomStage(o) && getStageIdx(o) === 3).length);
+        document.getElementById("cardCustomStage").textContent = String(orders.filter(o => Boolean(getCustomStage(o))).length);
+        document.getElementById("cardTodayVisitors").textContent = String((snap.visitorLogs || []).filter(v => isSameDayAsIso(v, actualTodayIso)).length);
+        document.getElementById("cardLoginCount").textContent = String((snap.loginLogs || []).filter(l => isSameDayAsIso(l, actualTodayIso)).length);
         document.getElementById("cardAccountsCount").textContent = String((snap.users || []).length);
-        document.getElementById("cardTrashCount").textContent = String((snap.deletedOrders || []).length);
       }
 
       function renderOrders(snap) {
         const tbody = document.getElementById("ordersBody");
         if (!tbody) return;
-
         const q = String(searchInput?.value || "").trim().toLowerCase();
         const f = stageFilter ? stageFilter.value : "ALL";
-
-        const rows = snap.orders.filter(o => {
+        const rows = (snap.orders || []).filter(o => {
           const cStage = getCustomStage(o);
           const sIdx = getStageIdx(o);
           if (f === "CUSTOM" && !cStage) return false;
           if (f !== "ALL" && f !== "CUSTOM" && (cStage || sIdx !== Number(f))) return false;
           if (!q) return true;
-          const hay = [o.id, o.customerName, o.phone, o.secondPhone, o.address, o.service, cStage]
-            .join(" ")
-            .toLowerCase();
-          return hay.indexOf(q) !== -1;
+          return [o.id, o.customerName, o.phone, o.address, o.service, cStage].join(" ").toLowerCase().includes(q);
         });
-
-        if (!rows.length) {
-          tbody.innerHTML = '<tr><td colspan="6" class="empty-cell">لا توجد طلبات للعرض.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = rows.map(o => {
+        tbody.innerHTML = rows.length ? rows.map(o => {
           const cStage = getCustomStage(o);
           const sIdx = getStageIdx(o);
           const label = cStage || ORDER_STAGES[sIdx] || ORDER_STAGES[0];
-          const sid = esc(o.id);
+          return "<tr data-id='" + esc(o.id) + "'>" +
+            "<td><div class='code-badge'>" + esc(o.id) + "</div><br><small>" + esc(o.createdAt || "-") + "</small></td>" +
+            "<td><strong>" + esc(o.customerName || "-") + "</strong><br>" + esc(o.phone || "-") + "</td>" +
+            "<td><strong>" + esc(o.service || "-") + "</strong><br>الكمية: " + esc(o.qty || 1) + "</td>" +
+            "<td>" + esc(o.notes || "-") + "</td>" +
+            "<td>" + esc(extractDevice(o)) + "</td>" +
+            "<td><div class='stage-box'><span class='stage-chip " + (cStage ? "custom" : "") + "'>" + esc(label) + "</span>" +
+              "<select class='s-select'>" + ORDER_STAGES.map((st, i) => "<option value='" + i + "'" + (!cStage && sIdx === i ? " selected" : "") + ">" + st + "</option>").join("") + "</select>" +
+              "<input type='text' class='s-custom' value='" + esc(cStage) + "' />" +
+              "<div class='actions-row'><button type='button' class='btn btn-blue btn-sm save-btn' data-id='" + esc(o.id) + "'>حفظ</button><button type='button' class='btn btn-red btn-sm del-btn' data-id='" + esc(o.id) + "'>حذف</button></div></div></td>" +
+          "</tr>";
+        }).join("") : "<tr><td colspan='6' class='empty-cell'>لا توجد طلبات للعرض.</td></tr>";
 
-          return (
-            '<tr data-id="' + sid + '">' +
-              '<td>' +
-                '<div class="code-badge">' + sid + '</div><br />' +
-                '<span style="font-size:11.5px; color:#64748b;">' + esc(o.createdAt || "-") + '</span>' +
-              '</td>' +
-              '<td>' +
-                '<strong>' + esc(o.customerName || "-") + '</strong><br />' +
-                '<span>تليفون: ' + esc(o.phone || "-") + '</span><br />' +
-                '<span style="font-size:11.5px; color:#64748b;">آخر: ' + esc(o.secondPhone || "-") + '</span><br />' +
-                '<span style="font-size:11.5px;">' + esc(o.address || "-") + '</span>' +
-              '</td>' +
-              '<td>' +
-                '<strong>' + esc(o.service || "-") + '</strong><br />' +
-                '<span>الكمية: ' + esc(o.qty || 1) + '</span>' +
-              '</td>' +
-              '<td>' +
-                '<div>' + esc(o.notes || "لا توجد ملاحظات") + '</div>' +
-                '<div style="font-size:11.5px; color:#2563eb; margin-top:3px;">ملف: ' + esc(o.fileName || "لا يوجد") + '</div>' +
-              '</td>' +
-              '<td>' +
-                '<div>' + esc(extractDevice(o)) + '</div>' +
-                '<div style="font-size:11.5px; color:#64748b;">' + esc(extractCountry(o) + " - " + extractGovernorate(o)) + '</div>' +
-              '</td>' +
-              '<td>' +
-                '<div class="stage-box">' +
-                  '<span class="stage-chip ' + (cStage ? "custom" : "") + '">' + esc(label) + '</span>' +
-                  '<select class="s-select">' +
-                    ORDER_STAGES.map((st, idx) => (
-                      '<option value="' + idx + '" ' + (!cStage && sIdx === idx ? "selected" : "") + '>' + st + '</option>'
-                    )).join("") +
-                  '</select>' +
-                  '<input type="text" class="s-custom" placeholder="حالة مخصصة (اختياري)" value="' + esc(cStage) + '" />' +
-                  '<div class="actions-row">' +
-                    '<button type="button" class="btn btn-blue btn-sm save-btn" data-id="' + sid + '">حفظ</button>' +
-                    '<button type="button" class="btn btn-red btn-sm del-btn" data-id="' + sid + '">حذف</button>' +
-                  '</div>' +
-                '</div>' +
-              '</td>' +
-            '</tr>'
-          );
-        }).join("");
+        tbody.querySelectorAll(".save-btn").forEach(btn => {
+          btn.onclick = async () => {
+            const id = btn.getAttribute("data-id");
+            const tr = btn.closest("tr");
+            const idx = Number(tr.querySelector(".s-select").value || 0);
+            const custom = tr.querySelector(".s-custom").value.trim();
+            const nextOrders = state.orders.map(o => String(o.id) === id ? Object.assign({}, o, { stageIndex: idx, customStage: custom, stage: custom || ORDER_STAGES[idx] }) : o);
+            const nextSnap = Object.assign({}, state, { orders: nextOrders });
+            await persistState(nextSnap);
+            renderAll(nextSnap);
+            showAlert("تم حفظ حالة الطلب.", true);
+          };
+        });
 
         tbody.querySelectorAll(".del-btn").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const id = String(btn.getAttribute("data-id") || "");
+          btn.onclick = async () => {
+            const id = btn.getAttribute("data-id");
             const target = state.orders.find(o => String(o.id) === id);
             if (!target) return;
-
             const nextSnap = Object.assign({}, state, {
               orders: state.orders.filter(o => String(o.id) !== id),
-              deletedOrders: [Object.assign({}, target, { deletedAt: new Date().toLocaleString("ar-EG") })].concat(
-                state.deletedOrders.filter(o => String(o.id) !== id)
-              )
+              deletedOrders: [Object.assign({}, target, { deletedAt: new Date().toLocaleString("ar-EG") })].concat(state.deletedOrders)
             });
-            state = nextSnap;
-            saveLocal(nextSnap);
-            renderAll(nextSnap);
             await persistState(nextSnap);
-          });
+            renderAll(nextSnap);
+          };
         });
       }
 
       function renderTrash(snap) {
         const tbody = document.getElementById("trashBody");
         if (!tbody) return;
-        if (!snap.deletedOrders.length) {
-          tbody.innerHTML = '<tr><td colspan="4" class="empty-cell">سلة المحذوفات فارغة.</td></tr>';
-          return;
-        }
-
-        tbody.innerHTML = snap.deletedOrders.map(o => {
-          const sid = esc(o.id);
-          return (
-            '<tr>' +
-              '<td><div class="code-badge">' + sid + '</div><br /><span style="font-size:11.5px; color:#64748b;">' + esc(o.deletedAt || o.createdAt || "-") + '</span></td>' +
-              '<td><strong>' + esc(o.customerName || "-") + '</strong><br /><span>' + esc(o.phone || "-") + '</span></td>' +
-              '<td>' + esc((o.service || "-") + " × " + (o.qty || 1)) + '</td>' +
-              '<td>' +
-                '<div class="actions-row">' +
-                  '<button type="button" class="btn btn-green btn-sm res-btn" data-id="' + sid + '">استرجاع</button>' +
-                  '<button type="button" class="btn btn-red btn-sm perm-btn" data-id="' + sid + '">حذف نهائي</button>' +
-                '</div>' +
-              '</td>' +
-            '</tr>'
-          );
-        }).join("");
+        tbody.innerHTML = (snap.deletedOrders || []).length ? snap.deletedOrders.map(o =>
+          "<tr><td><div class='code-badge'>" + esc(o.id) + "</div></td><td>" + esc(o.customerName || "-") + "</td><td>" + esc(o.service || "-") + "</td>" +
+          "<td><div class='actions-row'><button type='button' class='btn btn-green btn-sm res-btn' data-id='" + esc(o.id) + "'>استرجاع</button><button type='button' class='btn btn-red btn-sm perm-btn' data-id='" + esc(o.id) + "'>حذف نهائي</button></div></td></tr>"
+        ).join("") : "<tr><td colspan='4' class='empty-cell'>سلة المحذوفات فارغة.</td></tr>";
 
         tbody.querySelectorAll(".res-btn").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const id = String(btn.getAttribute("data-id") || "");
-            const target = state.deletedOrders.find(o => String(o.id) === id);
-            if (!target) return;
-            const restored = Object.assign({}, target, { updatedTimestamp: Date.now() });
-            delete restored.deletedAt;
-
+          btn.onclick = async () => {
+            const id = btn.getAttribute("data-id");
+            const item = state.deletedOrders.find(o => String(o.id) === id);
+            if (!item) return;
             const nextSnap = Object.assign({}, state, {
-              orders: mergeOrdersLatestWins([restored], state.orders, new Set(), new Map()),
+              orders: [item].concat(state.orders),
               deletedOrders: state.deletedOrders.filter(o => String(o.id) !== id)
             });
-            state = nextSnap;
-            saveLocal(nextSnap);
-            renderAll(nextSnap);
             await persistState(nextSnap);
-          });
+            renderAll(nextSnap);
+          };
         });
 
         tbody.querySelectorAll(".perm-btn").forEach(btn => {
-          btn.addEventListener("click", async () => {
-            const id = String(btn.getAttribute("data-id") || "");
+          btn.onclick = async () => {
+            const id = btn.getAttribute("data-id");
             const nextSnap = Object.assign({}, state, {
-              orders: state.orders.filter(o => String(o.id) !== id),
               deletedOrders: state.deletedOrders.filter(o => String(o.id) !== id),
               permanentDeletedIds: Array.from(new Set(state.permanentDeletedIds.concat(id)))
             });
-            state = nextSnap;
-            saveLocal(nextSnap);
-            renderAll(nextSnap);
             await persistState(nextSnap);
-          });
+            renderAll(nextSnap);
+          };
         });
       }
-
-      (function attachAdminOrderSaveHandler() {
-        const ordersBody = document.getElementById("ordersBody");
-        if (!ordersBody || ordersBody.dataset.saveBound === "1") return;
-        ordersBody.dataset.saveBound = "1";
-
-        ordersBody.addEventListener("click", async (e) => {
-          const btn = e.target.closest(".save-btn");
-          if (!btn) return;
-
-          const id = String(btn.getAttribute("data-id") || "").trim();
-          const tr = btn.closest("tr");
-          if (!tr || !id) return;
-
-          const selectEl = tr.querySelector(".s-select");
-          const customEl = tr.querySelector(".s-custom");
-          const idx = Number(selectEl ? selectEl.value : 0);
-          const customVal = String(customEl ? customEl.value : "").trim();
-          const baseVal = (typeof ORDER_STAGES !== "undefined" && ORDER_STAGES[idx]) || "تم استلام الطلب";
-          const newLabel = customVal || baseVal;
-          const nowTs = Date.now();
-
-          let found = false;
-          const nextOrders = (state.orders || []).map((item) => {
-            const itemId = String((item && (item.id || item.orderId || item.code)) || "").trim();
-            if (itemId !== id) return item;
-            found = true;
-            return Object.assign({}, item, {
-              stageIndex: idx,
-              stage: newLabel,
-              status: newLabel,
-              customStage: customVal,
-              updatedAt: new Date().toLocaleString("ar-EG"),
-              updatedTimestamp: nowTs
-            });
-          });
-
-          if (!found) {
-            showAlert("تعذر العثور على الطلب بكود " + id, false);
-            return;
-          }
-
-          const nextSnap = Object.assign({}, state, { orders: nextOrders });
-          state = nextSnap;
-          saveLocal(nextSnap);
-          renderAll(nextSnap);
-          await persistState(nextSnap);
-        });
-      })();
 
       function renderVisitors(snap) {
         const vBody = document.getElementById("visitorsBody");
         if (!vBody) return;
-
-        const chosenIso = visitorDatePicker && visitorDatePicker.value
-          ? visitorDatePicker.value
-          : formatIsoDate(new Date());
-        const actualTodayIso = formatIsoDate(new Date());
-
-        let list = snap.visitorLogs || [];
-        if (visitorMode === "DAY") {
-          list = list.filter(v => isSameDayAsIso(v, chosenIso));
-          if (visitorsHeading) {
-            visitorsHeading.textContent = chosenIso === actualTodayIso
-              ? "زوار اليوم (" + chosenIso + ")"
-              : "زوار يوم " + chosenIso;
-          }
-        } else if (visitorsHeading) {
-          visitorsHeading.textContent = "سجل الزيارات (كل الأيام)";
-        }
-
-        if (!list.length) {
-          vBody.innerHTML = '<tr><td colspan="5" class="empty-cell">لا توجد زيارات مسجلة في هذا اليوم.</td></tr>';
-          return;
-        }
-
-        vBody.innerHTML = list.slice(0, 120).map(v => (
-          '<tr>' +
-            '<td>' + esc(v.visitedAt || "-") + '</td>' +
-            '<td>' + esc(v.page || "-") + '</td>' +
-            '<td>' + esc(extractDevice(v)) + '</td>' +
-            '<td>' + esc(extractCountry(v)) + '</td>' +
-            '<td>' + esc(extractGovernorate(v)) + '</td>' +
-          '</tr>'
-        )).join("");
+        const iso = visitorDatePicker?.value || formatIsoDate(new Date());
+        const list = visitorMode === "DAY" ? (snap.visitorLogs || []).filter(v => isSameDayAsIso(v, iso)) : (snap.visitorLogs || []);
+        vBody.innerHTML = list.length ? list.slice(0, 120).map(v => "<tr><td>" + esc(v.visitedAt || "-") + "</td><td>" + esc(v.page || "-") + "</td><td>" + esc(extractDevice(v)) + "</td><td>" + esc(extractCountry(v)) + "</td><td>" + esc(extractGovernorate(v)) + "</td></tr>").join("") : "<tr><td colspan='5' class='empty-cell'>لا توجد زيارات مسجلة.</td></tr>";
       }
 
       function renderLoginLogs(snap) {
         const lBody = document.getElementById("loginLogsBody");
         if (!lBody) return;
-
-        const chosenIso = loginDatePicker && loginDatePicker.value
-          ? loginDatePicker.value
-          : formatIsoDate(new Date());
-        const actualTodayIso = formatIsoDate(new Date());
-
-        let list = snap.loginLogs || [];
-        if (loginMode === "DAY") {
-          list = list.filter(l => isSameDayAsIso(l, chosenIso));
-          if (loginLogsHeading) {
-            loginLogsHeading.textContent = chosenIso === actualTodayIso
-              ? "سجل تسجيلات الدخول — اليوم (" + chosenIso + ")"
-              : "سجل تسجيلات الدخول — يوم " + chosenIso;
-          }
-        } else if (loginLogsHeading) {
-          loginLogsHeading.textContent = "سجل تسجيلات الدخول";
-        }
-
-        if (!list.length) {
-          lBody.innerHTML = '<tr><td colspan="5" class="empty-cell">لا توجد تسجيلات دخول في هذا اليوم.</td></tr>';
-          return;
-        }
-
-        lBody.innerHTML = list.slice(0, 100).map(l => (
-          '<tr>' +
-            '<td>' + esc(l.loggedAt || l.time || l.date || "-") + '</td>' +
-            '<td>' + esc(l.user || l.phone || "-") + '</td>' +
-            '<td>' + esc(extractDevice(l)) + '</td>' +
-            '<td>' + esc(extractCountry(l)) + '</td>' +
-            '<td>' + esc(extractGovernorate(l)) + '</td>' +
-          '</tr>'
-        )).join("");
+        const iso = loginDatePicker?.value || formatIsoDate(new Date());
+        const list = loginMode === "DAY" ? (snap.loginLogs || []).filter(l => isSameDayAsIso(l, iso)) : (snap.loginLogs || []);
+        lBody.innerHTML = list.length ? list.slice(0, 100).map(l => "<tr><td>" + esc(l.loggedAt || "-") + "</td><td>" + esc(l.user || l.phone || "-") + "</td><td>" + esc(extractDevice(l)) + "</td><td>" + esc(extractCountry(l)) + "</td><td>" + esc(extractGovernorate(l)) + "</td></tr>").join("") : "<tr><td colspan='5' class='empty-cell'>لا توجد تسجيلات دخول.</td></tr>";
       }
 
       function renderUsers(snap) {
         const uBody = document.getElementById("usersBody");
         if (!uBody) return;
-
-        const chosenIso = accountDatePicker && accountDatePicker.value
-          ? accountDatePicker.value
-          : formatIsoDate(new Date());
-        const actualTodayIso = formatIsoDate(new Date());
-
-        let list = snap.users || [];
-        if (accountMode === "DAY") {
-          list = list.filter(u => isSameDayAsIso(u, chosenIso));
-          if (accountsHeading) {
-            accountsHeading.textContent = chosenIso === actualTodayIso
-              ? "الحسابات المنشأة — اليوم (" + chosenIso + ")"
-              : "الحسابات المنشأة — يوم " + chosenIso;
-          }
-        } else if (accountsHeading) {
-          accountsHeading.textContent = "الحسابات المنشأة";
-        }
-
-        if (!list.length) {
-          uBody.innerHTML = '<tr><td colspan="7" class="empty-cell">لا توجد حسابات منشأة في هذا اليوم.</td></tr>';
-          return;
-        }
-
-        uBody.innerHTML = list.map(u => (
-          '<tr>' +
-            '<td>' + esc(u.createdAt || u.registeredAt || u.date || "-") + '</td>' +
-            '<td>' + esc(u.name || "-") + '</td>' +
-            '<td>' + esc(u.phone || "-") + '</td>' +
-            '<td>' + esc(u.role || "مستخدم") + '</td>' +
-            '<td>' + esc(extractDevice(u)) + '</td>' +
-            '<td>' + esc(extractCountry(u)) + '</td>' +
-            '<td>' + esc(extractGovernorate(u)) + '</td>' +
-          '</tr>'
-        )).join("");
+        const iso = accountDatePicker?.value || formatIsoDate(new Date());
+        const list = accountMode === "DAY" ? (snap.users || []).filter(u => isSameDayAsIso(u, iso)) : (snap.users || []);
+        uBody.innerHTML = list.length ? list.map(u => "<tr><td>" + esc(u.createdAt || "-") + "</td><td>" + esc(u.name || "-") + "</td><td>" + esc(u.phone || "-") + "</td><td>" + esc(u.role || "مستخدم") + "</td><td>" + esc(extractDevice(u)) + "</td><td>" + esc(extractCountry(u)) + "</td><td>" + esc(extractGovernorate(u)) + "</td></tr>").join("") : "<tr><td colspan='7' class='empty-cell'>لا توجد حسابات منشأة.</td></tr>";
       }
 
       function renderAll(snap) {
         renderTenCards(snap);
+        renderAdminOrders();
         renderOrders(snap);
         renderTrash(snap);
         renderVisitors(snap);
@@ -1567,151 +1126,60 @@
       }
 
       async function loadAndRender() {
-        const snap = await fetchAllData();
+        const snap = await fetchCloudOrders(readLocal());
+        saveLocal(snap);
+        state = snap;
+        if (syncStatusText) syncStatusText.textContent = "تم تحميل البيانات (" + snap.orders.length + " طلب) - الأدمن: " + (activeAdminName || "مقفول");
         renderAll(snap);
       }
 
-      if (visitorDatePicker) {
-        visitorDatePicker.addEventListener("change", () => {
-          visitorMode = "DAY";
-          renderVisitors(state);
-        });
-      }
+      document.getElementById("todayVisitorsBtn")?.addEventListener("click", () => { visitorMode = "DAY"; if (visitorDatePicker) visitorDatePicker.value = formatIsoDate(new Date()); renderVisitors(state); });
+      document.getElementById("allVisitorsBtn")?.addEventListener("click", () => { visitorMode = "ALL"; renderVisitors(state); });
+      visitorDatePicker?.addEventListener("change", () => { visitorMode = "DAY"; renderVisitors(state); });
 
-      if (todayVisitorsBtn) {
-        todayVisitorsBtn.addEventListener("click", () => {
-          visitorMode = "DAY";
-          if (visitorDatePicker) visitorDatePicker.value = formatIsoDate(new Date());
-          renderVisitors(state);
-        });
-      }
+      document.getElementById("todayLoginsBtn")?.addEventListener("click", () => { loginMode = "DAY"; if (loginDatePicker) loginDatePicker.value = formatIsoDate(new Date()); renderLoginLogs(state); });
+      document.getElementById("allLoginsBtn")?.addEventListener("click", () => { loginMode = "ALL"; renderLoginLogs(state); });
+      loginDatePicker?.addEventListener("change", () => { loginMode = "DAY"; renderLoginLogs(state); });
 
-      if (allVisitorsBtn) {
-        allVisitorsBtn.addEventListener("click", () => {
-          visitorMode = "ALL";
-          renderVisitors(state);
-        });
-      }
+      document.getElementById("todayAccountsBtn")?.addEventListener("click", () => { accountMode = "DAY"; if (accountDatePicker) accountDatePicker.value = formatIsoDate(new Date()); renderUsers(state); });
+      document.getElementById("allAccountsBtn")?.addEventListener("click", () => { accountMode = "ALL"; renderUsers(state); });
+      accountDatePicker?.addEventListener("change", () => { accountMode = "DAY"; renderUsers(state); });
 
-      if (loginDatePicker) {
-        loginDatePicker.addEventListener("change", () => {
-          loginMode = "DAY";
-          renderLoginLogs(state);
-        });
-      }
+      searchInput?.addEventListener("input", () => renderOrders(state));
+      stageFilter?.addEventListener("change", () => renderOrders(state));
+      refreshBtn?.addEventListener("click", loadAndRender);
 
-      if (todayLoginsBtn) {
-        todayLoginsBtn.addEventListener("click", () => {
-          loginMode = "DAY";
-          if (loginDatePicker) loginDatePicker.value = formatIsoDate(new Date());
-          renderLoginLogs(state);
-        });
-      }
-
-      if (allLoginsBtn) {
-        allLoginsBtn.addEventListener("click", () => {
-          loginMode = "ALL";
-          renderLoginLogs(state);
-        });
-      }
-
-      if (accountDatePicker) {
-        accountDatePicker.addEventListener("change", () => {
-          accountMode = "DAY";
-          renderUsers(state);
-        });
-      }
-
-      if (todayAccountsBtn) {
-        todayAccountsBtn.addEventListener("click", () => {
-          accountMode = "DAY";
-          if (accountDatePicker) accountDatePicker.value = formatIsoDate(new Date());
-          renderUsers(state);
-        });
-      }
-
-      if (allAccountsBtn) {
-        allAccountsBtn.addEventListener("click", () => {
-          accountMode = "ALL";
-          renderUsers(state);
-        });
-      }
+      emptyTrashBtn?.addEventListener("click", async () => {
+        if (!state.deletedOrders.length) return;
+        const nextSnap = Object.assign({}, state, { deletedOrders: [] });
+        await persistState(nextSnap);
+        renderAll(nextSnap);
+      });
 
       document.querySelectorAll(".stat-card").forEach(card => {
         card.addEventListener("click", () => {
           const filterVal = card.getAttribute("data-filter");
-          if (filterVal && stageFilter) {
-            stageFilter.value = filterVal;
-            renderOrders(state);
-          }
-          const jumpId = card.getAttribute("data-jump");
-          if (jumpId === "visitorsSection") {
-            visitorMode = "DAY";
-            if (visitorDatePicker) visitorDatePicker.value = formatIsoDate(new Date());
-            renderVisitors(state);
-          }
-          if (jumpId === "loginLogsSection") {
-            loginMode = "DAY";
-            if (loginDatePicker) loginDatePicker.value = formatIsoDate(new Date());
-            renderLoginLogs(state);
-          }
-          const targetEl = jumpId ? document.getElementById(jumpId) : null;
-          if (targetEl) {
-            targetEl.scrollIntoView({ behavior: "smooth", block: "start" });
-          }
+          if (filterVal && stageFilter) { stageFilter.value = filterVal; renderOrders(state); }
+          const el = document.getElementById(card.getAttribute("data-jump"));
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
         });
       });
 
-      if (refreshBtn) {
-        refreshBtn.addEventListener("click", async () => {
-          refreshBtn.disabled = true;
-          try {
-            await loadAndRender();
-            showAlert("تم تحديث وسحب البيانات بنجاح.", true);
-          } finally {
-            refreshBtn.disabled = false;
-          }
-        });
-      }
-
-      if (searchInput) searchInput.addEventListener("input", () => renderOrders(state));
-      if (stageFilter) stageFilter.addEventListener("change", () => renderOrders(state));
-
-      if (emptyTrashBtn) {
-        emptyTrashBtn.addEventListener("click", async () => {
-          if (!state.deletedOrders.length) return;
-          const ids = state.deletedOrders.map(o => String(o.id));
-          const nextSnap = Object.assign({}, state, {
-            deletedOrders: [],
-            permanentDeletedIds: Array.from(new Set(state.permanentDeletedIds.concat(ids)))
-          });
-          state = nextSnap;
-          saveLocal(nextSnap);
-          renderAll(nextSnap);
-          await persistState(nextSnap);
-        });
-      }
-
       (async function init() {
-        if (isVerified() && gateOverlay) {
-          gateOverlay.classList.add("hidden");
-        }
+        setVerified(false);
         await loadAndRender();
-        Promise.all([detectGeo(), detectDeviceDetailed()]).then(() => renderAll(state));
       })();
     })();
   </script>
+
   <footer style="text-align: center; padding: 22px 16px; margin-top: 30px; border-top: 1px solid rgba(15, 118, 110, 0.18); background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(241, 245, 249, 0.98));">
     <p style="font-size: 13.5px; color: #1e293b; margin: 0 0 8px; font-weight: 600;">
       مطبعة كتب برايل – Creative Art © جميع الحقوق محفوظة
     </p>
-
     <p style="font-size: 13.5px; color: #334155; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
       <span>&lt; Developed By&gt;</span>
-      <a href="https://wa.me/201044010852?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%82%D8%B9" target="_blank" rel="noopener noreferrer"
-         style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(21, 128, 61, 0.12); color: #15803d; font-weight: 700; text-decoration: none; border: 1px solid rgba(21, 128, 61, 0.28); transition: all 0.2s ease;"
-         onmouseover="this.style.backgroundColor='#15803d'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)';"
-         onmouseout="this.style.backgroundColor='rgba(21, 128, 61, 0.12)'; this.style.color='#15803d'; this.style.transform='translateY(0)';">
+      <a href="https://wa.me/201044010852" target="_blank" rel="noopener noreferrer"
+         style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(21, 128, 61, 0.12); color: #15803d; font-weight: 700; text-decoration: none; border: 1px solid rgba(21, 128, 61, 0.28);">
         <span>💬</span>
         <span>mohamed</span>
       </a>
@@ -1719,4 +1187,4 @@
     </p>
   </footer>
 </body>
-</html>
+</html>ٍ

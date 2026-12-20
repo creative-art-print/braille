@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>تسجيل الدخول / إنشاء حساب - Creative Art</title>
+  <title>تسجيل الدخول - Creative Art</title>
   <style>
     :root {
       --primary: #1d4ed8;
       --primary-dark: #1e3a8a;
       --accent: #38bdf8;
       --surface: #ffffff;
-      --surface-soft: #f8fafc;
       --ink: #0f172a;
       --muted: #475569;
       --border: #e2e8f0;
@@ -27,32 +26,16 @@
       }
     }
 
-    @keyframes subtleGlow {
-      0%, 100% {
-        box-shadow: 0 14px 34px rgba(15, 23, 42, 0.14), 0 0 0 0 rgba(56, 189, 248, 0.22);
-      }
-      50% {
-        box-shadow: 0 18px 40px rgba(15, 23, 42, 0.2), 0 0 24px 4px rgba(56, 189, 248, 0.16);
-      }
-    }
-
-    @keyframes floatSlow {
-      0%, 100% {
-        transform: translateY(0px);
-      }
-      50% {
-        transform: translateY(-4px);
-      }
-    }
-
     body {
       margin: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
       background: #f1f5f9;
       font-family: Tahoma, Arial, sans-serif;
       color: var(--ink);
     }
 
-    /* السطر العلوي بنفس شكل ولون السطر المعتمد */
     header.navbar {
       display: flex;
       flex-direction: row;
@@ -101,11 +84,6 @@
       line-height: 1.4;
       color: #ffffff;
       white-space: nowrap;
-      transition: transform 0.2s ease;
-    }
-
-    .navbar nav ul li:hover {
-      transform: translateY(-2px);
     }
 
     .navbar nav ul li a {
@@ -120,25 +98,28 @@
     }
 
     .navbar nav ul li::marker {
-      color: #38bdf8;
+      color: var(--accent);
       font-size: 18px;
     }
 
-    .auth-page {
-      max-width: 500px;
-      margin: 34px auto 48px;
-      padding: 0 16px;
-      animation: fadeSlideUp 0.65s ease-out both;
+    .auth-wrapper {
+      flex: 1;
+      display: grid;
+      place-items: center;
+      padding: 34px 16px;
     }
 
     .auth-card {
       position: relative;
       overflow: hidden;
+      width: 100%;
+      max-width: 470px;
       background: var(--surface);
-      padding: 30px 26px;
       border-radius: 22px;
+      padding: 32px 28px;
       border: 1px solid var(--border);
-      animation: subtleGlow 3.6s infinite ease-in-out;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.14);
+      animation: fadeSlideUp 0.55s ease-out both;
       --mx: 50%;
       --my: 50%;
     }
@@ -156,230 +137,197 @@
       z-index: 1;
     }
 
-    .auth-header-banner {
-      background: linear-gradient(135deg, rgba(15, 23, 42, 0.95), rgba(30, 58, 138, 0.9));
-      color: #ffffff;
-      border-radius: 16px;
-      padding: 18px 16px;
-      margin-bottom: 20px;
+    .brand-head {
       text-align: center;
-      border: 1px solid rgba(148, 163, 184, 0.25);
+      margin-bottom: 22px;
     }
 
-    .brand-logo {
-      text-align: center;
+    .brand-head img {
+      height: 54px;
+      width: auto;
+      object-fit: contain;
+      background: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
       margin-bottom: 10px;
     }
 
-    .brand-logo img {
-      max-width: 135px;
-      max-height: 82px;
-      object-fit: contain;
-      border-radius: 12px;
-      background: #ffffff;
-      padding: 6px;
-      animation: floatSlow 4.2s ease-in-out infinite;
-    }
-
-    .auth-header-banner h2 {
-      margin: 0 0 4px 0;
-      color: #ffffff;
-      font-size: 24px;
-    }
-
-    .auth-subtitle {
+    .brand-head h1 {
       margin: 0;
-      color: #cbd5e1;
-      font-size: 13.5px;
-      line-height: 1.6;
+      font-size: 24px;
+      color: var(--ink);
     }
 
     .tabs {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 10px;
-      margin-bottom: 20px;
+      gap: 8px;
       background: #f1f5f9;
-      padding: 5px;
-      border-radius: 12px;
+      padding: 6px;
+      border-radius: 13px;
+      margin-bottom: 22px;
+      border: 1px solid var(--border);
     }
 
     .tab-btn {
-      padding: 10px;
-      border: 1px solid transparent;
+      border: none;
       background: transparent;
-      color: #334155;
-      border-radius: 9px;
-      font-size: 14px;
+      padding: 11px;
+      border-radius: 10px;
       font-weight: bold;
+      font-size: 14px;
       cursor: pointer;
+      color: var(--muted);
       font-family: inherit;
       transition: all 0.2s ease;
     }
 
     .tab-btn.active {
-      background: #1d4ed8;
+      background: var(--primary);
       color: #ffffff;
-      border-color: #1d4ed8;
-      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.25);
+      box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22);
     }
 
     .form-group {
       margin-bottom: 15px;
     }
 
-    .form-group label {
+    label {
       display: block;
       margin-bottom: 6px;
+      font-size: 13.5px;
       font-weight: bold;
-      font-size: 14px;
       color: var(--ink);
     }
 
-    .wa-phone-hint {
-      font-size: 11.5px;
-      font-weight: bold;
-      color: #dc2626;
-      margin-right: 4px;
-    }
-
-    .password-wrap {
+    .input-wrap {
       position: relative;
       display: flex;
       align-items: center;
     }
 
-    .password-wrap input {
-      padding-left: 64px;
-    }
-
-    .toggle-pass-btn {
-      position: absolute;
-      left: 8px;
-      background: #eff6ff;
-      color: #1d4ed8;
-      border: 1px solid #bfdbfe;
-      border-radius: 7px;
-      padding: 4px 9px;
-      font-size: 12px;
-      font-weight: bold;
-      cursor: pointer;
-      font-family: inherit;
-    }
-
-    .form-group input {
+    input {
       width: 100%;
-      padding: 11px 13px;
+      padding: 12px 14px;
       border: 1px solid #cbd5e1;
-      border-radius: 10px;
-      font-size: 15px;
+      border-radius: 11px;
+      font-size: 14.5px;
       box-sizing: border-box;
       font-family: inherit;
       background: #ffffff;
       transition: border-color 0.2s ease, box-shadow 0.2s ease;
     }
 
-    .form-group input:focus {
+    input:focus {
       outline: none;
       border-color: var(--primary);
       box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.14);
     }
 
-    .forgot-row {
-      text-align: left;
-      margin-top: 7px;
-    }
-
-    .forgot-link {
-      color: #1d4ed8;
-      font-size: 13px;
-      text-decoration: none;
+    .toggle-pass-btn {
+      position: absolute;
+      left: 10px;
+      border: none;
+      background: #f1f5f9;
+      color: #334155;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 12px;
       font-weight: bold;
+      cursor: pointer;
+      font-family: inherit;
     }
 
-    .forgot-link:hover {
-      text-decoration: underline;
+    .toggle-pass-btn:hover {
+      background: #e2e8f0;
     }
 
-    .btn-submit {
+    .submit-btn {
       width: 100%;
       padding: 13px;
       border: none;
       border-radius: 11px;
-      background: #2563eb;
+      background: var(--primary);
       color: #ffffff;
       font-size: 15px;
       font-weight: bold;
       cursor: pointer;
       font-family: inherit;
-      margin-top: 10px;
-      box-shadow: 0 10px 20px rgba(37, 99, 235, 0.26);
-      transition: transform 0.2s ease, opacity 0.2s ease, background 0.2s ease;
+      margin-top: 6px;
+      box-shadow: 0 10px 20px rgba(29, 78, 216, 0.22);
+      transition: transform 0.2s ease, background 0.2s ease;
     }
 
-    .btn-submit:hover:not(:disabled) {
-      background: #1d4ed8;
-      transform: translateY(-2px);
+    .submit-btn:hover:not(:disabled) {
+      background: var(--primary-dark);
+      transform: translateY(-1px);
     }
 
-    .btn-submit:disabled {
+    .submit-btn:disabled {
       background: #94a3b8;
       cursor: not-allowed;
+      box-shadow: none;
     }
 
-    .error-msg {
-      color: #dc2626;
+    .msg-error,
+    .msg-status {
+      margin-top: 12px;
+      padding: 11px 13px;
+      border-radius: 11px;
       font-size: 13.5px;
-      margin-top: 8px;
-      display: none;
       font-weight: bold;
-    }
-
-    .status-msg {
-      color: #15803d;
-      background: #ecfdf5;
-      border: 1px solid #86efac;
-      padding: 9px 12px;
-      border-radius: 10px;
-      font-size: 13px;
-      margin-top: 10px;
-      display: none;
-      font-weight: bold;
-    }
-
-    .site-footer {
       text-align: center;
-      color: #475569;
-      font-size: 13px;
+      display: none;
+      line-height: 1.6;
+    }
+
+    .msg-error {
+      background: #fef2f2;
+      color: #b91c1c;
+      border: 1px solid #fecaca;
+    }
+
+    .msg-status {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border: 1px solid #bfdbfe;
+    }
+
+    .helper-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
       margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .helper-links a {
+      color: var(--primary);
+      text-decoration: none;
+      font-weight: bold;
+    }
+
+    .helper-links a:hover {
+      text-decoration: underline;
     }
 
     @media (max-width: 768px) {
       header.navbar {
-        flex-wrap: wrap !important;
-        gap: 10px !important;
-        padding: 10px 14px !important;
+        flex-wrap: wrap;
+        gap: 10px;
+        padding: 10px 14px;
       }
       .navbar nav ul {
-        gap: 14px !important;
-        padding: 0 14px 0 0 !important;
+        gap: 14px;
+        padding: 0 14px 0 0;
       }
       .navbar nav ul li {
-        font-size: 14px !important;
-      }
-      .navbar nav ul li::marker {
-        font-size: 15px !important;
-      }
-    }
-
-    @media (prefers-reduced-motion: reduce) {
-      .auth-page,
-      .auth-card,
-      .brand-logo img,
-      .tab-btn,
-      .btn-submit {
-        animation: none !important;
-        transition: none !important;
+        font-size: 14px;
       }
     }
   </style>
@@ -401,98 +349,101 @@
     </nav>
   </header>
 
-  <div class="auth-page">
-    <div class="auth-card" id="authSpotlightCard">
-      <div class="auth-header-banner">
-        <div class="brand-logo">
-          <img src="logo.png" alt="Creative Art Logo" onerror="this.style.display='none'" />
-        </div>
-        <h2>Creative Art</h2>
-        <p class="auth-subtitle">سجّل دخولك أو أنشئ حسابك لمتابعة طلباتك وخدمات برايل والتصميم</p>
+  <main class="auth-wrapper">
+    <section class="auth-card" id="authCard">
+      <div class="brand-head">
+        <img src="logo.png" alt="Creative Art" onerror="this.style.display='none'" />
+        <h1>تسجيل الدخول</h1>
       </div>
 
       <div class="tabs">
         <button type="button" class="tab-btn active" id="tabLogin">تسجيل الدخول</button>
-        <button type="button" class="tab-btn" id="tabRegister">إنشاء حساب جديد</button>
+        <button type="button" class="tab-btn" id="tabRegister">إنشاء حساب</button>
       </div>
 
-      <form id="loginForm">
+      <form id="loginForm" novalidate>
         <div class="form-group">
-          <label for="loginPhone">رقم التليفون أو الاسم</label>
-          <input type="text" id="loginPhone" placeholder="اكتب رقم التليفون أو الاسم" />
+          <label for="loginPhone">اسم المستخدم أو رقم التليفون</label>
+          <input type="text" id="loginPhone" placeholder="اسم المستخدم أو رقم الهاتف" dir="auto" required autocomplete="username" />
         </div>
+
         <div class="form-group">
           <label for="loginPassword">كلمة المرور</label>
-          <div class="password-wrap">
-            <input type="password" id="loginPassword" placeholder="اكتب كلمة المرور" />
+          <div class="input-wrap">
+            <input type="password" id="loginPassword" placeholder="أدخل كلمة المرور" required autocomplete="current-password" />
             <button type="button" class="toggle-pass-btn" data-target="loginPassword">إظهار</button>
           </div>
-          <div class="forgot-row">
-            <a href="forgot-password.html" class="forgot-link">هل نسيت كلمة السر؟</a>
-          </div>
         </div>
-        <div class="error-msg" id="loginError">رقم التليفون أو الاسم أو كلمة المرور غير صحيحة.</div>
-        <div class="status-msg" id="loginStatus">جاري التحقق من الحساب...</div>
-        <button type="submit" class="btn-submit" id="loginSubmitBtn">تسجيل الدخول والمتابعة</button>
+
+        <button type="submit" class="submit-btn" id="loginSubmitBtn">دخول</button>
+        <div class="msg-status" id="loginStatus"></div>
+        <div class="msg-error" id="loginError">بيانات الدخول غير صحيحة.</div>
       </form>
 
-      <form id="registerForm" style="display: none;">
+      <form id="registerForm" style="display: none;" novalidate>
         <div class="form-group">
           <label for="regName">الاسم الكامل</label>
-          <input type="text" id="regName" placeholder="اكتب اسمك الكامل" />
+          <input type="text" id="regName" placeholder="اكتب اسمك" required />
         </div>
+
         <div class="form-group">
-          <label for="regPhone">رقم التليفون <span class="wa-phone-hint">( برجاء أن يكون ع هذا الرقم واتساب )</span></label>
-          <input type="tel" id="regPhone" placeholder="مثال: 01012345678" />
+          <label for="regPhone">رقم التليفون</label>
+          <input type="tel" id="regPhone" placeholder="مثال: 01012345678" required />
         </div>
+
+        <div class="form-group">
+          <label for="regAddress">العنوان</label>
+          <input type="text" id="regAddress" placeholder="المحافظة / المدينة / العنوان" required />
+        </div>
+
         <div class="form-group">
           <label for="regPassword">كلمة المرور</label>
-          <div class="password-wrap">
-            <input type="password" id="regPassword" placeholder="4 أحرف أو أرقام على الأقل" />
+          <div class="input-wrap">
+            <input type="password" id="regPassword" placeholder="4 خانات على الأقل" required />
             <button type="button" class="toggle-pass-btn" data-target="regPassword">إظهار</button>
           </div>
         </div>
+
         <div class="form-group">
           <label for="regConfirmPassword">تأكيد كلمة المرور</label>
-          <div class="password-wrap">
-            <input type="password" id="regConfirmPassword" placeholder="أعد كتابة كلمة المرور" />
+          <div class="input-wrap">
+            <input type="password" id="regConfirmPassword" placeholder="أعد كتابة كلمة المرور" required />
             <button type="button" class="toggle-pass-btn" data-target="regConfirmPassword">إظهار</button>
           </div>
         </div>
-        <div class="form-group">
-          <label for="regAddress">العنوان</label>
-          <input type="text" id="regAddress" placeholder="المحافظة / المدينة / العنوان بالتفصيل" />
-        </div>
-        <div class="error-msg" id="registerError">من فضلك أكمل جميع البيانات بشكل صحيح.</div>
-        <div class="status-msg" id="registerStatus">جاري حفظ الحساب على السحابة...</div>
-        <button type="submit" class="btn-submit" id="registerSubmitBtn">إنشاء الحساب والمتابعة للأوردر</button>
+
+        <button type="submit" class="submit-btn" id="registerSubmitBtn">إنشاء حساب</button>
+        <div class="msg-status" id="registerStatus"></div>
+        <div class="msg-error" id="registerError"></div>
       </form>
-    </div>
 
-  <footer style="text-align: center; padding: 22px 16px; margin-top: 30px; border-top: 1px solid rgba(15, 118, 110, 0.18); background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(241, 245, 249, 0.98));">
-  <p style="font-size: 13.5px; color: #1e293b; margin: 0 0 8px; font-weight: 600;">
-    مطبعة كتب برايل – Creative Art © جميع الحقوق محفوظة
-  </p>
+      <div class="helper-links">
+        <a href="order.html">العودة إلى صفحة طلب الأوردر</a>
+        <a href="index.html">الصفحة الرئيسية</a>
+      </div>
+    </section>
+  </main>
 
-  <p style="font-size: 13.5px; color: #334155; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
-    <span>&lt; Developed By&gt;</span>
-    <a href="https://wa.me/201044010852?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%82%D8%B9" target="_blank" rel="noopener noreferrer"
-       style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(21, 128, 61, 0.12); color: #15803d; font-weight: 700; text-decoration: none; border: 1px solid rgba(21, 128, 61, 0.28); transition: all 0.2s ease;"
-       onmouseover="this.style.backgroundColor='#15803d'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)';"
-       onmouseout="this.style.backgroundColor='rgba(21, 128, 61, 0.12)'; this.style.color='#15803d'; this.style.transform='translateY(0)';">
-      <span>💬</span>
-      <span>mohamed</span>
-    </a>
-    <span>&lt;All Copy Rights Reserved @2026&gt;</span>
-  </p>
-</footer>
-  </div>
+  <footer style="text-align: center; padding: 20px 16px; border-top: 1px solid rgba(15, 118, 110, 0.18); background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(241, 245, 249, 0.98));">
+    <p style="font-size: 13.5px; color: #1e293b; margin: 0 0 8px; font-weight: 600;">
+      مطبعة كتب برايل – Creative Art © جميع الحقوق محفوظة
+    </p>
+    <p style="font-size: 13.5px; color: #334155; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
+      <span>&lt; Developed By&gt;</span>
+      <a href="https://wa.me/201044010852?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%82%D8%B9" target="_blank" rel="noopener noreferrer"
+         style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(21, 128, 61, 0.12); color: #15803d; font-weight: 700; text-decoration: none; border: 1px solid rgba(21, 128, 61, 0.28);">
+        <span>💬</span>
+        <span>mohamed</span>
+      </a>
+      <span>&lt;All Copy Rights Reserved @2026&gt;</span>
+    </p>
+  </footer>
 
   <script>
     (function () {
-      const card = document.getElementById("authSpotlightCard");
+      const card = document.getElementById("authCard");
       if (card) {
-        card.addEventListener("pointermove", (e) => {
+        card.addEventListener("pointermove", function (e) {
           const rect = card.getBoundingClientRect();
           const x = ((e.clientX - rect.left) / rect.width) * 100;
           const y = ((e.clientY - rect.top) / rect.height) * 100;
@@ -501,30 +452,31 @@
         });
       }
 
-      document.querySelectorAll(".toggle-pass-btn").forEach((btn) => {
-        btn.addEventListener("click", () => {
+      document.querySelectorAll(".toggle-pass-btn").forEach(function (btn) {
+        btn.addEventListener("click", function () {
           const input = document.getElementById(btn.getAttribute("data-target"));
           if (!input) return;
-          const isHidden = input.type === "password";
-          input.type = isHidden ? "text" : "password";
-          btn.textContent = isHidden ? "إخفاء" : "إظهار";
+          const show = input.type === "password";
+          input.type = show ? "text" : "password";
+          btn.textContent = show ? "إخفاء" : "إظهار";
         });
       });
-    })();
-  </script>
 
-  <script>
-    (function () {
-      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      const ADMIN_PAGE_URL = "admin.html";
+      const ADMIN_SESSION_KEY = "creativeArtAdminLoggedIn";
+      const ACTIVE_ACCOUNT_KEY = "creativeArtActiveUser";
       const USERS_KEY = "creativeArtUsers";
       const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
-      const ACTIVE_ACCOUNT_KEY = "creativeArtActiveAccount";
-      const ADMIN_SESSION_KEY = "creativeArtAdminLoggedIn";
-      const ADMIN_PAGE_URL = "admin.html";
-      const REQUEST_TIMEOUT_MS = 4500;
+      const REQUEST_TIMEOUT_MS = 10000;
+      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      const CLOUD_AUTH_URL = "https://script.google.com/macros/s/AKfycbw-InHWZvlaqSJYpY3v1zBk7aZr_prw21OM2DojfNYRs0EHBzASIFFIcpO5hZ0O4BIr0Q/exec";
 
-      const FIXED_ADMIN_USER = "mohamed creative";
-      const FIXED_ADMIN_PASS = "Mohamed#1234 Art";
+      const FIXED_ADMIN_ACCOUNTS = [
+        { user: "Eid creative", pass: "eid@admin.1", role: "أدمن" },
+        { user: "creative art", pass: "creative art 2019-2020", role: "أدمن" },
+        { user: "mohamed creative", pass: "Mohamed#1234 Art", role: "مدير عام" },
+        { user: "aldarb almunir", pass: "aldarb almunir 2022-2023", role: "أدمن" }
+      ];
 
       const tabLogin = document.getElementById("tabLogin");
       const tabRegister = document.getElementById("tabRegister");
@@ -562,17 +514,22 @@
       function matchesIdentifier(userObj, identifierRaw) {
         const cleanName = normalizeName(identifierRaw);
         const cleanDigits = normalizePhone(identifierRaw);
-
         const nameMatch = Boolean(cleanName) && normalizeName(userObj.name) === cleanName;
         const phoneMatch = cleanDigits.length >= 6 && normalizePhone(userObj.phone) === cleanDigits;
         return nameMatch || phoneMatch;
       }
 
-      function isFixedAdminMatch(identifier, password) {
-        return (
-          normalizeName(identifier) === normalizeName(FIXED_ADMIN_USER) &&
-          String(password || "") === FIXED_ADMIN_PASS
-        );
+      function findFixedAdminMatch(identifier, password) {
+        const cleanId = normalizeName(identifier);
+        const cleanPass = String(password || "").trim();
+        if (!cleanId || !cleanPass) return null;
+
+        return FIXED_ADMIN_ACCOUNTS.find(function (acc) {
+          return (
+            normalizeName(acc.user) === cleanId &&
+            String(acc.pass || "").trim() === cleanPass
+          );
+        }) || null;
       }
 
       function getLocalArray(key) {
@@ -596,21 +553,6 @@
 
       function saveLocalUsers(users) {
         saveLocalArray(USERS_KEY, users);
-      }
-
-      function mergeByKey(primaryArr, secondaryArr, idField) {
-        const map = new Map();
-        (Array.isArray(primaryArr) ? primaryArr : []).forEach(function (item, idx) {
-          const k = item && item[idField] ? String(item[idField]) : "p_" + idx + "_" + JSON.stringify(item);
-          map.set(k, item);
-        });
-        (Array.isArray(secondaryArr) ? secondaryArr : []).forEach(function (item, idx) {
-          const k = item && item[idField] ? String(item[idField]) : "s_" + idx + "_" + JSON.stringify(item);
-          if (!map.has(k)) {
-            map.set(k, item);
-          }
-        });
-        return Array.from(map.values());
       }
 
       async function fetchWithTimeout(url, options, timeoutMs) {
@@ -647,29 +589,16 @@
         saveLocalUsers(users);
         saveLocalArray(LOGIN_LOGS_KEY, loginLogs);
         try {
-          let currentData = {};
-          try {
-            const res = await fetchWithTimeout(NPOINT_URL, { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-            if (res.ok) currentData = await res.json();
-          } catch (getErr) {}
-
-          const mergedUsers = mergeByKey(Array.isArray(currentData.users) ? currentData.users : [], users, "phone");
-          const mergedLogs = mergeByKey(Array.isArray(currentData.loginLogs) ? currentData.loginLogs : [], loginLogs, "id");
-
-          saveLocalUsers(mergedUsers);
-          saveLocalArray(LOGIN_LOGS_KEY, mergedLogs);
-
-          const payload = {
-            orders: Array.isArray(currentData.orders) ? currentData.orders : [],
-            deletedOrders: Array.isArray(currentData.deletedOrders) ? currentData.deletedOrders : [],
-            users: mergedUsers,
-            loginLogs: mergedLogs
-          };
-
-          await fetchWithTimeout(NPOINT_URL, {
+          await fetchWithTimeout(CLOUD_AUTH_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(payload)
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "syncAuth",
+              users: users,
+              loginLogs: loginLogs,
+              updatedTimestamp: Date.now()
+            })
           }, REQUEST_TIMEOUT_MS);
         } catch (e) {}
       }
@@ -681,6 +610,7 @@
           id: "LOG-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
           name: user.name || "مستخدم",
           phone: user.phone || "-",
+          role: user.role || "عميل",
           type: logType || "تسجيل دخول",
           loggedAt: now.toLocaleString("ar-EG"),
           loggedAtDateKey: getCairoDateKey(now)
@@ -706,15 +636,12 @@
         return "order.html";
       }
 
-      function goToTarget(targetUrl) {
-        window.location.assign(targetUrl);
-      }
-
       async function setActiveAndRedirect(user, isAdmin, logType) {
         const safeUser = {
           name: user.name,
           phone: user.phone || "",
           address: user.address || "",
+          role: user.role || (isAdmin ? "أدمن" : "عميل"),
           createdAt: user.createdAt || ""
         };
         try {
@@ -722,12 +649,21 @@
           localStorage.setItem("currentUser", JSON.stringify(safeUser));
           if (isAdmin) {
             localStorage.setItem(ADMIN_SESSION_KEY, "true");
+            sessionStorage.setItem("creativeArtAdminAuth", JSON.stringify({
+              loggedIn: true,
+              name: safeUser.name,
+              role: safeUser.role,
+              at: Date.now()
+            }));
+          } else {
+            localStorage.removeItem(ADMIN_SESSION_KEY);
+            sessionStorage.removeItem("creativeArtAdminAuth");
           }
         } catch (e) {}
 
         const updatedLogs = recordLoginEvent(safeUser, logType || (isAdmin ? "دخول أدمن" : "تسجيل دخول"));
         await syncAuthStateInBackground(getLocalUsers(), updatedLogs);
-        goToTarget(getNextTarget(isAdmin));
+        window.location.assign(getNextTarget(isAdmin));
       }
 
       tabLogin.addEventListener("click", function () {
@@ -763,10 +699,11 @@
           return;
         }
 
-        if (isFixedAdminMatch(identifierInput, passInput)) {
+        const fixedAdmin = findFixedAdminMatch(identifierInput, passInput);
+        if (fixedAdmin) {
           if (loginSubmitBtn) loginSubmitBtn.disabled = true;
           loginStatus.textContent = "تم تسجيل دخول الأدمن بنجاح، جاري التحويل...";
-          await setActiveAndRedirect({ name: FIXED_ADMIN_USER }, true, "دخول أدمن");
+          await setActiveAndRedirect({ name: fixedAdmin.user, role: fixedAdmin.role }, true, "دخول أدمن");
           return;
         }
 
@@ -817,12 +754,7 @@
 
         const localUsers = getLocalUsers().slice();
         const normNewPhone = normalizePhone(phoneVal);
-
-        const alreadyExists = localUsers.some(function (u) {
-          return normalizePhone(u.phone) === normNewPhone;
-        });
-
-        if (alreadyExists) {
+        if (localUsers.some(u => normalizePhone(u.phone) === normNewPhone)) {
           registerError.textContent = "رقم التليفون ده مسجل بحساب بالفعل؛ استخدم تبويب تسجيل الدخول.";
           registerError.style.display = "block";
           return;
