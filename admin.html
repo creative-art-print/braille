@@ -902,7 +902,7 @@
 
         const win = window.open(waUrl, "_blank", "noopener,noreferrer");
         if (!win) {
-          showAlert("تم تنزيل صورة الإيصال. المتصفح منع فتح واتساب تلقائياً — اضغط زر واتساب المدير العام.", true);
+          showAlert("تم تنزيل صورة الإيصال. المتصفح منع فتح واتساب تلقائياً — اضغط زر واتساب.", true);
         }
       }
 
@@ -969,12 +969,13 @@
           (order.notes ? "<div><strong>ملاحظات:</strong> " + esc(order.notes) + "</div>" : "") +
           "<div class='track-url-text'><strong>رابط المتابعة:</strong> " + esc(order.trackUrl) + "</div>" +
           "<div class='actions-row' style='margin-top:10px;'>" +
-            "<a class='btn btn-green btn-sm' href='" + esc(buildManagerWhatsAppUrl(order)) + "' target='_blank' rel='noopener noreferrer'>واتساب المدير العام (01125674811)</a>" +
+            "<a class='btn btn-green btn-sm' id='adminWaBtn' title='المدير العام: " + esc(order.managerPhone || GENERAL_MANAGER_PHONE) + "' href='" + esc(buildManagerWhatsAppUrl(order)) + "' target='_blank' rel='noopener noreferrer'>واتساب</a>" +
             "<button type='button' class='btn btn-purple btn-sm' id='downloadReceiptPngBtn'>تنزيل الإيصال PNG</button>" +
             "<button type='button' class='btn btn-blue btn-sm' id='printReceiptBtn'>طباعة / حفظ الإيصال</button>" +
             "<button type='button' class='btn btn-gray btn-sm' id='copyReceiptBtn'>نسخ الإيصال</button>" +
             "<button type='button' class='btn btn-gray btn-sm' id='closeReceiptBtn'>إغلاق</button>" +
           "</div>";
+        document.getElementById("adminWaBtn")?.addEventListener("click", () => downloadReceiptImage(order));
         document.getElementById("downloadReceiptPngBtn")?.addEventListener("click", () => downloadReceiptImage(order));
         document.getElementById("printReceiptBtn")?.addEventListener("click", () => window.print());
         document.getElementById("copyReceiptBtn")?.addEventListener("click", () => {
