@@ -1277,45 +1277,7 @@
 
         tbody.querySelectorAll(".save-btn").forEach(btn => {
 
-         btn.addEventListener("click", () => {
-    const id = String(btn.getAttribute("data-id") || "");
-    const tr = btn.closest("tr");
-    if (!tr || !id) {
-      alert("مش لاقي الصف!");
-      return;
-    }
-
-    const selectEl = tr.querySelector(".s-select");
-    const customEl = tr.querySelector(".s-custom");
-    const idx = Number(selectEl ? selectEl.value : 0);
-    const customVal = String(customEl ? customEl.value : "").trim();
-    const baseVal = ORDER_STAGES[idx] || ORDER_STAGES[0];
-    const newLabel = customVal || baseVal;
-
-    let found = false;
-    state.orders = state.orders.map(item => {
-      const itemId = String(item.id || item.orderId || item.code || "");
-      if (itemId !== id) return item;
-      found = true;
-      return Object.assign({}, item, {
-        stageIndex: idx,
-        stage: newLabel,
-        status: newLabel,
-        customStage: customVal,
-        updatedAt: new Date().toLocaleString("ar-EG"),
-        updatedTimestamp: Date.now()
-      });
-    });
-
-    if (!found) {
-      alert("خطأ: كود الطلب " + id + " غير مطابق!");
-      return;
-    }
-
-    localStorage.setItem(ORDERS_KEY, JSON.stringify(state.orders));
-    renderAll(state);
-    showAlert("تم الحفظ فعلياً للأوردر " + id + " → " + newLabel, true);
-  });
+         
         });
 
         tbody.querySelectorAll(".del-btn").forEach(btn => {
@@ -1397,6 +1359,55 @@
           });
         });
       }
+      (function attachAdminOrderSaveHandler() {
+  const ordersBody = document.getElementById("ordersBody");
+  if (!ordersBody || ordersBody.dataset.saveBound === "1") return;
+  ordersBody.dataset.saveBound = "1";
+
+  ordersBody.addEventListener("click", (e) => {
+    const btn = e.target.closest(".save-btn");
+    if (!btn) return;
+
+    const id = String(btn.getAttribute("data-id") || "").trim();
+    const tr = btn.closest("tr");
+    if (!tr || !id) return;
+
+    const selectEl = tr.querySelector(".s-select");
+    const customEl = tr.querySelector(".s-custom");
+    const idx = Number(selectEl ? selectEl.value : 0);
+    const customVal = String(customEl ? customEl.value : "").trim();
+    const baseVal = (typeof ORDER_STAGES !== "undefined" && ORDER_STAGES[idx]) || "تم استلام الطلب";
+    const newLabel = customVal || baseVal;
+    const nowTs = Date.now();
+
+    let found = false;
+    state.orders = (state.orders || []).map((item) => {
+      const itemId = String((item && (item.id || item.orderId || item.code)) || "").trim();
+      if (itemId !== id) return item;
+      found = true;
+      return Object.assign({}, item, {
+        stageIndex: idx,
+        stage: newLabel,
+        status: newLabel,
+        customStage: customVal,
+        updatedAt: new Date().toLocaleString("ar-EG"),
+        updatedTimestamp: nowTs
+      });
+    });
+
+    if (!found) {
+      if (typeof showAlert === "function") showAlert("تعذر العثور على الطلب بكود " + id, false);
+      return;
+    }
+
+    localStorage.setItem(ORDERS_KEY, JSON.stringify(state.orders));
+    if (typeof saveLocal === "function") saveLocal(state);
+    if (typeof renderAll === "function") renderAll(state);
+    if (typeof showAlert === "function") {
+      showAlert("تم حفظ حالة الطلب " + id + " ← " + newLabel, true);
+    }
+  });
+})();
 
       function renderVisitors(snap) {
         const vBody = document.getElementById("visitorsBody");
