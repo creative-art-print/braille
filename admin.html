@@ -385,6 +385,7 @@
       </div>
       <div class="actions-row">
         <button type="button" class="btn btn-blue" id="refreshBtn">تحديث وسحب من السحابة</button>
+        <button type="button" class="btn btn-purple" id="pushCloudBtn">رفع للسحابة</button>
         <button type="button" class="btn btn-gray" id="lockBtn">قفل اللوحة</button>
         <a href="order.html" class="btn btn-green">إضافة أوردر</a>
       </div>
@@ -585,7 +586,7 @@
         { username: "mohamed creative", password: "Mohamed#1234 Art" },
         { username: "aldarb almunir", password: "aldarb almunir 2022-2023" }
       ];
-      const REQUEST_TIMEOUT_MS = 8000;
+      const REQUEST_TIMEOUT_MS = 9000;
       const ORDER_STAGES = ["تم استلام الطلب", "قيد التجهيز", "خرج للتوصيل", "تم التوصيل"];
 
       let state = { orders: [], deletedOrders: [], permanentDeletedIds: [], users: [], loginLogs: [], visitorLogs: [] };
@@ -596,6 +597,7 @@
       let loginMode = "ALL";
       let accountMode = "ALL";
       let lastLocalMutationTs = Number(localStorage.getItem(SYNC_TS_KEY) || 0) || 0;
+      let cloudReachable = false;
 
       const gateOverlay = document.getElementById("gateOverlay");
       const gateForm = document.getElementById("gateForm");
@@ -607,6 +609,7 @@
       const gateError = document.getElementById("gateError");
       const lockBtn = document.getElementById("lockBtn");
       const refreshBtn = document.getElementById("refreshBtn");
+      const pushCloudBtn = document.getElementById("pushCloudBtn");
       const searchInput = document.getElementById("searchInput");
       const stageFilter = document.getElementById("stageFilter");
       const aoAdminFilter = document.getElementById("aoAdminFilter");
@@ -782,6 +785,7 @@
       }
 
       async function fetchCloudOrders(localSnap) {
+        cloudReachable = false;
         if (!CLOUD_ORDERS_URL) return localSnap;
         try {
           const res = await reqTimeout(
@@ -792,6 +796,7 @@
           const rawText = await res.text();
           let data = null;
           try { data = JSON.parse(rawText); } catch (e) { return localSnap; }
+          cloudReachable = true;
 
           const cloudTs = Number(data && data.updatedTimestamp) || 0;
           const rawCloudOrders = Array.isArray(data)
@@ -820,7 +825,7 @@
           if (Array.isArray(rawCloudOrders)) {
             if (isLocalNewer) {
               const map = new Map();
-              (rawCloudOrders || []).forEach(o => { if (o && o.id) map.set(String(o.id), o); });
+              rawCloudOrders.forEach(o => { if (o && o.id) map.set(String(o.id), o); });
               (localSnap.orders || []).forEach(o => { if (o && o.id) map.set(String(o.id), o); });
               sourceOrders = Array.from(map.values());
             } else {
@@ -1003,7 +1008,7 @@
       async function fetchCloudAdminOrders() {
         if (!CLOUD_ORDERS_URL) return [];
         try {
-          const res = await reqTimeout(CLOUD_ORDERS_URL + "?action=listAdminOrders", { cache: "no-store", redirect: "follow" }, REQUEST_TIMEOUT_MS);
+          const res = await reqTimeout(CLOUD_ORDERS_URL + "?action=listAdminOrders&_t=" + Date.now(), { cache: "no-store", redirect: "follow" }, REQUEST_TIMEOUT_MS);
           const rawText = await res.text();
           let data = null;
           try { data = JSON.parse(rawText); } catch (e) { return []; }
@@ -1431,9 +1436,17 @@
         const mergedAdminOrders = mergeAdminOrdersById(localAdminOrders, cloudAdminOrders);
         writeArr(ADMIN_ORDERS_KEY, mergedAdminOrders);
 
-        if (syncStatusText) syncStatusText.textContent = "تم تحميل البيانات (" + snap.orders.length + " طلب) - الأدمن: " + (activeAdminName || "مقفول");
+        const cloudLabel = cloudReachable ? "متصل بالسحابة" : "غير متصل بالسحابة (محلي فقط)";
+        if (syncStatusText) syncStatusText.textContent = "تم تحميل البيانات (" + snap.orders.length + " طلب) — " + cloudLabel + " — الأدمن: " + (activeAdminName || "مقفول");
         renderAll(snap);
       }
+
+      pushCloudBtn?.addEventListener("click", async () => {
+        const adminList = readArr(ADMIN_ORDERS_KEY);
+        await persistState(state, Date.now());
+        await pushCloudAdminOrders(adminList);
+        showAlert("تم إرسال الطلبات وأوردرات الأدمن إلى السحابة.", true);
+      });
 
       document.getElementById("todayVisitorsBtn")?.addEventListener("click", () => { visitorMode = "DAY"; if (visitorDatePicker) visitorDatePicker.value = formatIsoDate(new Date()); renderVisitors(state); });
       document.getElementById("allVisitorsBtn")?.addEventListener("click", () => { visitorMode = "ALL"; renderVisitors(state); });
