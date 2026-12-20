@@ -54,6 +54,7 @@
       display: flex;
       flex-direction: column;
       gap: 18px;
+      min-width: 0;
     }
 
     .head-panel, .table-section {
@@ -62,6 +63,7 @@
       border-radius: 12px;
       padding: 18px;
       box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+      min-width: 0;
     }
 
     .head-panel {
@@ -223,7 +225,13 @@
     }
     .filter-bar input { flex: 1; min-width: 220px; }
 
-    .table-scroll { width: 100%; overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; }
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
     table { width: 100%; border-collapse: collapse; min-width: 860px; background: #fff; }
     th, td {
       padding: 10px 11px;
@@ -778,16 +786,19 @@
         try {
           const res = await reqTimeout(
             CLOUD_ORDERS_URL + "?action=listOrders&_t=" + Date.now(),
-            { cache: "no-store" },
+            { cache: "no-store", redirect: "follow" },
             REQUEST_TIMEOUT_MS
           );
-          if (!res.ok) return localSnap;
-          const data = await res.json();
+          const rawText = await res.text();
+          let data = null;
+          try { data = JSON.parse(rawText); } catch (e) { return localSnap; }
 
           const cloudTs = Number(data && data.updatedTimestamp) || 0;
-          const cloudOrders = Array.isArray(data)
+          const rawCloudOrders = Array.isArray(data)
             ? data
-            : (Array.isArray(data && data.orders) ? data.orders : null);
+            : (Array.isArray(data && data.orders)
+                ? data.orders
+                : (Array.isArray(data && data.data) ? data.data : null));
 
           const cloudDeleted = Array.isArray(data && data.deletedOrders) ? data.deletedOrders : localSnap.deletedOrders;
           const cloudPermIds = Array.isArray(data && data.permanentDeletedIds)
@@ -804,11 +815,20 @@
           ]);
 
           const isLocalNewer = lastLocalMutationTs > cloudTs && cloudTs > 0;
-          const sourceOrders = isLocalNewer
-            ? localSnap.orders
-            : (cloudOrders || localSnap.orders);
+          let sourceOrders = localSnap.orders || [];
 
-          const cleanOrders = (sourceOrders || []).filter(o => {
+          if (Array.isArray(rawCloudOrders)) {
+            if (isLocalNewer) {
+              const map = new Map();
+              (rawCloudOrders || []).forEach(o => { if (o && o.id) map.set(String(o.id), o); });
+              (localSnap.orders || []).forEach(o => { if (o && o.id) map.set(String(o.id), o); });
+              sourceOrders = Array.from(map.values());
+            } else {
+              sourceOrders = rawCloudOrders;
+            }
+          }
+
+          const cleanOrders = sourceOrders.filter(o => {
             const id = String(o && o.id || "");
             return id && !permSet.has(id) && !deletedSet.has(id);
           });
@@ -983,9 +1003,10 @@
       async function fetchCloudAdminOrders() {
         if (!CLOUD_ORDERS_URL) return [];
         try {
-          const res = await reqTimeout(CLOUD_ORDERS_URL + "?action=listAdminOrders", { cache: "no-store" }, REQUEST_TIMEOUT_MS);
-          if (!res.ok) return [];
-          const data = await res.json();
+          const res = await reqTimeout(CLOUD_ORDERS_URL + "?action=listAdminOrders", { cache: "no-store", redirect: "follow" }, REQUEST_TIMEOUT_MS);
+          const rawText = await res.text();
+          let data = null;
+          try { data = JSON.parse(rawText); } catch (e) { return []; }
           if (Array.isArray(data)) return data;
           if (Array.isArray(data && data.adminOrders)) return data.adminOrders;
           return [];
