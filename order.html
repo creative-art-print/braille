@@ -666,14 +666,6 @@
       font-weight: bold;
     }
 
-    .site-footer {
-      text-align: center;
-      color: #475569;
-      font-size: 13px;
-      margin-top: 12px;
-      padding-bottom: 24px;
-    }
-
     @media (max-width: 768px) {
       header.navbar {
         flex-wrap: wrap !important;
@@ -891,22 +883,19 @@
     </div>
 
     <footer style="text-align: center; padding: 22px 16px; margin-top: 30px; border-top: 1px solid rgba(15, 118, 110, 0.18); background: linear-gradient(180deg, rgba(248, 250, 252, 0.92), rgba(241, 245, 249, 0.98));">
-  <p style="font-size: 13.5px; color: #1e293b; margin: 0 0 8px; font-weight: 600;">
-    مطبعة كتب برايل – Creative Art © جميع الحقوق محفوظة
-  </p>
-
-  <p style="font-size: 13.5px; color: #334155; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
-    <span>&lt; Developed By&gt;</span>
-    <a href="https://wa.me/201044010852?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%82%D8%B9" target="_blank" rel="noopener noreferrer"
-       style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(21, 128, 61, 0.12); color: #15803d; font-weight: 700; text-decoration: none; border: 1px solid rgba(21, 128, 61, 0.28); transition: all 0.2s ease;"
-       onmouseover="this.style.backgroundColor='#15803d'; this.style.color='#ffffff'; this.style.transform='translateY(-1px)';"
-       onmouseout="this.style.backgroundColor='rgba(21, 128, 61, 0.12)'; this.style.color='#15803d'; this.style.transform='translateY(0)';">
-      <span>💬</span>
-      <span>mohamed</span>
-    </a>
-    <span>&lt;All Copy Rights Reserved @2026&gt;</span>
-  </p>
-</footer>
+      <p style="font-size: 13.5px; color: #1e293b; margin: 0 0 8px; font-weight: 600;">
+        مطبعة كتب برايل – Creative Art © جميع الحقوق محفوظة
+      </p>
+      <p style="font-size: 13.5px; color: #334155; direction: ltr; margin: 0; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px;">
+        <span>&lt; Developed By&gt;</span>
+        <a href="https://wa.me/201044010852?text=%D9%85%D8%B1%D8%AD%D8%A8%D8%A7%20%D9%85%D8%AD%D9%85%D8%AF%D8%8C%20%D8%AA%D9%88%D8%A7%D8%B5%D9%84%D8%AA%20%D9%85%D8%B9%D9%83%20%D8%A8%D8%AE%D8%B5%D9%88%D8%B5%20%D8%AA%D8%B7%D9%88%D9%8A%D8%B1%20%D8%A7%D9%84%D9%85%D9%88%D8%A7%D9%82%D8%B9" target="_blank" rel="noopener noreferrer"
+           style="display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; background-color: rgba(21, 128, 61, 0.12); color: #15803d; font-weight: 700; text-decoration: none; border: 1px solid rgba(21, 128, 61, 0.28); transition: all 0.2s ease;">
+          <span>💬</span>
+          <span>mohamed</span>
+        </a>
+        <span>&lt;All Copy Rights Reserved @2026&gt;</span>
+      </p>
+    </footer>
   </div>
 
   <script>
@@ -926,7 +915,7 @@
 
   <script>
     (function () {
-      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
+      const CLOUD_ORDERS_URL = "https://script.google.com/macros/s/AKfycbw-InHWZvlaqSJYpY3v1zBk7aZr_prw21OM2DojfNYRs0EHBzASIFFIcpO5hZ0O4BIr0Q/exec";
       const ORDERS_KEY = "creativeArtOrders";
       const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
       const LAST_ORDER_ID_KEY = "creativeArtLastOrderId";
@@ -1119,7 +1108,7 @@
           "<div><strong>الملف المرفق:</strong> " + fileText + "</div>" +
           '<div class="confirm-warning-box">' +
             '<span class="confirm-warning-title">تنبيه:</span> ' +
-            '<span class="confirm-warning-body">برجاء مراجعة جميع البيانات بدقة؛ لأن لا  يمكن التعديل على الطلب ( الأوردر ) بعد تأكيده .</span>' +
+            '<span class="confirm-warning-body">برجاء مراجعة جميع البيانات بدقة؛ لأن لا يمكن التعديل على الطلب (الأوردر) بعد تأكيده.</span>' +
           "</div>";
       }
 
@@ -1140,13 +1129,8 @@
         if (nextBtn) nextBtn.style.display = currentStep === panels.length - 1 ? "none" : "inline-block";
         if (submitBtn) submitBtn.style.display = currentStep === panels.length - 1 ? "inline-block" : "none";
 
-        if (currentStep === 1) {
-          toggleCustomServiceField();
-        }
-
-        if (currentStep === 3) {
-          buildSummary();
-        }
+        if (currentStep === 1) toggleCustomServiceField();
+        if (currentStep === 3) buildSummary();
       }
 
       function validateCurrentStep() {
@@ -1322,6 +1306,13 @@
           if (blocked.has(sid)) return;
           if (!map.has(sid)) {
             map.set(sid, o);
+          } else {
+            const prev = map.get(sid);
+            const pTs = Number(prev.updatedTimestamp || 0);
+            const sTs = Number(o.updatedTimestamp || 0);
+            if (sTs > pTs) {
+              map.set(sid, Object.assign({}, prev, o));
+            }
           }
         });
         return Array.from(map.values());
@@ -1332,16 +1323,18 @@
         const pendingOrders = getPendingOrders();
 
         try {
-          const cacheBuster = (NPOINT_URL.indexOf("?") === -1 ? "?" : "&") + "_t=" + Date.now();
-          const res = await fetchWithTimeout(NPOINT_URL + cacheBuster, { cache: "no-store" }, 7000);
+          const sep = CLOUD_ORDERS_URL.indexOf("?") === -1 ? "?" : "&";
+          const res = await fetchWithTimeout(CLOUD_ORDERS_URL + sep + "action=listOrders&_t=" + Date.now(), { cache: "no-store" }, 8000);
           if (!res.ok) throw new Error("fetch failed");
           const data = await res.json();
-          const cloudOrders = Array.isArray(data.orders) ? data.orders : [];
+          const cloudOrders = Array.isArray(data)
+            ? data
+            : (Array.isArray(data && data.orders) ? data.orders : []);
           const permDeleted = new Set(
-            (Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds : []).map(String)
+            (Array.isArray(data && data.permanentDeletedIds) ? data.permanentDeletedIds : []).map(String)
           );
           const trashedIds = new Set(
-            (Array.isArray(data.deletedOrders) ? data.deletedOrders : [])
+            (Array.isArray(data && data.deletedOrders) ? data.deletedOrders : [])
               .filter(o => o && o.id)
               .map(o => String(o.id))
           );
@@ -1376,39 +1369,30 @@
         saveLocalOrders(baseLocal);
 
         async function tryPost(ordersList) {
-          const res = await fetchWithTimeout(NPOINT_URL, {
+          await fetchWithTimeout(CLOUD_ORDERS_URL, {
             method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ orders: ordersList })
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "syncState",
+              orders: ordersList,
+              updatedTimestamp: Date.now()
+            })
           }, REQUEST_TIMEOUT_MS);
-          if (!res.ok) {
-            throw new Error("HTTP " + res.status);
-          }
           return true;
         }
 
         try {
-          await tryPost(baseLocal);
+          await tryPost(stripHeavyFiles(baseLocal));
           clearFromPendingQueue(baseLocal.map(o => o.id));
-          showSyncStatus("تم حفظ الأوردر بنجاح.", true);
+          showSyncStatus("تم حفظ الأوردر ومزامنته مع السحابة.", true);
           return true;
         } catch (e) {
-          try {
-            const lightOrders = stripHeavyFiles(baseLocal);
-            await tryPost(lightOrders);
-            saveLocalOrders(lightOrders);
-            clearFromPendingQueue(lightOrders.map(o => o.id));
-            showSyncStatus("تم حفظ الأوردر بنجاح.", true);
-            return true;
-          } catch (retryErr) {
-            if (newlyCreatedOrder) {
-              addToPendingQueue(newlyCreatedOrder);
-            }
-            if (syncBox) {
-              syncBox.style.display = "none";
-            }
-            return false;
+          if (newlyCreatedOrder) {
+            addToPendingQueue(newlyCreatedOrder);
           }
+          showSyncStatus("تم حفظ الأوردر محلياً (بانتظار المزامنة).", false);
+          return false;
         }
       }
 
@@ -1744,6 +1728,7 @@
               getOrderGeoSilent(),
               getDeviceInfoSilent()
             ]);
+            const nowTs = Date.now();
             const newOrder = {
               id: generateOrderCode(),
               customerName: (document.getElementById("ordName")?.value || "").trim(),
@@ -1760,6 +1745,9 @@
               fileRawName: selectedFileData ? selectedFileData.name : "",
               fileDataUrl: selectedFileData && !selectedFileData.isLarge ? selectedFileData.fileDataUrl : "",
               stageIndex: 0,
+              stage: ORDER_STAGES[0],
+              status: ORDER_STAGES[0],
+              updatedTimestamp: nowTs,
               createdAt: new Date().toLocaleString("ar-EG")
             };
 
@@ -1778,7 +1766,7 @@
             currentStep = 0;
             updateWizardUI();
 
-            saveOrders(currentLocal, newOrder);
+            await saveOrders(currentLocal, newOrder);
           } finally {
             isSubmittingOrder = false;
             if (submitBtn) submitBtn.disabled = false;
@@ -1793,7 +1781,6 @@
 
   <script>
     (function () {
-      const NPOINT_URL = "https://api.npoint.io/0fa6ad54f46296ccd265";
       const VISIT_FLAG = "creativeArtVisitLogged_" + (location.pathname || "/");
       if (sessionStorage.getItem(VISIT_FLAG)) return;
 
@@ -1877,19 +1864,9 @@
             visitedAt: new Date().toLocaleString("ar-EG")
           };
 
-          const getRes = await fetch(NPOINT_URL, { cache: "no-store" });
-          if (!getRes.ok) return;
-          const currentData = await getRes.json();
-          if (!currentData || typeof currentData !== "object") return;
-
-          const existingLogs = Array.isArray(currentData.visitorLogs) ? currentData.visitorLogs : [];
-          const nextLogs = [visitEntry].concat(existingLogs).slice(0, 300);
-
-          await fetch(NPOINT_URL, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(Object.assign({}, currentData, { visitorLogs: nextLogs }))
-          });
+          const localVisits = JSON.parse(localStorage.getItem("creativeArtVisitorLogs") || "[]");
+          const nextVisits = [visitEntry].concat(Array.isArray(localVisits) ? localVisits : []).slice(0, 300);
+          localStorage.setItem("creativeArtVisitorLogs", JSON.stringify(nextVisits));
         } catch (e) {}
       }
 
