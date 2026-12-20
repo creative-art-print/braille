@@ -560,11 +560,13 @@
       const ORDERS_KEY = "creativeArtOrders";
       const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
       const PERMANENT_DELETED_IDS_KEY = "creativeArtPermanentDeletedOrderIds";
+      const PENDING_ORDERS_KEY = "creativeArtPendingSyncOrders";
       const ADMIN_ORDERS_KEY = "creativeArtAdminOnlyOrders";
       const USERS_KEY = "creativeArtUsers";
       const LOGIN_LOGS_KEY = "creativeArtLoginLogs";
       const VISITOR_LOGS_KEY = "creativeArtVisitorLogs";
       const ADMIN_SESSION_KEY = "creativeArtAdminVerifiedSession";
+      const SYNC_TS_KEY = "creativeArtOrdersSyncTs";
       const ADMIN_USERNAME = "mohamed creative";
       const GENERAL_MANAGERS = ["mohamed creative"];
       const GENERAL_MANAGER_PHONE = "01125674811";
@@ -585,6 +587,7 @@
       let visitorMode = "DAY";
       let loginMode = "ALL";
       let accountMode = "ALL";
+      let lastLocalMutationTs = Number(localStorage.getItem(SYNC_TS_KEY) || 0) || 0;
 
       const gateOverlay = document.getElementById("gateOverlay");
       const gateForm = document.getElementById("gateForm");
@@ -618,6 +621,13 @@
       }
       function writeArr(key, arr) {
         try { localStorage.setItem(key, JSON.stringify(Array.isArray(arr) ? arr : [])); } catch (e) {}
+      }
+
+      function removeIdsFromPendingQueue(ids) {
+        const idSet = new Set((Array.isArray(ids) ? ids : []).map(String));
+        if (!idSet.size) return;
+        const filtered = readArr(PENDING_ORDERS_KEY).filter(o => !idSet.has(String(o && o.id || "")));
+        writeArr(PENDING_ORDERS_KEY, filtered);
       }
 
       function setGateEyeState(visible) {
@@ -758,23 +768,79 @@
       async function fetchCloudOrders(localSnap) {
         if (!CLOUD_ORDERS_URL) return localSnap;
         try {
-          const res = await reqTimeout(CLOUD_ORDERS_URL + "?action=listOrders", { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+          const res = await reqTimeout(
+            CLOUD_ORDERS_URL + "?action=listOrders&_t=" + Date.now(),
+            { cache: "no-store" },
+            REQUEST_TIMEOUT_MS
+          );
           if (!res.ok) return localSnap;
           const data = await res.json();
-          const cloudOrders = Array.isArray(data) ? data : (Array.isArray(data && data.orders) ? data.orders : null);
-          return cloudOrders ? Object.assign({}, localSnap, { orders: cloudOrders }) : localSnap;
-        } catch (e) { return localSnap; }
+
+          const cloudTs = Number(data && data.updatedTimestamp) || 0;
+          const cloudOrders = Array.isArray(data)
+            ? data
+            : (Array.isArray(data && data.orders) ? data.orders : null);
+
+          const cloudDeleted = Array.isArray(data && data.deletedOrders) ? data.deletedOrders : localSnap.deletedOrders;
+          const cloudPermIds = Array.isArray(data && data.permanentDeletedIds)
+            ? data.permanentDeletedIds.map(String)
+            : [];
+
+          const permSet = new Set([
+            ...(localSnap.permanentDeletedIds || []).map(String),
+            ...cloudPermIds
+          ]);
+          const deletedSet = new Set([
+            ...(localSnap.deletedOrders || []).map(o => String(o && o.id || "")),
+            ...(cloudDeleted || []).map(o => String(o && o.id || ""))
+          ]);
+
+          const isLocalNewer = lastLocalMutationTs > cloudTs && cloudTs > 0;
+          const sourceOrders = isLocalNewer
+            ? localSnap.orders
+            : (cloudOrders || localSnap.orders);
+
+          const cleanOrders = (sourceOrders || []).filter(o => {
+            const id = String(o && o.id || "");
+            return id && !permSet.has(id) && !deletedSet.has(id);
+          });
+
+          const cleanDeleted = (isLocalNewer ? localSnap.deletedOrders : cloudDeleted).filter(o => {
+            const id = String(o && o.id || "");
+            return id && !permSet.has(id);
+          });
+
+          removeIdsFromPendingQueue(Array.from(permSet));
+
+          return Object.assign({}, localSnap, {
+            orders: cleanOrders,
+            deletedOrders: cleanDeleted,
+            permanentDeletedIds: Array.from(permSet)
+          });
+        } catch (e) {
+          return localSnap;
+        }
       }
 
-      async function persistState(snap) {
+      async function persistState(snap, syncTs) {
+        const ts = Number(syncTs) || Date.now();
+        lastLocalMutationTs = ts;
+        try { localStorage.setItem(SYNC_TS_KEY, String(ts)); } catch (e) {}
         saveLocal(snap);
         state = snap;
+
         try {
           await reqTimeout(CLOUD_ORDERS_URL, {
             method: "POST",
             mode: "no-cors",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify({ action: "syncState", orders: snap.orders, deletedOrders: snap.deletedOrders, updatedTimestamp: Date.now() })
+            body: JSON.stringify({
+              action: "syncState",
+              orders: snap.orders,
+              deletedOrders: snap.deletedOrders,
+              permanentDeletedIds: snap.permanentDeletedIds,
+              updatedTimestamp: ts
+            })
           }, REQUEST_TIMEOUT_MS);
         } catch (e) {}
       }
@@ -785,7 +851,7 @@
           "إيصال أوردر خاص — Creative Art\n" +
           "الكود: " + order.id + "\n" +
           "الأدمن المخصص له: " + order.assignedAdmin + " (من: " + order.createdBy + ")\n" +
-          "نسخة المدير العام: " + GENERAL_MANAGERS[0] + " (" + (order.managerPhone || GENERAL_MANAGER_PHONE) + ")\n" +
+          "نسخة المدير العام: " + GENERAL_MANAGERS[0] + "\n" +
           "المستلم: " + order.recipientName + " (" + order.recipientPhone + ")\n" +
           "المنتج: " + order.productName + " — " + order.service + " × " + order.qty + "\n" +
           "الحالة: " + stageLabel + "\n" +
@@ -840,7 +906,7 @@
 
         const rows = [
           ["الأدمن المخصص له:", `${order.assignedAdmin || "-"} (من: ${order.createdBy || "-"})`],
-          ["المدير العام:", `${GENERAL_MANAGERS[0]} — ${order.managerPhone || GENERAL_MANAGER_PHONE}`],
+          ["المدير العام:", `${GENERAL_MANAGERS[0]}`],
           ["المستلم:", `${order.recipientName || "-"} (${order.recipientPhone || "-"})`],
           ["المنتج:", `${order.productName || "-"} — ${order.service || "-"} × ${order.qty || 1}`],
           ["الحالة:", stageLabel],
@@ -961,7 +1027,7 @@
         receiptBox.innerHTML =
           "<div class='receipt-head'><strong>إيصال أوردر خاص — Creative Art</strong><span class='code-badge'>" + esc(order.id) + "</span></div>" +
           "<div><strong>الأدمن المخصص له:</strong> " + esc(order.assignedAdmin) + " (أنشأه: " + esc(order.createdBy) + ")</div>" +
-          "<div><strong>نسخة المدير العام:</strong> " + esc(GENERAL_MANAGERS[0]) + " — <strong>رقم المدير العام:</strong> " + esc(order.managerPhone || GENERAL_MANAGER_PHONE) + "</div>" +
+          "<div><strong>نسخة المدير العام:</strong> " + esc(GENERAL_MANAGERS[0]) + "</div>" +
           "<div><strong>المستلم:</strong> " + esc(order.recipientName) + " — <strong>الهاتف:</strong> " + esc(order.recipientPhone) + "</div>" +
           "<div><strong>المنتج:</strong> " + esc(order.productName) + " — <strong>الخدمة:</strong> " + esc(order.service) + " × " + esc(order.qty) + "</div>" +
           "<div><strong>الحالة:</strong> <span class='stage-chip " + (order.customStage ? "custom" : "") + "'>" + esc(stageLabel) + "</span></div>" +
@@ -969,7 +1035,7 @@
           (order.notes ? "<div><strong>ملاحظات:</strong> " + esc(order.notes) + "</div>" : "") +
           "<div class='track-url-text'><strong>رابط المتابعة:</strong> " + esc(order.trackUrl) + "</div>" +
           "<div class='actions-row' style='margin-top:10px;'>" +
-            "<a class='btn btn-green btn-sm' id='adminWaBtn' title='المدير العام: " + esc(order.managerPhone || GENERAL_MANAGER_PHONE) + "' href='" + esc(buildManagerWhatsAppUrl(order)) + "' target='_blank' rel='noopener noreferrer'>واتساب</a>" +
+            "<a class='btn btn-green btn-sm' id='adminWaBtn' href='" + esc(buildManagerWhatsAppUrl(order)) + "' target='_blank' rel='noopener noreferrer'>واتساب</a>" +
             "<button type='button' class='btn btn-purple btn-sm' id='downloadReceiptPngBtn'>تنزيل الإيصال PNG</button>" +
             "<button type='button' class='btn btn-blue btn-sm' id='printReceiptBtn'>طباعة / حفظ الإيصال</button>" +
             "<button type='button' class='btn btn-gray btn-sm' id='copyReceiptBtn'>نسخ الإيصال</button>" +
@@ -980,7 +1046,7 @@
         document.getElementById("printReceiptBtn")?.addEventListener("click", () => window.print());
         document.getElementById("copyReceiptBtn")?.addEventListener("click", () => {
           navigator.clipboard?.writeText(buildReceiptMessage(order));
-          showAlert("تم نسخ الإيصال (بما فيه نسخة المدير العام " + (order.managerPhone || GENERAL_MANAGER_PHONE) + ").", true);
+          showAlert("تم نسخ الإيصال.", true);
         });
         document.getElementById("closeReceiptBtn")?.addEventListener("click", () => { receiptBox.style.display = "none"; });
       }
@@ -1064,9 +1130,9 @@
               updatedTimestamp: Date.now()
             }) : o);
             writeArr(ADMIN_ORDERS_KEY, next);
-            await pushCloudAdminOrders(next);
             renderAdminOrders();
-            showAlert("تم تحديث حالة الأوردر الخاص ومزامنته.", true);
+            showAlert("تم تحديث حالة الأوردر الخاص.", true);
+            await pushCloudAdminOrders(next);
           });
         });
 
@@ -1090,8 +1156,8 @@
             const id = btn.closest("tr")?.getAttribute("data-id");
             const next = readArr(ADMIN_ORDERS_KEY).filter(o => o.id !== id);
             writeArr(ADMIN_ORDERS_KEY, next);
-            await pushCloudAdminOrders(next);
             renderAdminOrders();
+            await pushCloudAdminOrders(next);
           });
         });
       }
@@ -1141,20 +1207,20 @@
         const list = readArr(ADMIN_ORDERS_KEY);
         list.unshift(newOrder);
         writeArr(ADMIN_ORDERS_KEY, list);
-        await pushCloudAdminOrders(list);
 
         const shareBox = document.getElementById("adminOrderShareBox");
         if (shareBox) {
           shareBox.style.display = "block";
           shareBox.innerHTML =
-            "<div><strong>تم إنشاء الأوردر:</strong> <span class='stage-chip'>" + esc(assignedAdmin) + "</span> — نسخة للمدير العام <strong>" + esc(GENERAL_MANAGERS[0]) + "</strong> (" + esc(GENERAL_MANAGER_PHONE) + ") — <span class='code-badge'>" + esc(code) + "</span></div>" +
+            "<div><strong>تم إنشاء الأوردر:</strong> <span class='stage-chip'>" + esc(assignedAdmin) + "</span> — نسخة للمدير العام <strong>" + esc(GENERAL_MANAGERS[0]) + "</strong> — <span class='code-badge'>" + esc(code) + "</span></div>" +
             "<div class='track-url-text'><strong>رابط المتابعة:</strong> " + esc(trackUrl) + "</div>";
         }
 
         renderReceipt(newOrder);
-        await deliverReceiptImageAndWhatsApp(newOrder);
-        e.target.reset();
         renderAdminOrders();
+        e.target.reset();
+        await pushCloudAdminOrders(list);
+        await deliverReceiptImageAndWhatsApp(newOrder);
       });
 
       aoAdminFilter?.addEventListener("change", renderAdminOrders);
@@ -1209,25 +1275,34 @@
             const tr = btn.closest("tr");
             const idx = Number(tr.querySelector(".s-select").value || 0);
             const custom = tr.querySelector(".s-custom").value.trim();
-            const nextOrders = state.orders.map(o => String(o.id) === id ? Object.assign({}, o, { stageIndex: idx, customStage: custom, stage: custom || ORDER_STAGES[idx] }) : o);
+            const nextOrders = state.orders.map(o => String(o.id) === id ? Object.assign({}, o, { stageIndex: idx, customStage: custom, stage: custom || ORDER_STAGES[idx], updatedTimestamp: Date.now() }) : o);
             const nextSnap = Object.assign({}, state, { orders: nextOrders });
-            await persistState(nextSnap);
+            saveLocal(nextSnap);
+            state = nextSnap;
             renderAll(nextSnap);
             showAlert("تم حفظ حالة الطلب.", true);
+            await persistState(nextSnap, Date.now());
           };
         });
 
         tbody.querySelectorAll(".del-btn").forEach(btn => {
           btn.onclick = async () => {
-            const id = btn.getAttribute("data-id");
+            const id = String(btn.getAttribute("data-id") || "");
             const target = state.orders.find(o => String(o.id) === id);
             if (!target) return;
+            const nowTs = Date.now();
             const nextSnap = Object.assign({}, state, {
               orders: state.orders.filter(o => String(o.id) !== id),
               deletedOrders: [Object.assign({}, target, { deletedAt: new Date().toLocaleString("ar-EG") })].concat(state.deletedOrders)
             });
-            await persistState(nextSnap);
+            removeIdsFromPendingQueue([id]);
+            lastLocalMutationTs = nowTs;
+            try { localStorage.setItem(SYNC_TS_KEY, String(nowTs)); } catch (e) {}
+            saveLocal(nextSnap);
+            state = nextSnap;
             renderAll(nextSnap);
+            showAlert("تم نقل الطلب إلى سلة المحذوفات.", true);
+            await persistState(nextSnap, nowTs);
           };
         });
       }
@@ -1242,27 +1317,43 @@
 
         tbody.querySelectorAll(".res-btn").forEach(btn => {
           btn.onclick = async () => {
-            const id = btn.getAttribute("data-id");
+            const id = String(btn.getAttribute("data-id") || "");
             const item = state.deletedOrders.find(o => String(o.id) === id);
             if (!item) return;
+            const nowTs = Date.now();
             const nextSnap = Object.assign({}, state, {
               orders: [item].concat(state.orders),
-              deletedOrders: state.deletedOrders.filter(o => String(o.id) !== id)
+              deletedOrders: state.deletedOrders.filter(o => String(o.id) !== id),
+              permanentDeletedIds: (state.permanentDeletedIds || []).filter(x => String(x) !== id)
             });
-            await persistState(nextSnap);
+            lastLocalMutationTs = nowTs;
+            try { localStorage.setItem(SYNC_TS_KEY, String(nowTs)); } catch (e) {}
+            saveLocal(nextSnap);
+            state = nextSnap;
             renderAll(nextSnap);
+            showAlert("تم استرجاع الطلب.", true);
+            await persistState(nextSnap, nowTs);
           };
         });
 
         tbody.querySelectorAll(".perm-btn").forEach(btn => {
           btn.onclick = async () => {
-            const id = btn.getAttribute("data-id");
+            const id = String(btn.getAttribute("data-id") || "");
+            const nowTs = Date.now();
+            const nextPerm = Array.from(new Set((state.permanentDeletedIds || []).map(String).concat(id)));
             const nextSnap = Object.assign({}, state, {
-              deletedOrders: state.deletedOrders.filter(o => String(o.id) !== id),
-              permanentDeletedIds: Array.from(new Set(state.permanentDeletedIds.concat(id)))
+              orders: (state.orders || []).filter(o => String(o.id) !== id),
+              deletedOrders: (state.deletedOrders || []).filter(o => String(o.id) !== id),
+              permanentDeletedIds: nextPerm
             });
-            await persistState(nextSnap);
+            removeIdsFromPendingQueue([id]);
+            lastLocalMutationTs = nowTs;
+            try { localStorage.setItem(SYNC_TS_KEY, String(nowTs)); } catch (e) {}
+            saveLocal(nextSnap);
+            state = nextSnap;
             renderAll(nextSnap);
+            showAlert("تم الحذف النهائي.", true);
+            await persistState(nextSnap, nowTs);
           };
         });
       }
@@ -1333,9 +1424,21 @@
 
       emptyTrashBtn?.addEventListener("click", async () => {
         if (!state.deletedOrders.length) return;
-        const nextSnap = Object.assign({}, state, { deletedOrders: [] });
-        await persistState(nextSnap);
+        const nowTs = Date.now();
+        const trashedIds = state.deletedOrders.map(o => String(o && o.id || "")).filter(Boolean);
+        const nextPerm = Array.from(new Set((state.permanentDeletedIds || []).map(String).concat(trashedIds)));
+        const nextSnap = Object.assign({}, state, {
+          deletedOrders: [],
+          permanentDeletedIds: nextPerm
+        });
+        removeIdsFromPendingQueue(trashedIds);
+        lastLocalMutationTs = nowTs;
+        try { localStorage.setItem(SYNC_TS_KEY, String(nowTs)); } catch (e) {}
+        saveLocal(nextSnap);
+        state = nextSnap;
         renderAll(nextSnap);
+        showAlert("تم إفراغ سلة المحذوفات نهائياً.", true);
+        await persistState(nextSnap, nowTs);
       });
 
       document.querySelectorAll(".stat-card").forEach(card => {
