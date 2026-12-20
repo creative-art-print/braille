@@ -794,6 +794,165 @@
         );
       }
 
+      function toWhatsAppEgyptPhone(phone) {
+        const digits = String(phone || "").replace(/\D/g, "");
+        if (!digits) return "201125674811";
+        if (digits.startsWith("20")) return digits;
+        if (digits.startsWith("0")) return "20" + digits.slice(1);
+        return "20" + digits;
+      }
+
+      function buildManagerWhatsAppUrl(order) {
+        const targetPhone = toWhatsAppEgyptPhone(order.managerPhone || GENERAL_MANAGER_PHONE);
+        return "https://wa.me/" + targetPhone + "?text=" + encodeURIComponent(buildReceiptMessage(order));
+      }
+
+      function downloadReceiptImage(order) {
+        if (!order) return "";
+        const stageLabel = order.customStage || ORDER_STAGES[Number(order.stageIndex || 0)] || ORDER_STAGES[0];
+        const canvas = document.createElement("canvas");
+        canvas.width = 900;
+        canvas.height = 680;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return "";
+
+        ctx.fillStyle = "#f1f5f9";
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.fillRect(28, 28, canvas.width - 56, canvas.height - 56);
+        ctx.strokeStyle = "#2563eb";
+        ctx.lineWidth = 4;
+        ctx.strokeRect(28, 28, canvas.width - 56, canvas.height - 56);
+
+        ctx.fillStyle = "#0f172a";
+        ctx.fillRect(28, 28, canvas.width - 56, 94);
+
+        ctx.fillStyle = "#ffffff";
+        ctx.font = "bold 30px Tahoma, Arial, sans-serif";
+        ctx.textAlign = "right";
+        ctx.fillText("إيصال أوردر خاص — Creative Art", canvas.width - 60, 86);
+
+        ctx.fillStyle = "#93c5fd";
+        ctx.font = "bold 22px Tahoma, Arial, sans-serif";
+        ctx.textAlign = "left";
+        ctx.fillText(String(order.id || ""), 60, 86);
+
+        const rows = [
+          ["الأدمن المخصص له:", `${order.assignedAdmin || "-"} (من: ${order.createdBy || "-"})`],
+          ["المدير العام:", `${GENERAL_MANAGERS[0]} — ${order.managerPhone || GENERAL_MANAGER_PHONE}`],
+          ["المستلم:", `${order.recipientName || "-"} (${order.recipientPhone || "-"})`],
+          ["المنتج:", `${order.productName || "-"} — ${order.service || "-"} × ${order.qty || 1}`],
+          ["الحالة:", stageLabel],
+          ["التاريخ:", order.createdAt || "-"],
+          ["ملاحظات:", order.notes || "لا توجد"],
+          ["رابط المتابعة:", order.trackUrl || ""]
+        ];
+
+        let y = 174;
+        ctx.textAlign = "right";
+        rows.forEach(([label, value]) => {
+          ctx.fillStyle = "#475569";
+          ctx.font = "bold 21px Tahoma, Arial, sans-serif";
+          ctx.fillText(label, canvas.width - 60, y);
+
+          ctx.fillStyle = "#0f172a";
+          ctx.font = "20px Tahoma, Arial, sans-serif";
+          ctx.fillText(String(value).slice(0, 62), canvas.width - 265, y);
+
+          ctx.strokeStyle = "#e2e8f0";
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(60, y + 18);
+          ctx.lineTo(canvas.width - 60, y + 18);
+          ctx.stroke();
+          y += 58;
+        });
+
+        const dataUrl = canvas.toDataURL("image/png");
+        const link = document.createElement("a");
+        link.href = dataUrl;
+        link.download = "receipt-" + String(order.id || "order") + ".png";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        return dataUrl;
+      }
+
+      async function deliverReceiptImageAndWhatsApp(order) {
+        if (!order) return;
+        const fileName = "receipt-" + String(order.id || "order") + ".png";
+        const dataUrl = downloadReceiptImage(order);
+        const waUrl = buildManagerWhatsAppUrl(order);
+
+        try {
+          if (dataUrl && navigator.canShare && navigator.share) {
+            const blob = await (await fetch(dataUrl)).blob();
+            const file = new File([blob], fileName, { type: "image/png" });
+            if (navigator.canShare({ files: [file] })) {
+              await navigator.share({
+                title: "إيصال " + order.id,
+                text: buildReceiptMessage(order),
+                files: [file]
+              });
+              return;
+            }
+          }
+        } catch (e) {}
+
+        const win = window.open(waUrl, "_blank", "noopener,noreferrer");
+        if (!win) {
+          showAlert("تم تنزيل صورة الإيصال. المتصفح منع فتح واتساب تلقائياً — اضغط زر واتساب المدير العام.", true);
+        }
+      }
+
+      async function fetchCloudAdminOrders() {
+        if (!CLOUD_ORDERS_URL) return [];
+        try {
+          const res = await reqTimeout(CLOUD_ORDERS_URL + "?action=listAdminOrders", { cache: "no-store" }, REQUEST_TIMEOUT_MS);
+          if (!res.ok) return [];
+          const data = await res.json();
+          if (Array.isArray(data)) return data;
+          if (Array.isArray(data && data.adminOrders)) return data.adminOrders;
+          return [];
+        } catch (e) { return []; }
+      }
+
+      async function pushCloudAdminOrders(adminOrders) {
+        if (!CLOUD_ORDERS_URL) return false;
+        try {
+          await reqTimeout(CLOUD_ORDERS_URL, {
+            method: "POST",
+            mode: "no-cors",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({
+              action: "syncAdminOrders",
+              adminOrders: Array.isArray(adminOrders) ? adminOrders : [],
+              updatedTimestamp: Date.now()
+            })
+          }, REQUEST_TIMEOUT_MS);
+          return true;
+        } catch (e) { return false; }
+      }
+
+      function mergeAdminOrdersById(primaryList, secondaryList) {
+        const map = new Map();
+        (Array.isArray(secondaryList) ? secondaryList : []).forEach(o => {
+          if (o && o.id) map.set(String(o.id), o);
+        });
+        (Array.isArray(primaryList) ? primaryList : []).forEach(o => {
+          if (!o || !o.id) return;
+          const key = String(o.id);
+          const prev = map.get(key);
+          const prevTs = Number(prev && prev.updatedTimestamp) || 0;
+          const nextTs = Number(o.updatedTimestamp) || 0;
+          map.set(key, !prev || nextTs >= prevTs ? Object.assign({}, prev, o) : Object.assign({}, o, prev));
+        });
+        return Array.from(map.values()).sort(
+          (a, b) => (Number(b && b.createdTimestamp) || 0) - (Number(a && a.createdTimestamp) || 0)
+        );
+      }
+
       function renderReceipt(order) {
         const receiptBox = document.getElementById("adminOrderReceiptBox");
         if (!receiptBox || !order) return;
@@ -810,10 +969,13 @@
           (order.notes ? "<div><strong>ملاحظات:</strong> " + esc(order.notes) + "</div>" : "") +
           "<div class='track-url-text'><strong>رابط المتابعة:</strong> " + esc(order.trackUrl) + "</div>" +
           "<div class='actions-row' style='margin-top:10px;'>" +
+            "<a class='btn btn-green btn-sm' href='" + esc(buildManagerWhatsAppUrl(order)) + "' target='_blank' rel='noopener noreferrer'>واتساب المدير العام (01125674811)</a>" +
+            "<button type='button' class='btn btn-purple btn-sm' id='downloadReceiptPngBtn'>تنزيل الإيصال PNG</button>" +
             "<button type='button' class='btn btn-blue btn-sm' id='printReceiptBtn'>طباعة / حفظ الإيصال</button>" +
             "<button type='button' class='btn btn-gray btn-sm' id='copyReceiptBtn'>نسخ الإيصال</button>" +
             "<button type='button' class='btn btn-gray btn-sm' id='closeReceiptBtn'>إغلاق</button>" +
           "</div>";
+        document.getElementById("downloadReceiptPngBtn")?.addEventListener("click", () => downloadReceiptImage(order));
         document.getElementById("printReceiptBtn")?.addEventListener("click", () => window.print());
         document.getElementById("copyReceiptBtn")?.addEventListener("click", () => {
           navigator.clipboard?.writeText(buildReceiptMessage(order));
@@ -889,15 +1051,21 @@
         }).join("");
 
         tbody.querySelectorAll(".ao-save-stage").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const tr = btn.closest("tr");
             const id = tr?.getAttribute("data-id");
             const idx = Number(tr?.querySelector(".ao-stage-select")?.value || 0);
             const custom = String(tr?.querySelector(".ao-custom-input")?.value || "").trim();
-            const next = readArr(ADMIN_ORDERS_KEY).map(o => o.id === id ? Object.assign({}, o, { stageIndex: idx, customStage: custom, stage: custom || ORDER_STAGES[idx] }) : o);
+            const next = readArr(ADMIN_ORDERS_KEY).map(o => o.id === id ? Object.assign({}, o, {
+              stageIndex: idx,
+              customStage: custom,
+              stage: custom || ORDER_STAGES[idx],
+              updatedTimestamp: Date.now()
+            }) : o);
             writeArr(ADMIN_ORDERS_KEY, next);
+            await pushCloudAdminOrders(next);
             renderAdminOrders();
-            showAlert("تم تحديث حالة الأوردر الخاص.", true);
+            showAlert("تم تحديث حالة الأوردر الخاص ومزامنته.", true);
           });
         });
 
@@ -917,15 +1085,17 @@
         });
 
         tbody.querySelectorAll(".ao-del-btn").forEach(btn => {
-          btn.addEventListener("click", () => {
+          btn.addEventListener("click", async () => {
             const id = btn.closest("tr")?.getAttribute("data-id");
-            writeArr(ADMIN_ORDERS_KEY, readArr(ADMIN_ORDERS_KEY).filter(o => o.id !== id));
+            const next = readArr(ADMIN_ORDERS_KEY).filter(o => o.id !== id);
+            writeArr(ADMIN_ORDERS_KEY, next);
+            await pushCloudAdminOrders(next);
             renderAdminOrders();
           });
         });
       }
 
-      document.getElementById("adminOrderForm")?.addEventListener("submit", (e) => {
+      document.getElementById("adminOrderForm")?.addEventListener("submit", async (e) => {
         e.preventDefault();
         if (!isVerified()) return;
         const recipientName = document.getElementById("aoRecipientName").value.trim();
@@ -939,7 +1109,8 @@
         const notes = document.getElementById("aoNotes").value.trim();
         if (!recipientName || !recipientPhone || !productName) return;
 
-        const code = "ADM-ORD-" + Date.now().toString().slice(-6);
+        const nowTs = Date.now();
+        const code = "ADM-ORD-" + String(nowTs).slice(-6);
         const base = window.location.origin + window.location.pathname.replace(/[^/]+$/, "");
         const trackUrl = base + "order.html?track=" + encodeURIComponent(code);
 
@@ -961,12 +1132,15 @@
           customStage: "",
           stage: ORDER_STAGES[0],
           trackUrl,
+          createdTimestamp: nowTs,
+          updatedTimestamp: nowTs,
           createdAt: new Date().toLocaleString("ar-EG")
         };
 
         const list = readArr(ADMIN_ORDERS_KEY);
         list.unshift(newOrder);
         writeArr(ADMIN_ORDERS_KEY, list);
+        await pushCloudAdminOrders(list);
 
         const shareBox = document.getElementById("adminOrderShareBox");
         if (shareBox) {
@@ -977,6 +1151,7 @@
         }
 
         renderReceipt(newOrder);
+        await deliverReceiptImageAndWhatsApp(newOrder);
         e.target.reset();
         renderAdminOrders();
       });
@@ -1129,6 +1304,12 @@
         const snap = await fetchCloudOrders(readLocal());
         saveLocal(snap);
         state = snap;
+
+        const localAdminOrders = readArr(ADMIN_ORDERS_KEY);
+        const cloudAdminOrders = await fetchCloudAdminOrders();
+        const mergedAdminOrders = mergeAdminOrdersById(localAdminOrders, cloudAdminOrders);
+        writeArr(ADMIN_ORDERS_KEY, mergedAdminOrders);
+
         if (syncStatusText) syncStatusText.textContent = "تم تحميل البيانات (" + snap.orders.length + " طلب) - الأدمن: " + (activeAdminName || "مقفول");
         renderAll(snap);
       }
@@ -1187,4 +1368,4 @@
     </p>
   </footer>
 </body>
-</html>ٍ
+</html>
