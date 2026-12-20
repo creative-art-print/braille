@@ -656,6 +656,12 @@
         return ADMIN_ACCOUNTS.find(acc => normUser(acc.username) === cleanU && (acc.password === rawP || acc.password === rawP.trim())) || null;
       }
 
+      function getSavedSessionAdmin() {
+        const saved = sessionStorage.getItem(ADMIN_SESSION_KEY) || "";
+        const found = ADMIN_ACCOUNTS.find(acc => normUser(acc.username) === normUser(saved));
+        return found ? found.username : "";
+      }
+
       function parseDeviceFromUA(uaString) {
         const ua = String(uaString || navigator.userAgent || "");
         if (/iPhone/i.test(ua)) return "iPhone";
@@ -684,14 +690,16 @@
         alertBox.textContent = text;
       }
 
-      function setVerified(ok, uname) {
+      function setVerified(ok, uname, options) {
+        const recordLogin = !(options && options.skipLoginLog);
         if (ok) {
           activeAdminName = uname || ADMIN_USERNAME;
           sessionStorage.setItem(ADMIN_SESSION_KEY, activeAdminName);
           if (gateOverlay) gateOverlay.classList.add("hidden");
           if (gateError) gateError.style.display = "none";
           setGateEyeState(false);
-          logAdminLogin(activeAdminName);
+          if (recordLogin) logAdminLogin(activeAdminName);
+          renderAdminOrders();
         } else {
           activeAdminName = "";
           sessionStorage.removeItem(ADMIN_SESSION_KEY);
@@ -1451,7 +1459,12 @@
       });
 
       (async function init() {
-        setVerified(false);
+        const savedAdmin = getSavedSessionAdmin();
+        if (savedAdmin) {
+          setVerified(true, savedAdmin, { skipLoginLog: true });
+        } else {
+          setVerified(false);
+        }
         await loadAndRender();
       })();
     })();
