@@ -386,6 +386,9 @@
       <div class="actions-row">
         <button type="button" class="btn btn-blue" id="refreshBtn">تحديث وسحب من السحابة</button>
         <button type="button" class="btn btn-purple" id="pushCloudBtn">رفع للسحابة</button>
+        <button type="button" class="btn btn-gray" id="exportJsonBtn">تصدير JSON</button>
+        <button type="button" class="btn btn-gray" id="importJsonBtn">استيراد JSON</button>
+        <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" />
         <button type="button" class="btn btn-gray" id="lockBtn">قفل اللوحة</button>
         <a href="order.html" class="btn btn-green">إضافة أوردر</a>
       </div>
@@ -565,7 +568,7 @@
 
   <script>
     (function () {
-      const CLOUD_ORDERS_URL = "https://script.google.com/macros/s/AKfycbw-InHWZvlaqSJYpY3v1zBk7aZr_prw21OM2DojfNYRs0EHBzASIFFIcpO5hZ0O4BIr0Q/exec";
+      const CLOUD_ORDERS_URL = "https://script.google.com/macros/s/AKfycbyQQcjPeXm9-dMaDLQum0eDZtjiS_KIkMvdvsmd9ita98ThxDek-SVUosrrvjXjLdTUXw/exec";
       const ORDERS_KEY = "creativeArtOrders";
       const DELETED_ORDERS_KEY = "creativeArtDeletedOrders";
       const PERMANENT_DELETED_IDS_KEY = "creativeArtPermanentDeletedOrderIds";
@@ -610,6 +613,9 @@
       const lockBtn = document.getElementById("lockBtn");
       const refreshBtn = document.getElementById("refreshBtn");
       const pushCloudBtn = document.getElementById("pushCloudBtn");
+      const exportJsonBtn = document.getElementById("exportJsonBtn");
+      const importJsonBtn = document.getElementById("importJsonBtn");
+      const importJsonInput = document.getElementById("importJsonInput");
       const searchInput = document.getElementById("searchInput");
       const stageFilter = document.getElementById("stageFilter");
       const aoAdminFilter = document.getElementById("aoAdminFilter");
@@ -1446,6 +1452,54 @@
         await persistState(state, Date.now());
         await pushCloudAdminOrders(adminList);
         showAlert("تم إرسال الطلبات وأوردرات الأدمن إلى السحابة.", true);
+      });
+
+      exportJsonBtn?.addEventListener("click", () => {
+        const payload = {
+          orders: state.orders || [],
+          deletedOrders: state.deletedOrders || [],
+          permanentDeletedIds: state.permanentDeletedIds || [],
+          adminOrders: readArr(ADMIN_ORDERS_KEY),
+          exportedAt: new Date().toISOString()
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "creative-art-orders.json";
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showAlert("تم تصدير ملف JSON بنجاح.", true);
+      });
+
+      importJsonBtn?.addEventListener("click", () => importJsonInput?.click());
+      importJsonInput?.addEventListener("change", async (e) => {
+        const file = e.target?.files?.[0];
+        if (!file) return;
+        try {
+          const text = await file.text();
+          const data = JSON.parse(text);
+          const permIds = Array.from(new Set([...(state.permanentDeletedIds || []), ...(Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds : [])].map(String)));
+          const permSet = new Set(permIds);
+          const mergedOrders = mergeAdminOrdersById(Array.isArray(data.orders) ? data.orders : [], state.orders || []).filter(o => !permSet.has(String(o && o.id || "")));
+          const nextSnap = Object.assign({}, state, {
+            orders: mergedOrders,
+            deletedOrders: Array.isArray(data.deletedOrders) ? data.deletedOrders : state.deletedOrders,
+            permanentDeletedIds: permIds
+          });
+          saveLocal(nextSnap);
+          state = nextSnap;
+          if (Array.isArray(data.adminOrders)) {
+            writeArr(ADMIN_ORDERS_KEY, mergeAdminOrdersById(data.adminOrders, readArr(ADMIN_ORDERS_KEY)));
+          }
+          renderAll(nextSnap);
+          showAlert("تم استيراد الأوردرات بنجاح على هذا الجهاز.", true);
+        } catch (err) {
+          showAlert("تعذر قراءة ملف JSON.", false);
+        }
+        e.target.value = "";
       });
 
       document.getElementById("todayVisitorsBtn")?.addEventListener("click", () => { visitorMode = "DAY"; if (visitorDatePicker) visitorDatePicker.value = formatIsoDate(new Date()); renderVisitors(state); });
