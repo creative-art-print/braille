@@ -386,9 +386,6 @@
       <div class="actions-row">
         <button type="button" class="btn btn-blue" id="refreshBtn">تحديث وسحب من السحابة</button>
         <button type="button" class="btn btn-purple" id="pushCloudBtn">رفع للسحابة</button>
-        <button type="button" class="btn btn-gray" id="exportJsonBtn">تصدير JSON</button>
-        <button type="button" class="btn btn-gray" id="importJsonBtn">استيراد JSON</button>
-        <input type="file" id="importJsonInput" accept="application/json,.json" style="display:none;" />
         <button type="button" class="btn btn-gray" id="lockBtn">قفل اللوحة</button>
         <a href="order.html" class="btn btn-green">إضافة أوردر</a>
       </div>
@@ -411,7 +408,7 @@
 
     <section class="table-section" id="adminOrdersSection">
       <div class="section-top">
-        <h2>أوردرات الأدمن الخاصة (توجيه لأدمن أو الكل + نسخة للمدير العام)</h2>
+        <h2>أوردرات الأدمن الخاصة (توجيه لأدمن أو الكل)</h2>
         <select id="aoAdminFilter" class="date-picker-input" aria-label="فلترة حسب الأدمن">
           <option value="ALL">كل الأدمن</option>
           <option value="Eid creative">Eid creative</option>
@@ -613,9 +610,6 @@
       const lockBtn = document.getElementById("lockBtn");
       const refreshBtn = document.getElementById("refreshBtn");
       const pushCloudBtn = document.getElementById("pushCloudBtn");
-      const exportJsonBtn = document.getElementById("exportJsonBtn");
-      const importJsonBtn = document.getElementById("importJsonBtn");
-      const importJsonInput = document.getElementById("importJsonInput");
       const searchInput = document.getElementById("searchInput");
       const stageFilter = document.getElementById("stageFilter");
       const aoAdminFilter = document.getElementById("aoAdminFilter");
@@ -763,7 +757,6 @@
 
       function getCustomStage(ord) { return ord && ord.customStage ? String(ord.customStage).trim() : ""; }
       function getStageIdx(ord) { const n = Number(ord && ord.stageIndex); return Number.isFinite(n) && n >= 0 && n <= 3 ? n : 0; }
-      function sortDesc(arr) { return (Array.isArray(arr) ? arr.slice() : []).sort((a, b) => (Number(b && b.timestamp) || 0) - (Number(a && a.timestamp) || 0)); }
       function getItemIsoDate(item) {
         if (item && item.timestamp) { const dt = new Date(Number(item.timestamp)); if (!isNaN(dt.getTime())) return formatIsoDate(dt); }
         return "";
@@ -774,10 +767,10 @@
         return {
           orders: readArr(ORDERS_KEY),
           deletedOrders: readArr(DELETED_ORDERS_KEY),
-          permanentDeletedIds: readArr(PERMANENT_DELETED_IDS_KEY).map(String),
-          users: readArr(USERS_KEY).map(enrichRecordMeta),
-          loginLogs: sortDesc(readArr(LOGIN_LOGS_KEY).map(enrichRecordMeta)),
-          visitorLogs: sortDesc(readArr(VISITOR_LOGS_KEY).map(enrichRecordMeta))
+          permanentDeletedIds: readArr(PERMANENT_DELETED_IDS_KEY),
+          users: readArr(USERS_KEY),
+          loginLogs: readArr(LOGIN_LOGS_KEY),
+          visitorLogs: readArr(VISITOR_LOGS_KEY)
         };
       }
 
@@ -1452,54 +1445,6 @@
         await persistState(state, Date.now());
         await pushCloudAdminOrders(adminList);
         showAlert("تم إرسال الطلبات وأوردرات الأدمن إلى السحابة.", true);
-      });
-
-      exportJsonBtn?.addEventListener("click", () => {
-        const payload = {
-          orders: state.orders || [],
-          deletedOrders: state.deletedOrders || [],
-          permanentDeletedIds: state.permanentDeletedIds || [],
-          adminOrders: readArr(ADMIN_ORDERS_KEY),
-          exportedAt: new Date().toISOString()
-        };
-        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = "creative-art-orders.json";
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-        URL.revokeObjectURL(url);
-        showAlert("تم تصدير ملف JSON بنجاح.", true);
-      });
-
-      importJsonBtn?.addEventListener("click", () => importJsonInput?.click());
-      importJsonInput?.addEventListener("change", async (e) => {
-        const file = e.target?.files?.[0];
-        if (!file) return;
-        try {
-          const text = await file.text();
-          const data = JSON.parse(text);
-          const permIds = Array.from(new Set([...(state.permanentDeletedIds || []), ...(Array.isArray(data.permanentDeletedIds) ? data.permanentDeletedIds : [])].map(String)));
-          const permSet = new Set(permIds);
-          const mergedOrders = mergeAdminOrdersById(Array.isArray(data.orders) ? data.orders : [], state.orders || []).filter(o => !permSet.has(String(o && o.id || "")));
-          const nextSnap = Object.assign({}, state, {
-            orders: mergedOrders,
-            deletedOrders: Array.isArray(data.deletedOrders) ? data.deletedOrders : state.deletedOrders,
-            permanentDeletedIds: permIds
-          });
-          saveLocal(nextSnap);
-          state = nextSnap;
-          if (Array.isArray(data.adminOrders)) {
-            writeArr(ADMIN_ORDERS_KEY, mergeAdminOrdersById(data.adminOrders, readArr(ADMIN_ORDERS_KEY)));
-          }
-          renderAll(nextSnap);
-          showAlert("تم استيراد الأوردرات بنجاح على هذا الجهاز.", true);
-        } catch (err) {
-          showAlert("تعذر قراءة ملف JSON.", false);
-        }
-        e.target.value = "";
       });
 
       document.getElementById("todayVisitorsBtn")?.addEventListener("click", () => { visitorMode = "DAY"; if (visitorDatePicker) visitorDatePicker.value = formatIsoDate(new Date()); renderVisitors(state); });
