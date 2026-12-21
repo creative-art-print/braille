@@ -415,6 +415,7 @@
           <option value="creative art">creative art</option>
           <option value="mohamed creative">mohamed creative</option>
           <option value="aldarb almunir">aldarb almunir</option>
+          <option value="admin">admin</option>
         </select>
       </div>
       <form id="adminOrderForm">
@@ -434,6 +435,7 @@
             <option value="creative art">إرسال إلى: creative art</option>
             <option value="mohamed creative">إرسال إلى: mohamed creative</option>
             <option value="aldarb almunir">إرسال إلى: aldarb almunir</option>
+            <option value="admin">إرسال إلى: admin</option>
           </select>
           <input type="text" id="aoNotes" placeholder="تفاصيل أو ملاحظات الأوردر" />
         </div>
@@ -579,12 +581,14 @@
       const ADMIN_USERNAME = "mohamed creative";
       const GENERAL_MANAGERS = ["mohamed creative"];
       const GENERAL_MANAGER_PHONE = "01125674811";
-      const ALL_ADMINS = ["Eid creative", "creative art", "mohamed creative", "aldarb almunir"];
+      const ALL_ADMINS = ["Eid creative", "creative art", "mohamed creative", "aldarb almunir", "admin"];
       const ADMIN_ACCOUNTS = [
         { username: "Eid creative", password: "eid@admin.1" },
         { username: "creative art", password: "creative art 2019-2020" },
         { username: "mohamed creative", password: "Mohamed#1234 Art" },
-        { username: "aldarb almunir", password: "aldarb almunir 2022-2023" }
+        { username: "aldarb almunir", password: "aldarb almunir 2022-2023" },
+        { username: "admin", password: "admin1234" }
+        
       ];
       const REQUEST_TIMEOUT_MS = 9000;
       const ORDER_STAGES = ["تم استلام الطلب", "قيد التجهيز", "خرج للتوصيل", "تم التوصيل"];
